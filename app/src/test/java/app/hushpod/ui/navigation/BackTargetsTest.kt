@@ -14,6 +14,8 @@ class BackTargetsTest {
         assertEquals(Home, parseStartupDestination("SCANNER", scannerEnabled = false))
         assertEquals(Discover, parseStartupDestination("DISCOVER"))
         assertEquals(Library, parseStartupDestination("LIBRARY"))
+        assertEquals(UpNext, parseStartupDestination("UP_NEXT"))
+        assertEquals(Profile, parseStartupDestination("PROFILE"))
         assertEquals(NewEpisodes, parseStartupDestination("NEW_EPISODES"))
         assertEquals(List(12), parseStartupDestination("LIST:12"))
     }

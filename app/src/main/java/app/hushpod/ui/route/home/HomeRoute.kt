@@ -93,6 +93,8 @@ import app.hushpod.ui.component.model.SubscriptionCard
 import app.hushpod.ui.dialog.ShimmerAsyncImage
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.helper.LocalSettingsRepository
+import app.hushpod.ui.navigation.NavBarItems
+import app.hushpod.ui.navigation.isNavBarItemShown
 import app.hushpod.ui.theme.Typography
 import app.hushpod.ui.vm.MediaPlayerViewModel
 import app.hushpod.ui.vm.home.SubscriptionsViewModel
@@ -216,6 +218,8 @@ fun HomeRoute(
             }
         }
     }
+
+    val profileTabShown = isNavBarItemShown(NavBarItems.PROFILE)
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val gridState = subscriptionsVm.lazyGridState
@@ -425,14 +429,14 @@ fun HomeRoute(
         contentWindowInsets = WindowInsets.statusBars,
         snackbarHost = { app.hushpod.ui.component.PodiumSnackbarHost(snackbarHostState) },
         topBar = {
-            // I14: M3 Expressive's flexible top bar, centred like before; Search replaces the old
+            // I14: M3 Expressive's flexible top bar, with the title at the start like Pocket Casts; Search replaces the old
             // folder button (folders live in the options sheet).
             TopAppBar(
                 scrollBehavior = scrollBehavior,
-                titleHorizontalAlignment = Alignment.CenterHorizontally,
+                titleHorizontalAlignment = Alignment.Start,
                 title = {
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = stringResource(R.string.route_podcasts),
                         modifier = Modifier.semantics { heading() }
                     )
                 },
@@ -444,7 +448,8 @@ fun HomeRoute(
                     IconButton(onClick = { showOptionsSheet = true }) {
                         Icon(Icons.Rounded.Tune, contentDescription = "Podcast options")
                     }
-                    FilledIconButton(
+                    // Settings opens from Profile. Keep it here for a custom bar without that tab.
+                    if (!profileTabShown) FilledIconButton(
                         shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer

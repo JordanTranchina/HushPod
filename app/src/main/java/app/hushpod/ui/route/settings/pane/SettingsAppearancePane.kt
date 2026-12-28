@@ -168,8 +168,8 @@ fun SettingsAppearancePane(
 
     val themeMode by appearance.themeMode.collectAsState(AppThemeMode.AUTO)
     val darkThemeStyle by appearance.darkThemeStyle.collectAsState(AppDarkThemeStyle.DEFAULT)
-    val colorPalette by appearance.colorPalette.collectAsState(AppColorPalette.DEFAULT)
-    val dynamicColors by appearance.enableDynamicColors.collectAsState(true)
+    val colorPalette by appearance.colorPalette.collectAsState(AppColorPalette.CLASSIC)
+    val dynamicColors by appearance.enableDynamicColors.collectAsState(false)
     val customSeedColor by appearance.customSeedColor.collectAsState(AppColorPalette.CUSTOM.seedColorHex)
     val paletteStyle by appearance.paletteStyle.collectAsState(AppPaletteStyle.TONAL)
     val contrast by appearance.contrast.collectAsState(AppContrast.STANDARD)
@@ -177,9 +177,8 @@ fun SettingsAppearancePane(
     val blurBackground by appearance.playerBlurBackground.collectAsState(false)
     val blurSheets by appearance.playerBlurSheets.collectAsState(true)
     val blurAvailable = rememberCrossWindowBlurEnabled()
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(true)
-    val defaultBottomBarRaw = if (scannerEnabled) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY"
-    val bottomBarRaw by appearance.bottomBarItemsRaw.collectAsState(defaultBottomBarRaw)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(app.hushpod.SCANNER_ENABLED_DEFAULT)
+    val bottomBarRaw by appearance.bottomBarItemsRaw.collectAsState(NavBarItems.DEFAULT_RAW)
     val enabledNavItems = NavBarItems.parseList(bottomBarRaw)
         .filter { scannerEnabled || it != NavBarItems.SCANNER }
     val episodeListDefaults by appearance.episodeListDefaults.collectAsState(
@@ -910,7 +909,7 @@ private fun StartupScreenRow(position: SettingsGroupPosition) {
     val db = LocalDatabase.current
     val settingsRepo = LocalSettingsRepository.current
     val appearance = settingsRepo.appearance
-    val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(true)
+    val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(app.hushpod.SCANNER_ENABLED_DEFAULT)
 
     val startupDest by appearance.startupDestination.collectAsState("HOME")
     val libraryVm = viewModel { app.hushpod.ui.vm.library.LibraryViewModel(db) }
@@ -929,7 +928,7 @@ private fun StartupScreenRow(position: SettingsGroupPosition) {
             userLists[i]?.let { l -> add("LIST:${l.id}" to "Playlist: ${l.name}") }
         }
     }
-    val currentLabel = destinations.firstOrNull { it.first == startupDest }?.second ?: "Home"
+    val currentLabel = destinations.firstOrNull { it.first == startupDest }?.second ?: NavBarItems.HOME.displayTitle
 
     SettingsListItem(
         icon = { Icon(Icons.Rounded.Start, contentDescription = null) },

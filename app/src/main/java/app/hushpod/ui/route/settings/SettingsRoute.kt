@@ -182,7 +182,7 @@ fun SettingsRoute(
                     )
                 }
                 row { pos ->
-                    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+                    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
                     val scannerLayout by settingsRepository.scanner.scannerLayout.collectAsState(initial = app.hushpod.ScannerLayout.THUMB_ARC)
                     val stations by remember(db) { db.stations().observeActiveStations() }.collectAsState(initial = emptyList())
                     val scannerDesc = if (scannerEnabled) {

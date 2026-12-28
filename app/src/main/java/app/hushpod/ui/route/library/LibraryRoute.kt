@@ -52,6 +52,8 @@ import app.hushpod.ui.component.media.LocalFloatingMediaPlayerShown
 import app.hushpod.ui.dialog.bottomsheet.ListCreateBottomSheet
 import app.hushpod.ui.dialog.bottomsheet.media.MediaPlayerQueueBottomSheet
 import app.hushpod.ui.helper.LocalDatabase
+import app.hushpod.ui.navigation.NavBarItems
+import app.hushpod.ui.navigation.isNavBarItemShown
 import app.hushpod.ui.vm.DownloadsViewModel
 import app.hushpod.ui.vm.HistoryViewModel
 import app.hushpod.ui.vm.MediaPlayerViewModel
@@ -90,6 +92,9 @@ fun LibraryRoute(
         remember { continuePlayingVm.continuePlaying }.collectAsLazyPagingItems()
     val newEpisodesPager = remember { newEpisodesVm.newEpisodes }.collectAsLazyPagingItems()
 
+    val upNextTabShown = isNavBarItemShown(NavBarItems.UP_NEXT)
+    val profileTabShown = isNavBarItemShown(NavBarItems.PROFILE)
+
     var showUpNextSheet by remember { mutableStateOf(false) }
 
     val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
@@ -119,33 +124,47 @@ fun LibraryRoute(
             }
         }
     ) { inset ->
-        val smartFilters = listOf(
-            Triple(
-                stringResource(R.string.route_up_next),
-                Icons.AutoMirrored.Rounded.PlaylistPlay,
-                playerVm.queue.size to { showUpNextSheet = true }
-            ),
-            Triple(
-                stringResource(R.string.route_new_episodes),
-                Icons.Rounded.NewReleases,
-                newEpisodesPager.itemCount to onClickNewEpisodes
-            ),
-            Triple(
-                stringResource(R.string.route_continue_playing),
-                Icons.Rounded.Pause,
-                continuePlayingPager.itemCount to onClickContinuePlaying
-            ),
-            Triple(
-                stringResource(R.string.route_downloads),
-                Icons.Rounded.Download,
-                downloadsPager.itemCount to onClickDownloads
-            ),
-            Triple(
-                stringResource(R.string.route_history),
-                Icons.Rounded.History,
-                historyPager.itemCount to onClickHistory
+        // Up Next, Downloads and History have their own place. Show them here only for a custom
+        // bottom bar without those tabs.
+        val smartFilters = buildList {
+            if (!upNextTabShown) add(
+                Triple(
+                    stringResource(R.string.route_up_next),
+                    Icons.AutoMirrored.Rounded.PlaylistPlay,
+                    playerVm.queue.size to { showUpNextSheet = true }
+                )
             )
-        )
+            add(
+                Triple(
+                    stringResource(R.string.route_new_episodes),
+                    Icons.Rounded.NewReleases,
+                    newEpisodesPager.itemCount to onClickNewEpisodes
+                )
+            )
+            add(
+                Triple(
+                    stringResource(R.string.route_continue_playing),
+                    Icons.Rounded.Pause,
+                    continuePlayingPager.itemCount to onClickContinuePlaying
+                )
+            )
+            if (!profileTabShown) {
+                add(
+                    Triple(
+                        stringResource(R.string.route_downloads),
+                        Icons.Rounded.Download,
+                        downloadsPager.itemCount to onClickDownloads
+                    )
+                )
+                add(
+                    Triple(
+                        stringResource(R.string.route_history),
+                        Icons.Rounded.History,
+                        historyPager.itemCount to onClickHistory
+                    )
+                )
+            }
+        }
 
         val allListsCount = systemLists.itemCount + nonSystemLists.itemCount
 

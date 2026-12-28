@@ -102,7 +102,6 @@
     <string name="route_history_this_week">Bu hafta</string>
     <string name="route_history_this_year">Bu yıl</string>
     <string name="route_history_today">Bugün</string>
-    <string name="route_home">Ana Sayfa</string>
     <string name="route_home_empty_text">RSS ile bir podcast ekle veya Keşfet sayfasında yeni podcast\'ler keşfet.</string>
     <string name="route_home_empty_title">Kütüphanen sessiz</string>
     <string name="route_import_invalid_file">Geçersiz dosya</string>
@@ -112,7 +111,6 @@
     <string name="route_import_select_backup_file">İçe aktarılacak dosyayı seç</string>
     <string name="route_import_select_backup_file_text_opml">Lütfen bir .opml dosyası seç</string>
     <string name="route_import_unpacking">Çıkarılıyor…</string>
-    <string name="route_library">Kütüphane</string>
     <string name="route_library_search_empty_text">Kütüphanede bu adla eşleşen hiçbir şey yok. Daha genel bir arama terimi dene.</string>
     <string name="route_library_search_empty_title">Kütüphanende eşleşme bulunamadı</string>
     <string name="route_library_search_text">Koleksiyonunu filtrelemek için bir başlık yaz ve Enter\'a bas.</string>
@@ -136,6 +134,9 @@
     <string name="route_restore_select_backup_file">Yedekleme dosyası seç</string>
     <string name="route_restore_select_backup_file_text">Lütfen bir %1$s yedekleme dosyası seç.</string>
     <string name="route_restore_unpacking">Çıkarılıyor…</string>
+    <string name="route_playlists">Listeler</string>
+    <string name="route_podcasts">Podcast\'ler</string>
+    <string name="route_profile">Profil</string>
     <string name="route_settings">Ayarlar</string>
     <string name="route_settings_about">Hakkında</string>
     <string name="route_settings_appearance">Görünüm</string>

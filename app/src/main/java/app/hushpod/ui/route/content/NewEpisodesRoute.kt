@@ -89,7 +89,7 @@ fun NewEpisodesRoute(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     val snackbarHostState = remember { SnackbarHostState() }
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsStateWithLifecycle(initialValue = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val filterListRow by remember(db) { db.lists().get(app.hushpod.api.db.model.SystemLists.NEW_EPISODES.id) }.collectAsStateWithLifecycle(initialValue = null)
     val shownOnScanner = filterListRow?.showOnScanner == true
     val filterTitle = stringResource(R.string.route_new_episodes)

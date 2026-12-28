@@ -137,7 +137,6 @@
     <string name="route_history_this_week">Diese Woche</string>
     <string name="route_history_this_year">Dieses Jahr</string>
     <string name="route_history_today">Heute</string>
-    <string name="route_home">Startseite</string>
     <string name="route_home_empty_text">Füge Podcasts per RSS hinzu oder entdecke neue im Bereich „Entdecken“.</string>
     <string name="route_home_empty_title">Deine Bibliothek ist leer</string>
     <string name="route_import_invalid_file">Ungültige Datei</string>
@@ -147,7 +146,6 @@
     <string name="route_import_select_backup_file">Wähle eine Datei für den Import aus</string>
     <string name="route_import_select_backup_file_text_opml">Bitte wähle eine .opml Datei aus</string>
     <string name="route_import_unpacking">Entpacken ...</string>
-    <string name="route_library">Bibliothek</string>
     <string name="route_library_search_empty_text">Keine Treffer in der Bibliothek. Wähle einen breiteren Suchbegriff.</string>
     <string name="route_library_search_empty_title">Keine Treffer in deiner Bibliothek</string>
     <string name="route_library_search_text">Tippe einen Titel ein und drücke auf Enter um deine Kollektion zu durchsuchen.</string>
@@ -177,6 +175,9 @@
     <string name="route_restore_select_backup_file">Wähle Backup-Datei</string>
     <string name="route_restore_select_backup_file_text">Bitte wähle eine %1$s-Backup-Datei aus</string>
     <string name="route_restore_unpacking">Entpacken ...</string>
+    <string name="route_playlists">Playlists</string>
+    <string name="route_podcasts">Podcasts</string>
+    <string name="route_profile">Profil</string>
     <string name="route_settings">Einstellungen</string>
     <string name="route_settings_about">Über</string>
     <string name="route_settings_appearance">Darstellung</string>

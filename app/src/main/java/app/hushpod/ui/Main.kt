@@ -215,7 +215,7 @@ fun Main(
     }
 
     val settingsRepository = LocalSettingsRepository.current
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     // Instant Scanner tab: build its channels in the background shortly after launch (once per process), so the
     // first visit draws the dial and On Air card on its first frame instead of popping them in after a second.
     LaunchedEffect(scannerEnabled) {
@@ -226,7 +226,7 @@ fun Main(
     }
     val fiveTabHintPending by settingsRepository.scanner.fiveTabHintPending.collectAsState(initial = false)
     val bottomBarRaw = settingsRepository.appearance.bottomBarItemsRaw
-        .collectAsState(if (scannerEnabled) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY")
+        .collectAsState(app.hushpod.ui.navigation.NavBarItems.DEFAULT_RAW)
     val enabledBottomBarNavKeys = remember(bottomBarRaw.value, scannerEnabled) {
         app.hushpod.ui.navigation.NavBarItems.parseList(bottomBarRaw.value)
             .filter { scannerEnabled || it != app.hushpod.ui.navigation.NavBarItems.SCANNER }

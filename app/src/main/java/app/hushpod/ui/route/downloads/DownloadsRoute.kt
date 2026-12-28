@@ -128,7 +128,7 @@ fun DownloadsRoute(
             // I14: M3 Expressive flexible top bar like Home's: centred title, count and size as
             // a subtitle, one primary action and the rest in an overflow menu.
             val settingsRepo = app.hushpod.ui.helper.LocalSettingsRepository.current
-            val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(initial = true)
+            val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
             val showPlaylistsOnScanner by settingsRepo.scanner.showPlaylistsOnScanner.collectAsState(initial = true)
             val filterListRow by remember(db) { db.lists().get(SystemLists.DOWNLOADS.id) }.collectAsState(initial = null)
             val shownOnScanner = filterListRow?.showOnScanner == true

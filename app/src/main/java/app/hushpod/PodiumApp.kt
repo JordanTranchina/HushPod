@@ -31,8 +31,8 @@ fun PodiumApp(
     val settingsRepository = LocalSettingsRepository.current
     val themeMode by settingsRepository.appearance.themeMode.collectAsStateWithLifecycle(AppThemeMode.AUTO)
     val darkThemeStyle by settingsRepository.appearance.darkThemeStyle.collectAsStateWithLifecycle(AppDarkThemeStyle.DEFAULT)
-    val colorPalette by settingsRepository.appearance.colorPalette.collectAsStateWithLifecycle(AppColorPalette.DEFAULT)
-    val dynamicColors by settingsRepository.appearance.enableDynamicColors.collectAsStateWithLifecycle(true)
+    val colorPalette by settingsRepository.appearance.colorPalette.collectAsStateWithLifecycle(AppColorPalette.CLASSIC)
+    val dynamicColors by settingsRepository.appearance.enableDynamicColors.collectAsStateWithLifecycle(false)
     val customSeedColor by settingsRepository.appearance.customSeedColor.collectAsStateWithLifecycle(AppColorPalette.CUSTOM.seedColorHex)
     val paletteStyle by settingsRepository.appearance.paletteStyle.collectAsStateWithLifecycle(AppPaletteStyle.TONAL)
     val contrast by settingsRepository.appearance.contrast.collectAsStateWithLifecycle(AppContrast.STANDARD)

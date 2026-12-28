@@ -1,21 +1,25 @@
 package app.hushpod.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CollectionsBookmark
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Radio
-import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PauseCircle
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
@@ -32,17 +36,22 @@ enum class NavBarItems(
     val navKey: NavKey,
     val displayTitle: String
 ) {
-    HOME(R.string.route_home, Icons.Rounded.Home, Icons.Outlined.Home, Home, "Home"),
+    // The names are saved in settings, so HOME and LIBRARY keep them. Their labels follow Pocket Casts.
+    HOME(R.string.route_podcasts, Icons.Rounded.GridView, Icons.Outlined.GridView, Home, "Podcasts"),
     SCANNER(R.string.route_scanner, Icons.Rounded.Radio, Icons.Outlined.Radio, Scanner, "Scanner"),
     DISCOVER(R.string.route_discover, Icons.Rounded.Explore, Icons.Outlined.Explore, Discover, "Discover"),
-    LIBRARY(R.string.route_library, Icons.Rounded.CollectionsBookmark, Icons.Outlined.CollectionsBookmark, Library, "Library"),
+    LIBRARY(R.string.route_playlists, Icons.AutoMirrored.Rounded.FormatListBulleted, Icons.AutoMirrored.Outlined.FormatListBulleted, Library, "Playlists"),
+    UP_NEXT(R.string.route_up_next, Icons.AutoMirrored.Rounded.QueueMusic, Icons.AutoMirrored.Outlined.QueueMusic, UpNext, "Up Next"),
+    PROFILE(R.string.route_profile, Icons.Rounded.Person, Icons.Outlined.Person, Profile, "Profile"),
     NEW_EPISODES(R.string.route_new_episodes, Icons.Rounded.NewReleases, Icons.Outlined.NewReleases, NewEpisodes, "New episodes"),
     CONTINUE_PLAYING(R.string.route_continue_playing, Icons.Rounded.PauseCircle, Icons.Outlined.PauseCircle, ContinuePlaying, "Continue playing"),
     DOWNLOADS(R.string.route_downloads, Icons.Rounded.DownloadForOffline, Icons.Outlined.DownloadForOffline, Downloads, "Downloads"),
     HISTORY(R.string.route_history, Icons.Rounded.History, Icons.Outlined.History, History, "History");
 
     companion object {
-        val DEFAULT_ITEMS = listOf(HOME, SCANNER, DISCOVER, LIBRARY)
+        /** The Pocket Casts tabs, in the Pocket Casts order. */
+        val DEFAULT_ITEMS = listOf(HOME, LIBRARY, DISCOVER, UP_NEXT, PROFILE)
+        val DEFAULT_RAW = serializeList(DEFAULT_ITEMS)
 
         fun parseList(raw: String): kotlin.collections.List<NavBarItems> {
             val parsed = raw.split(",")

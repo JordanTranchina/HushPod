@@ -168,7 +168,7 @@ fun FloatingMediaPlayer(
     }.collectAsState(initial = emptyList())
 
     val enableArtworkColors = settingsRepository.appearance.enableArtworkColors.collectAsState(true)
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val showPlaylistsOnScanner by settingsRepository.scanner.showPlaylistsOnScanner.collectAsState(initial = true)
     val sfxEnabled by settingsRepository.scanner.sfxEnabled.collectAsState(initial = true)
     val hapticsEnabled by settingsRepository.scanner.hapticsEnabled.collectAsState(initial = true)

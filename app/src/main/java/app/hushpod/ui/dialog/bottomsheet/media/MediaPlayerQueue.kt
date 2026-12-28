@@ -125,6 +125,10 @@ fun MediaPlayerQueueBottomSheet(
 @Composable
 internal fun UpNextQueueList(
     showHeader: Boolean = true,
+    /** False when the screen's own top bar already says "Up Next". */
+    showHeaderTitle: Boolean = true,
+    /** Leaves room for the mini player after the last row. */
+    showMiniPlayerSpacer: Boolean = false,
     showNowPlayingCard: Boolean = true,
     onOpenEpisode: (origin: String, id: String) -> Unit,
     onAfterPlayFromQueue: () -> Unit = {},
@@ -214,7 +218,7 @@ internal fun UpNextQueueList(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text(
+                            if (showHeaderTitle) Text(
                                 text = "Up Next",
                                 style = Typography.headlineMediumEmphasized
                             )
@@ -490,10 +494,23 @@ internal fun UpNextQueueList(
                     }
                 }
             }
+            if (showMiniPlayerSpacer) {
+                item(key = "MINI_PLAYER_SPACER") {
+                    app.hushpod.ui.component.media.FloatingMediaPlayerSpacer()
+                }
+            }
         }
         androidx.compose.material3.SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(
+                    bottom = if (showMiniPlayerSpacer) {
+                        app.hushpod.ui.component.media.LocalFloatingMediaPlayerHeight.current
+                    } else {
+                        0.dp
+                    }
+                )
         )
     }
 }

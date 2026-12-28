@@ -6,8 +6,12 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
@@ -34,21 +38,32 @@ fun NavBarScaffold(
 
     val settingsRepository = LocalSettingsRepository.current
     val scannerEnabled = settingsRepository.scanner.scannerEnabled
-        .collectAsStateWithLifecycle(true)
-    val defaultRaw = if (scannerEnabled.value) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY"
+        .collectAsStateWithLifecycle(app.hushpod.SCANNER_ENABLED_DEFAULT)
     val bottomBarRaw = settingsRepository.appearance.bottomBarItemsRaw
-        .collectAsStateWithLifecycle(defaultRaw)
+        .collectAsStateWithLifecycle(NavBarItems.DEFAULT_RAW)
     val enabledItems = NavBarItems.parseList(bottomBarRaw.value)
         .filter { scannerEnabled.value || it != NavBarItems.SCANNER }
 
+    // The bar has the color of the screen, and the selected tab shows only by its color (no pill).
+    val barItemColors = ShortNavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
+        selectedIndicatorColor = Color.Transparent
+    )
+
     NavigationSuiteScaffold(
-        layoutType = layoutType,
+        navigationSuiteType = layoutType,
         state = state,
         containerColor = Color.Transparent,
-        navigationSuiteItems = {
+        navigationSuiteColors = NavigationSuiteDefaults.colors(
+            shortNavigationBarContainerColor = MaterialTheme.colorScheme.surface
+        ),
+        navigationItems = {
             enabledItems.forEach {
                 val selected = currentNavKey == it.navKey
-                item(
+                NavigationSuiteItem(
+                    navigationSuiteType = layoutType,
                     icon = {
                         // D7: filled for the selected tab, outlined for the others.  The label
                         // already names the tab, so the icon itself is decorative.
@@ -61,7 +76,8 @@ fun NavBarScaffold(
                     selected = selected,
                     onClick = {
                         onClickItem(it)
-                    }
+                    },
+                    colors = if (layoutType.isBottomBar()) barItemColors else null
                 )
             }
         },
@@ -99,3 +115,11 @@ fun NavigationSuiteType.isBottomBar(): Boolean =
     this == NavigationSuiteType.ShortNavigationBarCompact ||
         this == NavigationSuiteType.ShortNavigationBarMedium ||
         this == NavigationSuiteType.NavigationBar
+
+/** True when the bottom bar shows [item]. */
+@Composable
+fun isNavBarItemShown(item: NavBarItems): Boolean {
+    val raw = LocalSettingsRepository.current.appearance.bottomBarItemsRaw
+        .collectAsStateWithLifecycle(NavBarItems.DEFAULT_RAW)
+    return item in NavBarItems.parseList(raw.value)
+}

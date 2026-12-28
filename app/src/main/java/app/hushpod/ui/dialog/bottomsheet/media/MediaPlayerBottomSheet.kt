@@ -389,7 +389,7 @@ fun MediaPlayerBottomSheet(
     var dismissedStationUndo by remember { mutableStateOf<app.hushpod.scanner.SkipResult?>(null) }
     var showNotDownloadedDialog by remember { mutableStateOf(false) }
 
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsStateWithLifecycle(initialValue = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val showPlaylistsOnScanner by settingsRepository.scanner.showPlaylistsOnScanner.collectAsStateWithLifecycle(initialValue = true)
     val scannerSfxEnabled by settingsRepository.scanner.sfxEnabled.collectAsStateWithLifecycle(initialValue = true)
     val scannerHapticsEnabled by settingsRepository.scanner.hapticsEnabled.collectAsStateWithLifecycle(initialValue = true)
