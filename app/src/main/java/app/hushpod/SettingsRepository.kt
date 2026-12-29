@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.hushpod.automute.dsp.TrimSilenceLevel
 import app.hushpod.ui.navigation.NavBarItems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -147,7 +148,7 @@ enum class SwipeQueuePreference(val label: String) {
 
 enum class PlayerToolbarAction(val label: String) {
     HUSHCAST("HushPod"),
-    SPEED("Speed"),
+    SPEED("Playback effects"),
     SLEEP("Sleep timer"),
     TRANSCRIPT("Transcript"),
     FAVORITE("Favorite"),
@@ -277,6 +278,8 @@ object SettingsKeys {
         floatPreferencesKey("behavior_player_playback_speed")
     val BEHAVIOR_TRIM_SILENCE =
         booleanPreferencesKey("behavior_trim_silence")
+    val BEHAVIOR_TRIM_SILENCE_LEVEL =
+        stringPreferencesKey("behavior_trim_silence_level")
     val BEHAVIOR_VOLUME_BOOST =
         booleanPreferencesKey("behavior_volume_boost")
     val BEHAVIOR_REMAINING_TIME_DISPLAY =
@@ -985,13 +988,16 @@ class SettingsRepository(val context: Context) {
                 kotlinx.serialization.json.Json.encodeToString(sanitized)
         }
 
-        val trimSilence: Flow<Boolean> = dataStore.data
+        val trimSilenceLevel: Flow<TrimSilenceLevel> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE] ?: false
+                TrimSilenceLevel.fromSaved(
+                    name = preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE_LEVEL],
+                    legacyEnabled = preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE]
+                )
             }
 
-        suspend fun setTrimSilence(enabled: Boolean) = dataStore.edit { preferences ->
-            preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE] = enabled
+        suspend fun setTrimSilenceLevel(level: TrimSilenceLevel) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE_LEVEL] = level.name
         }
 
         val volumeBoost: Flow<Boolean> = dataStore.data
