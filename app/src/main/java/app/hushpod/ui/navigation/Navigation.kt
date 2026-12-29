@@ -29,6 +29,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.hushpod.api.db.model.PodcastEpisodeModel
+import app.hushpod.api.db.model.SystemLists
 import app.hushpod.ui.DetailPaneKey
 import app.hushpod.ui.route.add.AddPodcastRoute
 import app.hushpod.ui.route.content.ContinuePlayingRoute
@@ -44,9 +45,11 @@ import app.hushpod.ui.route.library.LibraryRoute
 import app.hushpod.ui.route.licenses.LicensesRoute
 import app.hushpod.ui.route.list.ListRoute
 import app.hushpod.ui.route.oobe.OobeRoute
+import app.hushpod.ui.route.profile.ProfileRoute
 import app.hushpod.ui.route.restore.RestoreRoute
 import app.hushpod.ui.route.settings.SettingsRoute
 import app.hushpod.ui.route.settings.pane.SettingsScannerKey
+import app.hushpod.ui.route.upnext.UpNextRoute
 import app.hushpod.ui.scanner.ScannerRoute
 import kotlinx.serialization.Serializable
 
@@ -65,6 +68,10 @@ data object Scanner : PodiumNavKey(showMediaPlayer = false)
 data object Discover : PodiumNavKey()
 @Serializable
 data object Library : PodiumNavKey()
+@Serializable
+data object UpNext : PodiumNavKey()
+@Serializable
+data object Profile : PodiumNavKey()
 
 @Serializable
 data object History : PodiumNavKey(showNavBar = false)
@@ -247,6 +254,19 @@ fun Navigation(
                         onClickList = {
                             backStack.add(List(it))
                         }
+                    )
+                }
+
+                is UpNext -> NavEntry(key) {
+                    UpNextRoute(onClickEpisode = onClickEpisode)
+                }
+
+                is Profile -> NavEntry(key) {
+                    ProfileRoute(
+                        onClickSettings = { backStack.add(Settings) },
+                        onClickDownloads = { backStack.add(Downloads) },
+                        onClickHistory = { backStack.add(History) },
+                        onClickFavorites = { backStack.add(List(SystemLists.FAVORITES.id)) }
                     )
                 }
 

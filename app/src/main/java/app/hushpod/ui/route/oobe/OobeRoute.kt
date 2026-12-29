@@ -207,7 +207,7 @@ fun OobeRoute(
     var selectedShowIds by rememberSaveable(stateSaver = StringSetSaver) {
         mutableStateOf(setOf())
     }
-    var scannerEnabledChoice by rememberSaveable { mutableStateOf(true) }
+    var scannerEnabledChoice by rememberSaveable { mutableStateOf(app.hushpod.SCANNER_ENABLED_DEFAULT) }
     var scannerEnabledLoaded by rememberSaveable { mutableStateOf(false) }
     var selectedStarterStationIds by rememberSaveable(stateSaver = StringSetSaver) {
         mutableStateOf(setOf("morning_commute"))

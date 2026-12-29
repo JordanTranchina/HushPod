@@ -1,22 +1,17 @@
 package app.hushpod.ui.component.model.episode
 
-import app.hushpod.ui.theme.expressiveMenuShape
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Pause
@@ -41,7 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -53,21 +48,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import app.hushpod.automute.dsp.ReadinessBadge
-import app.hushpod.automute.storage.AutoMuteDatabase
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastEpisodeBundle
 import app.hushpod.api.db.model.PodcastEpisodeDownloadState
 import app.hushpod.api.download.DownloadTracker
+import app.hushpod.automute.dsp.ReadinessBadge
+import app.hushpod.automute.storage.AutoMuteDatabase
 import app.hushpod.manager.DownloadManager
-import app.hushpod.ui.dialog.ShimmerAsyncImage
-import app.hushpod.ui.formatPubDate
-import kotlinx.coroutines.launch
+import app.hushpod.ui.component.ui.UiArtwork
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiIcons
+import app.hushpod.ui.component.ui.UiSeparator
+import app.hushpod.ui.component.ui.UiText
+import app.hushpod.ui.formatEpisodeDay
 import app.hushpod.ui.theme.Typography
+import app.hushpod.ui.theme.expressiveMenuShape
 import app.hushpod.ui.vm.MediaPlayerViewModel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import java.util.Locale
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -76,7 +75,7 @@ fun PodcastEpisodeListItem(
     bundle: PodcastEpisodeBundle,
     overlineText: String = LocalContext.current.let { ctx ->
         remember(bundle.episode.pubDate) {
-            formatPubDate(ctx, bundle.episode.pubDate)
+            formatEpisodeDay(ctx, bundle.episode.pubDate)
         }
     },
     titleText: String = bundle.episode.title,
@@ -93,7 +92,12 @@ fun PodcastEpisodeListItem(
     /** S7: pass the list's player view model so each row doesn't look it up. */
     playerVm: MediaPlayerViewModel? = null,
     onLongClick: (() -> Unit)? = null,
-    colors: ListItemColors = ListItemDefaults.segmentedColors(),
+    /** Must match the page, because a swipe shows its actions behind the row. */
+    colors: ListItemColors = ListItemDefaults.colors(containerColor = UiColors.background),
+    /** Space at the sides, for lists that go from edge to edge. */
+    horizontalPadding: androidx.compose.ui.unit.Dp = 0.dp,
+    /** Color of the play button. The podcast page passes the show's own color. */
+    tint: Color = UiColors.accent,
     onClick: () -> Unit
 ) {
     val context = LocalContext.current
@@ -271,16 +275,19 @@ fun PodcastEpisodeListItem(
         shape = shape,
         color = containerColor
     ) {
+        Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .heightIn(min = 80.dp)
+                .padding(start = horizontalPadding, end = (horizontalPadding - 8.dp).coerceAtLeast(0.dp))
+                .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (isSelected) {
                 Box(
-                    modifier = Modifier.size(52.dp),
+                    modifier = Modifier.size(56.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -293,14 +300,10 @@ fun PodcastEpisodeListItem(
             } else if (leadingContent != null) {
                 leadingContent()
             } else if (showArtwork) {
-                ShimmerAsyncImage(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(8.dp)),
+                UiArtwork(
                     model = bundle.episode.imageUrl,
-                    contentScale = ContentScale.Crop,
-                    contentDescription = stringResource(R.string.common_cover_image),
-                    targetSizePx = 128
+                    size = 56.dp,
+                    contentDescription = stringResource(R.string.common_cover_image)
                 )
             }
 
@@ -314,15 +317,6 @@ fun PodcastEpisodeListItem(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    if (bundle.episode.new && !isPlayed) {
-                        Text(
-                            text = stringResource(R.string.common_new_uppercase),
-                            style = Typography.labelSmallEmphasized,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
                     val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
                     val epTypeLabel = when (bundle.episode.episodeType) {
                         "trailer" -> stringResource(R.string.episode_type_trailer).uppercase(locale)
@@ -348,8 +342,8 @@ fun PodcastEpisodeListItem(
 
                     Text(
                         text = formattedOverline.uppercase(locale),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = UiText.overline,
+                        color = UiColors.mutedForeground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -364,8 +358,7 @@ fun PodcastEpisodeListItem(
                     text = titleText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = UiText.episodeTitle,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
@@ -375,7 +368,7 @@ fun PodcastEpisodeListItem(
                 ) {
                     if (isInQueue) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.PlaylistPlay,
+                            imageVector = UiIcons.UpNext,
                             contentDescription = "In Up Next",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -441,10 +434,10 @@ fun PodcastEpisodeListItem(
                         else -> {
                             if (isDownloaded) {
                                 Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
+                                    imageVector = UiIcons.Downloaded,
                                     contentDescription = "Downloaded",
-                                    tint = Color(0xFF4CAF50),
-                                    modifier = Modifier.size(14.dp)
+                                    tint = UiColors.success,
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
                             if (isProcessed) {
@@ -461,7 +454,7 @@ fun PodcastEpisodeListItem(
                     if (formattedDuration.isNotEmpty()) {
                         Text(
                             text = formattedDuration,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = UiText.rowSubtitle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )
@@ -487,84 +480,79 @@ fun PodcastEpisodeListItem(
                 supportingContent?.invoke()
             }
 
-            // Right: circular play/pause/replay button with progress ring
-            Box(
-                modifier = Modifier.size(38.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                if (hasProgress && !isActivelyPlaying) {
-                    CircularProgressIndicator(
-                        progress = { progressFraction },
-                        modifier = Modifier.size(38.dp),
-                        strokeWidth = 2.5.dp,
-                        color = MaterialTheme.colorScheme.primary,
-                        trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                }
-                Surface(
-                    onClick = {
-                        if (!isCurrentlyEpisode) {
-                            playerVm.play(context, bundle)
-                        } else if (playerVm.isPlaying) {
-                            playerVm.pause()
-                        } else if (playerVm.canResumeCurrentEpisode) {
-                            playerVm.play()
-                        } else {
-                            playerVm.play(context, bundle)
-                        }
-                    },
-                    shape = if (isActivelyPlaying) RoundedCornerShape(10.dp) else CircleShape,
-                    color = when {
-                        isActivelyPlaying -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.primaryContainer
-                    },
-                    border = if (!hasProgress || isActivelyPlaying) {
-                        BorderStroke(
-                            width = 1.5.dp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    } else null,
-                    modifier = Modifier.size(34.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = when {
-                                isActivelyPlaying -> Icons.Rounded.Pause
-                                isPlayed -> Icons.Rounded.Replay
-                                else -> Icons.Rounded.PlayArrow
-                            },
-                            contentDescription = when {
-                                isActivelyPlaying -> "Pause"
-                                isPlayed -> "Replay"
-                                else -> "Play"
-                            },
-                            tint = when {
-                                isActivelyPlaying -> MaterialTheme.colorScheme.onPrimary
-                                else -> MaterialTheme.colorScheme.onPrimaryContainer
-                            },
-                            modifier = Modifier.size(20.dp)
-                        )
+            EpisodePlayButton(
+                isPlaying = isActivelyPlaying,
+                isPlayed = isPlayed,
+                progress = progressFraction,
+                tint = tint,
+                onClick = {
+                    if (!isCurrentlyEpisode) {
+                        playerVm.play(context, bundle)
+                    } else if (playerVm.isPlaying) {
+                        playerVm.pause()
+                    } else if (playerVm.canResumeCurrentEpisode) {
+                        playerVm.play()
+                    } else {
+                        playerVm.play(context, bundle)
                     }
                 }
-            }
+            )
+        }
+        UiSeparator(Modifier.padding(start = horizontalPadding))
         }
     }
     }
 }
 
-/**
- * The row's outline: one rounded card when it's alone, otherwise its slot in the segmented
- * group.  M11: swipe rows pass the same shape to [app.hushpod.ui.component.common.swipeable.SwipeableItem]
- * so the action tray behind the row has matching corners.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Play, pause or replay in a ring. The ring shows how much of the episode is played. */
 @Composable
-fun episodeRowShape(index: Int, count: Int): androidx.compose.ui.graphics.Shape =
-    if (count <= 1) {
-        RoundedCornerShape(16.dp)
-    } else {
-        ListItemDefaults.segmentedShapes(index = index, count = count).shape
+private fun EpisodePlayButton(
+    isPlaying: Boolean,
+    isPlayed: Boolean,
+    progress: Float,
+    tint: Color,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                // The ring is what's left to play, as in Pocket Casts: full for a new episode.
+                progress = { if (isPlayed) 0f else 1f - progress },
+                modifier = Modifier
+                    .size(32.dp)
+                    .graphicsLayer { scaleX = -1f },
+                strokeWidth = 2.dp,
+                color = tint,
+                trackColor = tint.copy(alpha = 0.35f),
+                strokeCap = androidx.compose.ui.graphics.StrokeCap.Butt,
+                gapSize = 0.dp
+            )
+            Icon(
+                imageVector = when {
+                    isPlaying -> Icons.Rounded.Pause
+                    isPlayed -> Icons.Rounded.Replay
+                    else -> Icons.Rounded.PlayArrow
+                },
+                contentDescription = when {
+                    isPlaying -> "Pause"
+                    isPlayed -> "Replay"
+                    else -> "Play"
+                },
+                tint = tint,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
+}
+
+/**
+ * The row's outline. M11: swipe rows pass the same shape to
+ * [app.hushpod.ui.component.common.swipeable.SwipeableItem], so the actions behind the row match it.
+ * Rows are flat, with a line between them, so the position doesn't change the shape.
+ */
+@Suppress("UNUSED_PARAMETER")
+fun episodeRowShape(index: Int, count: Int): androidx.compose.ui.graphics.Shape =
+    androidx.compose.ui.graphics.RectangleShape
 
 /** D1: what TalkBack says about an episode row's state, most important first. */
 fun episodeRowStateDescription(
@@ -598,7 +586,7 @@ fun episodeRowStateDescription(
     return parts.joinToString(", ")
 }
 
-private fun formatPocketCastsDuration(
+internal fun formatPocketCastsDuration(
     durationSec: Int,
     progressSec: Int,
     isPlayed: Boolean
@@ -609,13 +597,18 @@ private fun formatPocketCastsDuration(
     } else {
         durationSec
     }
-    val totalMin = (remainingSec / 60).coerceAtLeast(1)
+    val base = formatHoursMinutes(remainingSec)
+    return if (!isPlayed && progressSec > 0) "$base left" else base
+}
+
+/** For example "1h 4m", "2h" or "40m". At least one minute. */
+internal fun formatHoursMinutes(seconds: Int): String {
+    val totalMin = (seconds / 60).coerceAtLeast(1)
     val hours = totalMin / 60
     val mins = totalMin % 60
-    val base = when {
+    return when {
         hours > 0 && mins > 0 -> "${hours}h ${mins}m"
         hours > 0 -> "${hours}h"
         else -> "${mins}m"
     }
-    return if (!isPlayed && progressSec > 0) "$base left" else base
 }

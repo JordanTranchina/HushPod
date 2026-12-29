@@ -14,11 +14,13 @@ import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarState
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import app.hushpod.R
 import kotlinx.coroutines.launch
 
@@ -28,6 +30,9 @@ fun CommonSearchInputField(
     enabled: Boolean,
     textFieldState: TextFieldState,
     searchBarState: SearchBarState,
+    modifier: Modifier = Modifier,
+    placeholder: String = stringResource(R.string.common_search),
+    colors: TextFieldColors? = null,
     onSearch: (text: String) -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -37,15 +42,18 @@ fun CommonSearchInputField(
     )
 
     SearchBarDefaults.InputField(
+        modifier = modifier,
         enabled = enabled,
         textFieldState = textFieldState,
         searchBarState = searchBarState,
-        colors = appBarWithSearchColors.searchBarColors.inputFieldColors,
+        colors = colors ?: appBarWithSearchColors.searchBarColors.inputFieldColors,
         onSearch = { onSearch(it) },
         placeholder = {
             Text(
                 modifier = Modifier.clearAndSetSemantics {},
-                text = stringResource(R.string.common_search)
+                text = placeholder,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         leadingIcon = {

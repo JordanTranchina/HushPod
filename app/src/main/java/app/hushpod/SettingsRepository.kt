@@ -12,11 +12,15 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.hushpod.ui.navigation.NavBarItems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+/** Scanner (radio stations) is off until the user turns it on: Pocket Casts has no equivalent. */
+const val SCANNER_ENABLED_DEFAULT = false
 
 enum class AppThemeMode {
     AUTO,
@@ -34,6 +38,8 @@ enum class AppDarkThemeStyle(val label: String) {
 }
 
 enum class AppColorPalette(val label: String, val seedColorHex: Long) {
+    /** The default: white or near-black backgrounds with a blue accent, like Pocket Casts. */
+    CLASSIC("Classic", 0xFF0277BD),
     DEFAULT("Purple", 0xFF6750A4),
     INDIGO("Indigo", 0xFF3F51B5),
     OCEAN("Ocean", 0xFF0277BD),
@@ -421,7 +427,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_COLOR_PALETTE]
                 runCatching { raw?.let { AppColorPalette.valueOf(it) } }.getOrNull()
-                    ?: AppColorPalette.DEFAULT
+                    ?: AppColorPalette.CLASSIC
             }
 
         suspend fun setColorPalette(palette: AppColorPalette) = dataStore.edit { preferences ->
@@ -439,7 +445,7 @@ class SettingsRepository(val context: Context) {
 
         val enableDynamicColors: Flow<Boolean> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.APPEARANCE_ENABLE_DYNAMIC_COLORS] ?: true
+                preferences[SettingsKeys.APPEARANCE_ENABLE_DYNAMIC_COLORS] ?: false
             }
 
         suspend fun setEnableDynamicColors(enable: Boolean) = dataStore.edit { preferences ->
@@ -524,7 +530,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_SUBSCRIPTIONS_LAYOUT]
                 runCatching { raw?.let { SubscriptionsLayout.valueOf(it) } }.getOrNull()
-                    ?: SubscriptionsLayout.LARGE_GRID
+                    ?: SubscriptionsLayout.LIST
             }
 
         suspend fun setSubscriptionsLayout(layout: SubscriptionsLayout) = dataStore.edit { preferences ->
@@ -546,7 +552,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_SUBSCRIPTIONS_BADGE_MODE]
                 runCatching { raw?.let { SubscriptionsBadgeMode.valueOf(it) } }.getOrNull()
-                    ?: SubscriptionsBadgeMode.UNPLAYED_COUNT
+                    ?: SubscriptionsBadgeMode.LATEST_ONLY
             }
 
         suspend fun setSubscriptionsBadgeMode(mode: SubscriptionsBadgeMode) = dataStore.edit { preferences ->
@@ -564,17 +570,15 @@ class SettingsRepository(val context: Context) {
 
         val bottomBarItemsRaw: Flow<String> = dataStore.data
             .map { preferences ->
-                val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: true
+                val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
                 val raw = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS]
-                when {
-                    raw == null -> if (scannerOn) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY"
-                    !scannerOn -> raw.split(",")
-                        .map { it.trim() }
-                        .filter { it.isNotEmpty() && it != "SCANNER" }
-                        .joinToString(",")
-                        .ifBlank { "HOME,DISCOVER,LIBRARY" }
-                    else -> raw
-                }
+                    ?: return@map NavBarItems.DEFAULT_RAW
+                if (scannerOn) return@map raw
+                raw.split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && it != NavBarItems.SCANNER.name }
+                    .joinToString(",")
+                    .ifBlank { NavBarItems.DEFAULT_RAW }
             }
 
         suspend fun setBottomBarItemsRaw(raw: String) = dataStore.edit { preferences ->
@@ -1465,7 +1469,7 @@ class SettingsRepository(val context: Context) {
         private val seenJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
 
         val scannerEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.SCANNER_ENABLED] ?: true
+            preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
         }
 
         suspend fun setScannerEnabled(enabled: Boolean) = dataStore.edit { preferences ->
@@ -1595,7 +1599,7 @@ class SettingsRepository(val context: Context) {
         suspend fun migrateCustomBottomBarOnce() = dataStore.edit { preferences ->
             if (preferences[SettingsKeys.SCANNER_BOTTOM_BAR_MIGRATED] == true) return@edit
             preferences[SettingsKeys.SCANNER_BOTTOM_BAR_MIGRATED] = true
-            val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: true
+            val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
             if (!scannerOn) return@edit
             val customRaw = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS] ?: return@edit
             val tokens = customRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
@@ -1649,7 +1653,8 @@ object CarTabKeys {
     const val NEW = "new"
     const val PODCASTS = "podcasts"
     const val DOWNLOADS = "downloads"
-    val DEFAULT = listOf(PRIMARY, NEW, PODCASTS, DOWNLOADS)
+    /** Podcasts first, like Pocket Casts. */
+    val DEFAULT = listOf(PODCASTS, PRIMARY, NEW, DOWNLOADS)
 
     /** The saved order: known keys once each, any missing ones added at the end in default order. */
     fun parse(raw: String): List<String> {

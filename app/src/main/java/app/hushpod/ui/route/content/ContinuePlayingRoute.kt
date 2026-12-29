@@ -81,7 +81,7 @@ fun ContinuePlayingRoute(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val settingsRepo = app.hushpod.ui.helper.LocalSettingsRepository.current
-    val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val filterListRow by remember(db) { db.lists().get(SystemLists.CONTINUE_PLAYING.id) }.collectAsState(initial = null)
     val shownOnScanner = filterListRow?.showOnScanner == true
     val filterTitle = stringResource(R.string.route_continue_playing)

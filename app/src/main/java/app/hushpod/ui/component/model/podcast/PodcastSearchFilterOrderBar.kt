@@ -1,23 +1,10 @@
 package app.hushpod.ui.component.model.podcast
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Sort
-import androidx.compose.material.icons.rounded.FilterAlt
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -29,17 +16,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.hushpod.R
 import app.hushpod.api.db.dao.PodcastEpisodesFilter
 import app.hushpod.api.db.dao.PodcastEpisodesOrder
 import app.hushpod.api.db.dao.PodcastEpisodesOrderBy
-import app.hushpod.ui.dialog.bottomsheet.podcast.PodcastFilterBottomSheet
-import app.hushpod.ui.dialog.bottomsheet.podcast.PodcastOrderBottomSheet
+import app.hushpod.ui.component.ui.UiIconButton
+import app.hushpod.ui.component.ui.UiIconButtonVariant
+import app.hushpod.ui.component.ui.UiSearchInput
+import app.hushpod.ui.component.ui.UiSpacing
 import kotlinx.coroutines.delay
 
 class PodcastSearchFilterOrderBarState(
@@ -157,109 +143,40 @@ class PodcastSearchFilterOrderBarState(
 
 }
 
+/** The search field above the episodes, with the button that opens the episode options. */
 @Composable
-fun PodcastSearchFilterOrderBar(
-    modifier: Modifier = Modifier,
-    state: PodcastSearchFilterOrderBarState
+fun PodcastEpisodeSearchRow(
+    state: PodcastSearchFilterOrderBarState,
+    onOpenOptions: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val showFilterBottomSheet = remember { mutableStateOf(false) }
-    val showOrderBottomSheet = remember { mutableStateOf(false) }
-
-    val textValue = remember { mutableStateOf("") }
+    var text by remember { mutableStateOf(state.searchQuery.value) }
     LaunchedEffect(state.searchQuery.value) {
-        textValue.value = state.searchQuery.value
+        text = state.searchQuery.value
     }
-
-    LaunchedEffect(textValue.value) {
+    LaunchedEffect(text) {
         delay(300)
-        state.searchQuery.value = textValue.value
+        state.searchQuery.value = text
     }
 
-    fun updateText() {
-        state.searchQuery.value = textValue.value
-    }
-
-    Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surface,
-        shape = CircleShape
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = UiSpacing.screen, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .clip(CircleShape),
-
-                leadingIcon = {
-                    Icon(Icons.Rounded.Search, stringResource(R.string.common_search))
-                },
-                placeholder = {
-                    Text(stringResource(R.string.common_search))
-                },
-
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent
-                ),
-
-                value = textValue.value,
-                onValueChange = {
-                    textValue.value = it
-                },
-
-                singleLine = true,
-
-                keyboardOptions = KeyboardOptions(
-                    imeAction = ImeAction.Search
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        updateText()
-                    }
-                )
-            )
-
-            Row {
-                FilledIconToggleButton(
-                    checked = state.filter.isNotEmpty() || state.negativeFilter.isNotEmpty(),
-                    onCheckedChange = {
-                        showFilterBottomSheet.value = true
-                    }
-                ) {
-                    Icon(Icons.Rounded.FilterAlt, stringResource(R.string.common_filter))
-                }
-
-                FilledIconToggleButton(
-                    checked = state.order.value != state.defaultOrder ||
-                        state.orderBy.value != PodcastEpisodesOrderBy.DATE ||
-                        state.seasonOrderOverride.value != null,
-                    onCheckedChange = {
-                        showOrderBottomSheet.value = true
-                    }
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.common_order_by))
-                }
-            }
-        }
+        UiSearchInput(
+            modifier = Modifier.weight(1f),
+            value = text,
+            onValueChange = { text = it },
+            placeholder = stringResource(R.string.podcast_search_episodes),
+            onSearch = { state.searchQuery.value = text }
+        )
+        UiIconButton(
+            icon = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.common_more_options),
+            onClick = onOpenOptions,
+            variant = UiIconButtonVariant.Muted
+        )
     }
-
-    if(showFilterBottomSheet.value) PodcastFilterBottomSheet(
-        state = state,
-        onDismiss = {
-            showFilterBottomSheet.value = false
-        }
-    )
-
-    if(showOrderBottomSheet.value) PodcastOrderBottomSheet(
-        state = state,
-        onDismiss = {
-            showOrderBottomSheet.value = false
-        }
-    )
 }

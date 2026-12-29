@@ -2,25 +2,16 @@ package app.hushpod.ui.dialog.bottomsheet.media
 
 import android.text.format.DateUtils
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,10 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -60,6 +54,7 @@ import app.hushpod.automute.dsp.AdWindow
 import app.hushpod.automute.dsp.MuteWindow
 import app.hushpod.automute.dsp.SkipAwareSeekCalculator
 import app.hushpod.background.HushCastEngineBridge
+import app.hushpod.ui.component.ui.UiText
 import kotlin.math.abs
 
 /**
@@ -136,7 +131,7 @@ fun PlayerSeekBar(
     }
 
     val trackHeight by animateDpAsState(
-        targetValue = if (isDragging) 16.dp else if (compact) 6.dp else 12.dp,
+        targetValue = if (isDragging) 8.dp else 4.dp,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "seekTrackHeight"
     )
@@ -458,33 +453,10 @@ fun PlayerSeekBar(
                 // Read the live position here (draw phase) so ticks only redraw.
                 val drawFraction = if (isDragging) dragFraction
                 else (positionMsState.value.toFloat() / safeDuration.toFloat()).coerceIn(0f, 1f)
-                val outer = CornerRadius(h / 2f, h / 2f)
-                val inner = CornerRadius(2.dp.toPx(), 2.dp.toPx())
-                // R6: M3E-style track: two rounded segments with a gap at the handle; every mark
-                // is clipped to them, so marks at the ends can't square off the round caps.
                 val handleX = (drawFraction * w).coerceIn(0f, w)
-                val gap = 4.dp.toPx() + (if (isDragging) 3.dp.toPx() else 2.dp.toPx())
-                val leftEnd = handleX - gap
-                val rightStart = handleX + gap
+                // R6: every mark is clipped to the track, so marks at the ends can't square off its caps.
                 val trackPath = Path().apply {
-                    if (leftEnd > 0f) {
-                        addRoundRect(
-                            RoundRect(
-                                left = 0f, top = 0f, right = leftEnd, bottom = h,
-                                topLeftCornerRadius = outer, topRightCornerRadius = inner,
-                                bottomRightCornerRadius = inner, bottomLeftCornerRadius = outer
-                            )
-                        )
-                    }
-                    if (rightStart < w) {
-                        addRoundRect(
-                            RoundRect(
-                                left = rightStart, top = 0f, right = w, bottom = h,
-                                topLeftCornerRadius = inner, topRightCornerRadius = outer,
-                                bottomRightCornerRadius = outer, bottomLeftCornerRadius = inner
-                            )
-                        )
-                    }
+                    addRoundRect(RoundRect(0f, 0f, w, h, CornerRadius(h / 2f, h / 2f)))
                 }
                 clipPath(trackPath) {
                     drawRect(color = inactiveTrackColor, topLeft = Offset.Zero, size = Size(w, h))
@@ -514,15 +486,10 @@ fun PlayerSeekBar(
                     }
                 }
 
-                val thumbX = (drawFraction * w).coerceIn(0f, w)
-                val thumbW = if (isDragging) 6.dp.toPx() else 4.dp.toPx()
-                val thumbH = if (isDragging) 28.dp.toPx() else 22.dp.toPx()
-                val thumbTop = (h - thumbH) / 2f
-                drawRoundRect(
+                drawCircle(
                     color = thumbColor,
-                    topLeft = Offset(thumbX - thumbW / 2f, thumbTop),
-                    size = Size(thumbW, thumbH),
-                    cornerRadius = CornerRadius(thumbW / 2f, thumbW / 2f)
+                    radius = (if (isDragging) 9.dp else 6.dp).toPx(),
+                    center = Offset(handleX, h / 2f)
                 )
             }
         }
@@ -530,17 +497,17 @@ fun PlayerSeekBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
                 text = posText,
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                style = UiText.rowSubtitle.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = remText,
-                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                style = UiText.rowSubtitle.copy(fontFeatureSettings = "tnum"),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

@@ -79,6 +79,7 @@
     <string name="format_date_hours_ago">Hace %1$d horas</string>
     <string name="format_date_just_now">justo ahora</string>
     <string name="format_date_minutes_ago">Hace %1$d minutos</string>
+    <string name="format_date_today">hoy</string>
     <string name="format_date_yesterday">ayer</string>
     <string name="format_play_time_hours_and_minutes">%1$dh %2$dm</string>
     <string name="format_play_time_left">%1$s restantes</string>
@@ -110,7 +111,6 @@
     <string name="route_history_this_week">Esta semana</string>
     <string name="route_history_this_year">Este año</string>
     <string name="route_history_today">Hoy</string>
-    <string name="route_home">Inicio</string>
     <string name="route_home_empty_text">Agrega un podcast via RSS o descubre podcasts en la página Descubrir.</string>
     <string name="route_home_empty_title">Tu librería está vacía</string>
     <string name="route_import_invalid_file">Archivo inválido</string>
@@ -120,7 +120,6 @@
     <string name="route_import_select_backup_file">Selecciona un archivo para importar</string>
     <string name="route_import_select_backup_file_text_opml">Por favor selecciona un archivo .opml</string>
     <string name="route_import_unpacking">Desempaquetando …</string>
-    <string name="route_library">Librería</string>
     <string name="route_library_search_empty_text">Nada en la librería coincide con ese nombre. Intenta con un término más claro.</string>
     <string name="route_library_search_empty_title">No hay coincidencias en tu librería</string>
     <string name="route_library_search_text">Escribe un título y presiona intro para filtrar tu colección.</string>
@@ -144,6 +143,9 @@
     <string name="route_restore_select_backup_file">Selecciona una copia de seguridad</string>
     <string name="route_restore_select_backup_file_text">Por favor selecciona una copia de seguridad de %1$s válida.</string>
     <string name="route_restore_unpacking">Desempaquetando …</string>
+    <string name="route_playlists">Listas</string>
+    <string name="route_podcasts">Podcasts</string>
+    <string name="route_profile">Perfil</string>
     <string name="route_settings">Configuración</string>
     <string name="route_settings_about">Acerca de</string>
     <string name="route_settings_appearance">Apariencia</string>
@@ -345,4 +347,51 @@
     <string name="car_duration_hours_minutes">%1$dh %2$dm</string>
     <string name="car_duration_hours">%1$dh</string>
     <string name="car_duration_minutes">%1$dm</string>
+
+    <!-- Pocket Casts style screens -->
+    <string name="common_action_close">Cerrar</string>
+    <string name="common_action_clear_search">Borrar búsqueda</string>
+    <string name="common_action_share">Compartir</string>
+    <string name="common_more_options">Más opciones</string>
+    <string name="playlist_kind_smart">Lista inteligente</string>
+    <string name="playlist_kind_manual">Lista de reproducción</string>
+    <string name="podcast_search_episodes">Buscar episodios</string>
+    <string name="podcast_menu_refresh">Actualizar lista de episodios</string>
+    <string name="podcast_menu_sort">Ordenar episodios</string>
+    <string name="podcast_menu_group">Agrupar episodios</string>
+    <string name="podcast_menu_group_none">Ninguno</string>
+    <string name="podcast_menu_group_season">Temporada</string>
+    <string name="podcast_menu_filter">Filtrar episodios</string>
+    <string name="podcast_menu_download_all">Descargar todo</string>
+    <string name="podcast_menu_mark_all_played">Marcar todo como reproducido</string>
+    <string name="podcast_menu_add_to_playlist">Añadir a una lista</string>
+    <string name="podcast_menu_delete">Eliminar podcast</string>
+    <string name="podcast_sort_newest">Más recientes primero</string>
+    <string name="podcast_sort_oldest">Más antiguos primero</string>
+    <string name="podcast_hide_played">Ocultar reproducidos</string>
+    <string name="podcast_show_played">Mostrar reproducidos</string>
+    <string name="podcast_download_all_none">Todos los episodios sin reproducir ya están descargados</string>
+    <string name="podcast_download_all_text">Esto descarga todos los episodios sin reproducir (%1$d).</string>
+    <string name="podcast_notifications_on">Activar notificaciones</string>
+    <string name="podcast_notifications_off">Desactivar notificaciones</string>
+    <string name="podcast_show_description">Mostrar descripción</string>
+    <string name="podcast_hide_description">Ocultar descripción</string>
+    <string name="up_next_time_left">%1$s - quedan %2$s</string>
+    <string name="up_next_clear">Vaciar la cola</string>
+    <string name="up_next_episode_details">Detalles del episodio</string>
+    <string name="up_next_reorder">Reordenar</string>
+    <string name="up_next_open_player">Abrir reproductor</string>
+    <string name="discover_search_hint">Buscar podcasts o añadir URL RSS</string>
+    <string name="discover_all_categories">Todas las categorías</string>
+    <string name="discover_trending">Tendencias</string>
+    <string name="discover_add_feed">Añadir por URL RSS u OPML</string>
+    <string name="discover_region">Región: %1$s</string>
+    <string name="discover_subscribed">Suscrito</string>
+    <string name="profile_stat_played">Reproducidos</string>
+    <string name="profile_stat_in_progress">En curso</string>
+    <plurals name="episode_count">
+        <item quantity="one">%1$d episodio</item>
+        <item quantity="many">%1$d episodios</item>
+        <item quantity="other">%1$d episodios</item>
+    </plurals>
 </resources>

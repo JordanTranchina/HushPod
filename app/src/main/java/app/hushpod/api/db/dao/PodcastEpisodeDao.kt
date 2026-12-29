@@ -413,6 +413,14 @@ interface PodcastEpisodeDao {
     )
     fun getNew(limit: Int, offset: Int): List<PodcastEpisodeBundle>
 
+    /** The same as [getByIds], but updates with the play state and the downloads. */
+    @Transaction
+    @Query("SELECT * FROM podcastEpisode WHERE id IN (:ids)")
+    fun observeByIds(ids: List<String>): Flow<List<PodcastEpisodeBundle>>
+
+    @Query("SELECT COUNT(*) FROM podcastEpisode WHERE origin=:origin")
+    fun observeCount(origin: String): Flow<Int>
+
     @Query("SELECT id FROM podcastEpisode WHERE origin=:origin")
     suspend fun getEpisodeIds(origin: String): List<String>
 

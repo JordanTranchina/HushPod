@@ -2,77 +2,20 @@ package app.hushpod.ui.theme
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.ExperimentalTextApi
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import app.hushpod.R
 
-@OptIn(ExperimentalTextApi::class)
-fun googleSans() = FontFamily(
-    Font(
-        resId = R.font.google_sans_flex,
-        weight = FontWeight.Normal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(400))
-    ),
-    Font(
-        resId = R.font.google_sans_flex,
-        weight = FontWeight.Medium,
-        variationSettings = FontVariation.Settings(FontVariation.weight(500))
-    ),
-    Font(
-        resId = R.font.google_sans_flex,
-        weight = FontWeight.SemiBold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(600))
-    ),
-    Font(
-        resId = R.font.google_sans_flex,
-        weight = FontWeight.Bold,
-        variationSettings = FontVariation.Settings(FontVariation.weight(700))
-    )
-)
+// Pocket Casts uses the system font (Roboto), so the text styles do too. The names stay as in the
+// original HushPod, so that its updates merge more easily.
+fun googleSans(): FontFamily = FontFamily.Default
 
-@OptIn(ExperimentalTextApi::class)
-fun googleSansCode() = FontFamily(
-    Font(R.font.google_sans_code)
-)
+fun googleSansCode(): FontFamily = FontFamily.Default
 
-@OptIn(ExperimentalTextApi::class)
-fun googleSansChunky() = FontFamily(
-    Font(
-        resId = R.font.google_sans_flex,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(500),
-            FontVariation.grade(100),
-            FontVariation.width(115f)
-        )
-    )
-)
+fun googleSansChunky(): FontFamily = FontFamily.Default
 
-@OptIn(ExperimentalTextApi::class)
-fun googleSansVeryChunky() = FontFamily(
-    Font(
-        resId = R.font.google_sans_flex,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(700),
-            FontVariation.grade(100),
-            FontVariation.width(180f)
-        )
-    )
-)
+fun googleSansVeryChunky(): FontFamily = FontFamily.Default
 
-@OptIn(ExperimentalTextApi::class)
-fun googleSansDisplay() = FontFamily(
-    Font(
-        resId = R.font.google_sans_flex,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(700),
-            FontVariation.grade(100),
-            FontVariation.width(125f)
-        )
-    )
-)
+fun googleSansDisplay(): FontFamily = FontFamily.Default
 
 val defaultTypography = Typography()
 

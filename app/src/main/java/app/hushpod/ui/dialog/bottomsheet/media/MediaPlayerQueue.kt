@@ -1,10 +1,10 @@
 package app.hushpod.ui.dialog.bottomsheet.media
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,24 +16,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
-import androidx.compose.material.icons.rounded.ClearAll
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SwipeToDismissBox
@@ -43,7 +37,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,81 +48,150 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.hushpod.R
+import app.hushpod.api.db.model.PodcastEpisodeBundle
+import app.hushpod.api.db.model.PodcastEpisodeDownloadState
 import app.hushpod.ui.component.common.SheetOverscroll
-import app.hushpod.ui.component.common.SwitchableDynamicMaterialExpressiveTheme
-import app.hushpod.ui.component.media.MediaItemListItem
-import app.hushpod.ui.dialog.ShimmerAsyncImage
+import app.hushpod.ui.component.model.episode.formatHoursMinutes
+import app.hushpod.ui.component.model.episode.formatPocketCastsDuration
+import app.hushpod.ui.component.ui.UiArtwork
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiIconButton
+import app.hushpod.ui.component.ui.UiIcons
+import app.hushpod.ui.component.ui.UiRadius
+import app.hushpod.ui.component.ui.UiSeparator
+import app.hushpod.ui.component.ui.UiSpacing
+import app.hushpod.ui.component.ui.UiText
+import app.hushpod.ui.component.ui.UiTopBar
+import app.hushpod.ui.formatEpisodeDay
+import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.helper.LocalSettingsRepository
-import app.hushpod.ui.theme.Typography
 import app.hushpod.ui.vm.MediaPlayerViewModel
 import app.hushpod.utils.getEpisodeId
 import app.hushpod.utils.getOrigin
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MediaPlayerQueueBottomSheet(
     onOpenEpisode: (
         origin: String,
         id: String
     ) -> Unit,
+    /** What the now playing card does. The full player passes nothing to do: it is behind the sheet. */
+    onOpenPlayer: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val settingsRepository = LocalSettingsRepository.current
     val vm = viewModel<MediaPlayerViewModel>()
-    val enableArtworkColors = settingsRepository.appearance.enableArtworkColors.collectAsState(true)
     val sheetState = rememberModalBottomSheetState(
         skipPartiallyExpanded = true
     )
+    fun hideThen(after: () -> Unit = {}) {
+        scope.launch {
+            sheetState.hide()
+            onDismiss()
+            after()
+        }
+    }
 
-    PlayerArtworkTheme(
-        enable = enableArtworkColors.value,
-        seedColor = vm.metadataImageSeedColor
+    ModalBottomSheet(
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
+        containerColor = UiColors.background,
+        dragHandle = null,
+        onDismissRequest = onDismiss
     ) {
-        ModalBottomSheet(
-            sheetState = sheetState,
-            onDismissRequest = onDismiss
-        ) {
-            // Stretch overscroll without the sheet's "stretch, pause, bounce" (see SheetOverscroll).
-            SheetOverscroll {
-                PlayerSheetBlur()
-                UpNextQueueList(
-                    showHeader = true,
-                    showNowPlayingCard = true,
-                    onOpenEpisode = { origin, id ->
-                        scope.launch {
-                            sheetState.hide()
-                            onDismiss()
-                            onOpenEpisode(origin, id)
-                        }
+        // Stretch overscroll without the sheet's "stretch, pause, bounce" (see SheetOverscroll).
+        SheetOverscroll {
+            PlayerSheetBlur()
+            Column(Modifier.fillMaxSize()) {
+                UiTopBar(
+                    title = stringResource(R.string.route_up_next),
+                    navigationIcon = {
+                        UiIconButton(
+                            icon = Icons.Rounded.Close,
+                            contentDescription = stringResource(R.string.common_action_close),
+                            onClick = { hideThen() }
+                        )
                     },
-                    onAfterPlayFromQueue = {
-                        scope.launch {
-                            sheetState.hide()
-                            onDismiss()
-                        }
-                    }
+                    actions = { UpNextClearAction() }
+                )
+                UpNextQueueList(
+                    modifier = Modifier.weight(1f),
+                    onOpenEpisode = { origin, id -> hideThen { onOpenEpisode(origin, id) } },
+                    onOpenPlayer = { hideThen { (onOpenPlayer ?: vm::openPlayer)() } },
+                    onAfterPlayFromQueue = { hideThen() }
                 )
             }
         }
     }
 }
 
+/** Removes every episode from Up Next, after a question. Hidden while the queue is empty. */
+@Composable
+internal fun UpNextClearAction() {
+    val vm = viewModel<MediaPlayerViewModel>()
+    var showClearDialog by remember { mutableStateOf(false) }
+
+    if (vm.queueIndex.isNotEmpty()) {
+        UiIconButton(
+            icon = UiIcons.ClearUpNext,
+            contentDescription = stringResource(R.string.up_next_clear),
+            onClick = { showClearDialog = true }
+        )
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            title = { Text("Clear Up Next?") },
+            text = { Text("Remove all ${vm.queueIndex.size} queued episodes? The currently playing episode will keep playing.") },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("Cancel")
+                }
+            },
+            confirmButton = {
+                Button(
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
+                    onClick = {
+                        vm.clearQueue()
+                        showClearDialog = false
+                    }
+                ) {
+                    Text("Clear")
+                }
+            }
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun UpNextQueueList(
-    showHeader: Boolean = true,
+    /** Leaves room for the mini player after the last row. */
+    showMiniPlayerSpacer: Boolean = false,
     showNowPlayingCard: Boolean = true,
     onOpenEpisode: (origin: String, id: String) -> Unit,
+    onOpenPlayer: () -> Unit = {},
     onAfterPlayFromQueue: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -136,11 +201,11 @@ internal fun UpNextQueueList(
     val vm = viewModel<MediaPlayerViewModel>()
     val tapUpNextToPlay = settingsRepository.behavior.tapUpNextToPlay.collectAsState(true)
 
-    var showClearDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { androidx.compose.material3.SnackbarHostState() }
 
     val hasNowPlayingCard = showNowPlayingCard && vm.mediaMetadata != null
-    val headerCount = (if (showHeader) 1 else 0) + (if (hasNowPlayingCard) 1 else 0)
+    // The line with the number of episodes is always the last item before the queue.
+    val headerCount = 1 + (if (hasNowPlayingCard) 1 else 0)
 
     val localQueue = remember { androidx.compose.runtime.mutableStateListOf<androidx.media3.common.MediaItem>() }
     var isDragging by remember { mutableStateOf(false) }
@@ -171,176 +236,67 @@ internal fun UpNextQueueList(
         }
     }
 
-    if (showClearDialog) {
-        AlertDialog(
-            onDismissRequest = { showClearDialog = false },
-            title = { Text("Clear Up Next?") },
-            text = { Text("Remove all ${localQueue.size} queued episodes? The currently playing episode will keep playing.") },
-            dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
-                    Text("Cancel")
-                }
-            },
-            confirmButton = {
-                Button(
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    onClick = {
-                        vm.clearQueue()
-                        showClearDialog = false
-                    }
-                ) {
-                    Text("Clear")
-                }
-            }
-        )
-    }
+    val db = LocalDatabase.current
+    val queuedIds = vm.queue.toList()
+    // SQLite takes a limited number of ids at a time; later rows still show their title and artwork.
+    val bundles by remember(db, queuedIds) {
+        db.podcastEpisodes().observeByIds(queuedIds.take(900))
+            .map { rows -> rows.associateBy { it.episode.id } }
+    }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
     Box(modifier = modifier.fillMaxWidth()) {
         LazyColumn(
             state = lazyListState,
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-            contentPadding = PaddingValues(16.dp)
+            modifier = Modifier.fillMaxSize()
         ) {
-            if (showHeader) {
-                item(key = "HEADER") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = "Up Next",
-                                style = Typography.headlineMediumEmphasized
-                            )
-                            Text(
-                                text = if (vm.queueIndex.isEmpty()) "Queue is empty"
-                                else "${vm.queueIndex.size} ${if (vm.queueIndex.size == 1) "episode" else "episodes"} queued",
-                                style = Typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        if (vm.queueIndex.isNotEmpty()) {
-                            TextButton(
-                                onClick = { showClearDialog = true },
-                                modifier = Modifier.heightIn(min = 48.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ClearAll,
-                                    contentDescription = "Clear queue",
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text("Clear")
-                            }
-                        }
-                    }
+            if (hasNowPlayingCard) {
+                item(key = "NOW_PLAYING") {
+                    NowPlayingCard(vm = vm, onClick = onOpenPlayer)
                 }
             }
 
-            if (hasNowPlayingCard) {
-                item(key = "NOW_PLAYING") {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            ShimmerAsyncImage(
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(12.dp)),
-                                model = vm.mediaMetadata?.artworkUri,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "NOW PLAYING",
-                                    style = Typography.labelSmallEmphasized
-                                )
-                                Text(
-                                    text = vm.mediaMetadata?.title?.toString() ?: "",
-                                    style = Typography.titleMediumEmphasized,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    // The podcast's name. Not subtitle: in the car that line shows ads and chapters.
-                                    text = (vm.mediaMetadata?.artist ?: vm.mediaMetadata?.subtitle)?.toString() ?: "",
-                                    style = Typography.bodySmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            FilledIconButton(
-                                onClick = {
-                                    if (vm.isPlaying) vm.pause() else vm.play()
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = if (vm.isPlaying) "Pause" else "Play"
-                                )
-                            }
-                        }
-                    }
+            item(key = "HEADER") {
+                val secondsLeft = localQueue.sumOf { item ->
+                    bundles[item.getEpisodeId().orEmpty()]?.secondsLeft() ?: 0
                 }
+                val episodes = pluralStringResource(R.plurals.episode_count, localQueue.size, localQueue.size)
+                if (localQueue.isNotEmpty()) Text(
+                    text = if (secondsLeft > 0) {
+                        stringResource(R.string.up_next_time_left, episodes, formatHoursMinutes(secondsLeft))
+                    } else episodes,
+                    style = UiText.rowSubtitle,
+                    color = UiColors.mutedForeground,
+                    modifier = Modifier.padding(horizontal = UiSpacing.screen, vertical = 14.dp)
+                )
             }
 
             if (localQueue.isEmpty()) {
                 item(key = "EMPTY") {
-                    Card(
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                        )
+                            .padding(horizontal = 32.dp, vertical = 64.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.PlaylistPlay,
-                                contentDescription = null,
-                                modifier = Modifier.size(36.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "Nothing up next",
-                                style = Typography.titleMediumEmphasized
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "Add episodes from any podcast or listing to build your queue.",
-                                style = Typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                        Icon(
+                            imageVector = UiIcons.UpNext,
+                            contentDescription = null,
+                            modifier = Modifier.size(40.dp),
+                            tint = UiColors.icon
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = "Nothing up next",
+                            style = UiText.menu,
+                            color = UiColors.foreground
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = "Add episodes from any podcast or listing to build your queue.",
+                            style = UiText.rowSubtitle,
+                            color = UiColors.mutedForeground,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
             } else {
@@ -407,7 +363,6 @@ internal fun UpNextQueueList(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .clip(RoundedCornerShape(16.dp))
                                         .background(MaterialTheme.colorScheme.errorContainer)
                                         .padding(horizontal = 20.dp),
                                     contentAlignment = if (direction == SwipeToDismissBoxValue.StartToEnd) {
@@ -424,7 +379,7 @@ internal fun UpNextQueueList(
                                 }
                             }
                         ) {
-                            MediaItemListItem(
+                            UpNextRow(
                                 modifier = Modifier
                                     .animateItem(
                                         fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
@@ -466,8 +421,7 @@ internal fun UpNextQueueList(
                                     }
                                 ),
                                 mediaItem = mediaItem,
-                                index = queueIndexIndex,
-                                count = localQueue.size,
+                                bundle = bundles[mediaItem.getEpisodeId().orEmpty()],
                                 onOpenDetails = {
                                     onOpenEpisode(
                                         mediaItem.getOrigin().orEmpty(),
@@ -490,10 +444,206 @@ internal fun UpNextQueueList(
                     }
                 }
             }
+            if (showMiniPlayerSpacer) {
+                item(key = "MINI_PLAYER_SPACER") {
+                    app.hushpod.ui.component.media.FloatingMediaPlayerSpacer()
+                }
+            }
         }
         androidx.compose.material3.SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(
+                    bottom = if (showMiniPlayerSpacer) {
+                        app.hushpod.ui.component.media.LocalFloatingMediaPlayerHeight.current
+                    } else {
+                        0.dp
+                    }
+                )
         )
+    }
+}
+
+private fun PodcastEpisodeBundle.secondsLeft(): Int {
+    if (episode.duration <= 0) return 0
+    return (episode.duration - (playState?.state ?: 0)).coerceAtLeast(0)
+}
+
+/** The current episode at the top of Up Next. The lighter part of the card is what's already played. */
+@Composable
+private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
+    val position = vm.rememberLivePositionMsState(1000L)
+    val duration = vm.currentDuration
+    val played = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
+    val rest = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+    val db = LocalDatabase.current
+    val episodeId = vm.metadataEpisodeId
+    val bundle by remember(db, episodeId) {
+        db.podcastEpisodes().observeByIds(listOfNotNull(episodeId)).map { it.firstOrNull() }
+    }.collectAsStateWithLifecycle(initialValue = null)
+
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .clip(UiRadius.control)
+            .drawBehind {
+                drawRect(rest)
+                val fraction = if (duration > 1L) (position.value.toFloat() / duration).coerceIn(0f, 1f) else 0f
+                val width = size.width * fraction
+                val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - width else 0f
+                drawRect(
+                    played,
+                    topLeft = androidx.compose.ui.geometry.Offset(left, 0f),
+                    size = androidx.compose.ui.geometry.Size(width, size.height)
+                )
+            }
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(R.string.up_next_open_player),
+                onClick = onClick
+            )
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        UiArtwork(model = vm.mediaMetadata?.artworkUri, size = 56.dp)
+        Spacer(Modifier.width(16.dp))
+        val minutesLeft by remember(position, duration) {
+            derivedStateOf { ((duration - position.value) / 60_000L).toInt().coerceAtLeast(0) }
+        }
+        UpNextText(
+            modifier = Modifier.weight(1f),
+            pubDate = bundle?.episode?.pubDate,
+            title = vm.mediaMetadata?.title?.toString().orEmpty(),
+            details = if (duration > 1L) "${formatHoursMinutes(minutesLeft * 60)} left" else "",
+            // Lighter than in the rows: the card is lighter than the page.
+            muted = UiColors.foreground.copy(alpha = 0.75f),
+            // While the episode loads, the podcast's name fills the date line.
+            fallbackOverline = (vm.mediaMetadata?.artist ?: vm.mediaMetadata?.subtitle)?.toString(),
+            downloaded = bundle?.download?.state == PodcastEpisodeDownloadState.DOWNLOADED.value
+        )
+        Spacer(Modifier.width(8.dp))
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Rounded.KeyboardArrowUp,
+                contentDescription = null,
+                tint = UiColors.foreground,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+    }
+}
+
+@Composable
+private fun UpNextRow(
+    mediaItem: androidx.media3.common.MediaItem,
+    bundle: PodcastEpisodeBundle?,
+    onOpenDetails: () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    dragModifier: Modifier = Modifier
+) {
+    Column(modifier.background(UiColors.background)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .heightIn(min = 79.dp)
+                .padding(start = UiSpacing.screen, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            UiArtwork(
+                model = bundle?.episode?.imageUrl ?: mediaItem.mediaMetadata.artworkUri,
+                size = 56.dp,
+                contentDescription = stringResource(R.string.up_next_episode_details),
+                modifier = Modifier.clickable(role = Role.Button, onClick = onOpenDetails)
+            )
+            Spacer(Modifier.width(16.dp))
+            UpNextText(
+                modifier = Modifier.weight(1f),
+                pubDate = bundle?.episode?.pubDate,
+                title = bundle?.episode?.title ?: mediaItem.mediaMetadata.title?.toString().orEmpty(),
+                details = bundle?.let {
+                    formatPocketCastsDuration(
+                        durationSec = it.episode.duration,
+                        progressSec = it.playState?.state ?: 0,
+                        isPlayed = it.playState?.played == true
+                    )
+                }.orEmpty(),
+                fallbackOverline = mediaItem.mediaMetadata.artist?.toString(),
+                downloaded = bundle?.download?.state == PodcastEpisodeDownloadState.DOWNLOADED.value
+            )
+            Box(
+                modifier = dragModifier.size(48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    UiIcons.DragHandle,
+                    contentDescription = stringResource(R.string.up_next_reorder),
+                    tint = UiColors.icon,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+        }
+        UiSeparator(Modifier.padding(horizontal = UiSpacing.screen))
+    }
+}
+
+/** Date, title and time left: the three lines of a row in Up Next. */
+@Composable
+private fun UpNextText(
+    pubDate: Long?,
+    title: String,
+    details: String,
+    fallbackOverline: String?,
+    downloaded: Boolean,
+    modifier: Modifier = Modifier,
+    muted: Color = UiColors.mutedForeground
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    val overline = remember(pubDate, fallbackOverline, locale) {
+        (pubDate?.let { formatEpisodeDay(context, it) } ?: fallbackOverline.orEmpty()).uppercase(locale)
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = overline,
+            style = UiText.overline,
+            color = muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = title,
+            style = UiText.rowTitle,
+            color = UiColors.foreground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            if (downloaded) Icon(
+                UiIcons.Downloaded,
+                contentDescription = "Downloaded",
+                tint = UiColors.success,
+                modifier = Modifier.size(15.dp)
+            )
+            Text(
+                text = details,
+                style = UiText.rowSubtitle.copy(fontSize = 14.sp, lineHeight = 18.sp),
+                color = muted,
+                maxLines = 1
+            )
+        }
     }
 }

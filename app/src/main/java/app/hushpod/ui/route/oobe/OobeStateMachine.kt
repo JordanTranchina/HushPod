@@ -68,13 +68,13 @@ object OobeStepNavigator {
     /**
      * Returns the ordered list of steps for the given [aiMode].
      * On-device model download is inline inside [OobeStep.AI_MODE].
+     * [OobeStep.SCANNER] is not shown: Scanner is off by default and can be turned on in Settings.
      */
     fun visibleSteps(aiMode: OobeAiMode?): List<OobeStep> = listOf(
         OobeStep.WELCOME,
         OobeStep.AI_MODE,
         OobeStep.CONTENT_FILTERS,
-        OobeStep.PODCAST_AND_PERMISSIONS,
-        OobeStep.SCANNER
+        OobeStep.PODCAST_AND_PERMISSIONS
     )
 
     /**

@@ -20,6 +20,7 @@ import app.hushpod.api.db.dao.PodcastEpisodesFilter
 import app.hushpod.api.db.dao.PodcastEpisodesOrder
 import app.hushpod.api.db.dao.PodcastEpisodesOrderBy
 import app.hushpod.api.db.model.PodcastEpisodeBundle
+import app.hushpod.api.db.model.PodcastEpisodeDownloadState
 import app.hushpod.api.db.model.PodcastModel
 import app.hushpod.background.work.SingularPodcastUpdateWork
 import app.hushpod.manager.SubscriptionManager
@@ -178,6 +179,16 @@ class PodcastDetailViewModel(
                 .disableAutoDownload(podcast.origin)
         }
     }
+
+    /** Unplayed episodes that aren't on the phone yet, for "Download all". */
+    suspend fun downloadableEpisodeIds(): List<String> =
+        db.podcastEpisodes().getEpisodeIds(podcast.origin).chunked(500).flatMap { ids ->
+            db.podcastEpisodes().getByIds(ids).filter {
+                it.playState?.played != true &&
+                    it.download?.state != PodcastEpisodeDownloadState.DOWNLOADED.value &&
+                    it.download?.state != PodcastEpisodeDownloadState.DOWNLOADING.value
+            }.map { it.episode.id }
+        }
 
     fun subscribe() {
         viewModelScope.launch {
