@@ -2,7 +2,6 @@ package app.hushpod.ui.dialog.bottomsheet.media
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.os.Build
 import android.view.WindowManager
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,13 +27,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
-import app.hushpod.ui.theme.applyDarkStyle
+import app.hushpod.ui.component.ui.hasArtworkColor
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -195,59 +195,74 @@ fun PlayerSheetBlur() {
 }
 
 /**
- * Artwork color schemes, computed once per (seed, light/dark, dark style) and shared by the mini
- * player, the player sheet and Up Next, which each used to build the same palette (M6).
+ * The full player's colors, as in Pocket Casts: always dark, on a deep shade of the artwork's own
+ * color, with white controls. Artwork without a clear color gives the neutral dark theme.
  */
 internal object PlayerPalette {
-    private data class Key(val seed: Int, val isDark: Boolean, val darkStyle: app.hushpod.AppDarkThemeStyle)
+    private val Neutral = Color(0xFF292B2E)
+    private const val BACKGROUND_BRIGHTNESS = 0.15f
 
-    private val cache = object : LinkedHashMap<Key, androidx.compose.material3.ColorScheme>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Key, androidx.compose.material3.ColorScheme>?): Boolean =
-            size > 8
+    fun background(seed: Int?, darkStyle: app.hushpod.AppDarkThemeStyle): Color {
+        if (darkStyle == app.hushpod.AppDarkThemeStyle.AMOLED) return Color.Black
+        if (seed == null || !hasArtworkColor(seed)) return Neutral
+        val hsv = FloatArray(3)
+        android.graphics.Color.colorToHSV(seed, hsv)
+        return Color.hsv(hue = hsv[0], saturation = hsv[1], value = BACKGROUND_BRIGHTNESS)
     }
 
-    /** Same palettes SwitchableDynamicMaterialExpressiveTheme produced, without recomputing them. */
-    fun scheme(seed: Int, isDark: Boolean, darkStyle: app.hushpod.AppDarkThemeStyle): androidx.compose.material3.ColorScheme {
-        val key = Key(seed, isDark, darkStyle)
-        synchronized(cache) { cache[key]?.let { return it } }
-        val computed = if (isDark && darkStyle != app.hushpod.AppDarkThemeStyle.DEFAULT) {
-            com.materialkolor.dynamicColorScheme(seedColor = Color(seed), isDark = true)
-                .applyDarkStyle(darkStyle)
-        } else {
-            com.materialkolor.dynamicColorScheme(
-                seedColor = Color(seed),
-                isDark = isDark,
-                style = com.materialkolor.PaletteStyle.Expressive,
-                specVersion = com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025
-            )
-        }
-        synchronized(cache) { cache[key] = computed }
-        return computed
+    fun scheme(background: Color): androidx.compose.material3.ColorScheme {
+        fun white(alpha: Float) = Color.White.copy(alpha = alpha).compositeOver(background)
+        return app.hushpod.ui.theme.ClassicDarkColorScheme.copy(
+            primary = Color.White,
+            onPrimary = background,
+            primaryContainer = white(0.16f),
+            onPrimaryContainer = Color.White,
+            secondary = white(0.8f),
+            onSecondary = background,
+            secondaryContainer = white(0.14f),
+            onSecondaryContainer = Color.White,
+            background = background,
+            onBackground = Color.White,
+            surface = background,
+            onSurface = Color.White,
+            surfaceVariant = white(0.21f),
+            onSurfaceVariant = white(0.55f),
+            surfaceTint = Color.White,
+            inverseOnSurface = background,
+            outline = white(0.5f),
+            outlineVariant = white(0.15f),
+            surfaceDim = background,
+            surfaceBright = white(0.2f),
+            surfaceContainerLowest = background,
+            surfaceContainerLow = background,
+            surfaceContainer = white(0.07f),
+            surfaceContainerHigh = white(0.1f),
+            surfaceContainerHighest = white(0.14f)
+        )
     }
 }
 
-/**
- * The player's artwork theme (M6): the palette comes from [PlayerPalette] (computed once and
- * shared), and a new episode's colors cross-fade in instead of snapping.
- */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+/** The player's theme ([PlayerPalette]). The background fades when the episode changes. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlayerArtworkTheme(
     enable: Boolean,
     seedColor: Int?,
     content: @Composable () -> Unit
 ) {
-    if (!enable) {
-        content()
-        return
-    }
-    val isDark = app.hushpod.ui.theme.LocalDarkTheme.current
     val darkStyle = app.hushpod.ui.theme.LocalDarkThemeStyle.current
-    val seed = seedColor ?: 1
-    val target = remember(seed, isDark, darkStyle) { PlayerPalette.scheme(seed, isDark, darkStyle) }
-    val animated = com.materialkolor.ktx.animateColorScheme(target)
-    androidx.compose.material3.MaterialExpressiveTheme(
-        colorScheme = animated,
-        content = content
+    val background by androidx.compose.animation.animateColorAsState(
+        targetValue = PlayerPalette.background(seedColor.takeIf { enable }, darkStyle),
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+        label = "playerBackground"
     )
+    val scheme = remember(background) { PlayerPalette.scheme(background) }
+    androidx.compose.runtime.CompositionLocalProvider(
+        app.hushpod.ui.theme.LocalDarkTheme provides true
+    ) {
+        androidx.compose.material3.MaterialExpressiveTheme(
+            colorScheme = scheme,
+            content = content
+        )
+    }
 }

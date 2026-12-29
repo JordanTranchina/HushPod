@@ -15,6 +15,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
 import app.hushpod.R
 import app.hushpod.api.db.model.SystemLists
+import app.hushpod.ui.component.ui.UiIconButton
+import app.hushpod.ui.component.ui.UiIconButtonVariant
 import app.hushpod.ui.helper.LocalDatabase
 import kotlinx.coroutines.launch
 
@@ -23,6 +25,8 @@ import kotlinx.coroutines.launch
 fun ContentFavoriteButton(
     contentId: String,
     isPodcast: Boolean,
+    /** A plain icon, for a row of icons without backgrounds. */
+    plain: Boolean = false,
     colors: IconToggleButtonColors = IconButtonDefaults.filledTonalIconToggleButtonColors()
 ) {
     val scope = rememberCoroutineScope()
@@ -30,9 +34,7 @@ fun ContentFavoriteButton(
 
     val isFavorite = db.listItems().isFavorite(contentId).collectAsState(false)
 
-    FilledIconToggleButton(
-        checked = isFavorite.value,
-        onCheckedChange = {
+    val onToggle: () -> Unit = {
             scope.launch {
                 if(isFavorite.value) {
                     val item = db.listItems().get(
@@ -57,8 +59,24 @@ fun ContentFavoriteButton(
                     )
                 }
             }
-        },
+    }
 
+    if (plain) {
+        UiIconButton(
+            icon = if (isFavorite.value) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+            contentDescription = stringResource(
+                if (isFavorite.value) R.string.common_action_remove_from_favorites
+                else R.string.common_action_add_to_favorites
+            ),
+            onClick = onToggle,
+            variant = if (isFavorite.value) UiIconButtonVariant.Accent else UiIconButtonVariant.Muted
+        )
+        return
+    }
+
+    FilledIconToggleButton(
+        checked = isFavorite.value,
+        onCheckedChange = { onToggle() },
         colors = colors
     ) {
         AnimatedContent(

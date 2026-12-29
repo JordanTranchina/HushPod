@@ -20,9 +20,11 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import app.hushpod.ui.component.ui.UiColors
 import app.hushpod.ui.helper.LocalSettingsRepository
 
 @Composable
@@ -44,12 +46,14 @@ fun NavBarScaffold(
     val enabledItems = NavBarItems.parseList(bottomBarRaw.value)
         .filter { scannerEnabled.value || it != NavBarItems.SCANNER }
 
-    // The bar has the color of the screen, and the selected tab shows only by its color (no pill).
+    // The selected tab shows only by its color (no pill).
     val barItemColors = ShortNavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.primary,
         selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
         selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
-        selectedIndicatorColor = Color.Transparent
+        selectedIndicatorColor = Color.Transparent,
+        unselectedIconColor = UiColors.icon,
+        unselectedTextColor = UiColors.icon
     )
 
     NavigationSuiteScaffold(
@@ -57,7 +61,7 @@ fun NavBarScaffold(
         state = state,
         containerColor = Color.Transparent,
         navigationSuiteColors = NavigationSuiteDefaults.colors(
-            shortNavigationBarContainerColor = MaterialTheme.colorScheme.surface
+            shortNavigationBarContainerColor = UiColors.navigation
         ),
         navigationItems = {
             enabledItems.forEach {
@@ -72,7 +76,12 @@ fun NavBarScaffold(
                             contentDescription = null
                         )
                     },
-                    label = { Text(stringResource(it.label)) },
+                    label = {
+                        Text(
+                            text = stringResource(it.label),
+                            fontWeight = if (selected) FontWeight.Bold else null
+                        )
+                    },
                     selected = selected,
                     onClick = {
                         onClickItem(it)

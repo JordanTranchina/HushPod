@@ -3,7 +3,6 @@ package app.hushpod.ui.component.media
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,7 +12,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,26 +35,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Forward
-import androidx.compose.material.icons.rounded.Forward10
-import androidx.compose.material.icons.rounded.Forward30
-import androidx.compose.material.icons.rounded.Forward5
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Replay10
-import androidx.compose.material.icons.rounded.Replay30
-import androidx.compose.material.icons.rounded.Replay5
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
@@ -89,6 +81,10 @@ import app.hushpod.background.ActivePlaybackSource
 import app.hushpod.background.HushCastEngineBridge
 import app.hushpod.background.PlaybackStatePrefs
 import app.hushpod.scanner.ScannerPalette
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiQueueCount
+import app.hushpod.ui.component.ui.UiRadius
+import app.hushpod.ui.component.ui.rememberArtworkTint
 import app.hushpod.ui.dialog.ShimmerAsyncImage
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.helper.LocalSettingsRepository
@@ -104,7 +100,7 @@ import kotlinx.coroutines.launch
 val LocalFloatingMediaPlayerShown = compositionLocalOf { false }
 val LocalFloatingMediaPlayerHeight = compositionLocalOf { 0.dp }
 
-val FloatingMediaPlayerHeight = 72.dp
+val FloatingMediaPlayerHeight = 62.dp
 val FloatingMediaPlayerStationRailHeight = 49.dp
 
 /**
@@ -262,27 +258,31 @@ fun FloatingMediaPlayer(
                     scaleOut(targetScale = 0.94f, animationSpec = motionScheme.defaultSpatialSpec()) +
                     slideOutVertically(animationSpec = motionScheme.defaultSpatialSpec()) { it }
             ) {
-                app.hushpod.ui.dialog.bottomsheet.media.PlayerArtworkTheme(
-                    enable = enableArtworkColors.value,
-                    seedColor = vm.metadataImageSeedColor
-                ) {
-                    val cardShape = RoundedCornerShape(20.dp)
+                // Pocket Casts' bar: the tab bar's color with a little of the show's own color.
+                val barBase = UiColors.navigation
+                val tint = rememberArtworkTint(
+                    seed = vm.metadataImageSeedColor.takeIf { enableArtworkColors.value },
+                    background = barBase
+                )
+                val barColor = lerp(barBase, tint, 0.12f)
+                val trackColor = lerp(barColor, tint, 0.2f)
+                run {
+                    val cardShape = UiRadius.card
                     val cardHeight = FloatingMediaPlayerHeight +
                         (if (showStationRail) FloatingMediaPlayerStationRailHeight else 0.dp)
                     val widthModifier = if (isWide) {
                         Modifier
-                            .padding(start = 16.dp)
+                            .padding(start = 6.dp)
                             .widthIn(min = 320.dp, max = FloatingMediaPlayerMaxWidth)
                     } else {
                         Modifier
-                            .padding(start = 16.dp)
+                            .padding(start = 6.dp)
                             .fillMaxWidth()
                             .widthIn(max = 500.dp)
                     }
                     ElevatedCard(
                         modifier = widthModifier
                             .height(cardHeight)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, cardShape)
                             .pointerInput(Unit) {
                                 val thresholdPx = 40.dp.toPx()
                                 var totalDrag = 0f
@@ -305,7 +305,7 @@ fun FloatingMediaPlayer(
                             },
                         shape = cardShape,
                         colors = CardDefaults.elevatedCardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            containerColor = barColor,
                             contentColor = MaterialTheme.colorScheme.onSurface
                         ),
                         onClick = onClick
@@ -448,19 +448,9 @@ fun FloatingMediaPlayer(
                                 Modifier
                                     .weight(1f)
                                     .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                    .padding(start = 10.dp, end = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val artworkScale by animateFloatAsState(
-                                    targetValue = if (vm.isPlaying) 1f else 0.93f,
-                                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                                    label = "artworkScale"
-                                )
-                                val artworkCorner by animateDpAsState(
-                                    targetValue = if (vm.isPlaying) 12.dp else 9.dp,
-                                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                                    label = "artworkCorner"
-                                )
                                 val isCheckingClean = !waitingEpisodeId.isNullOrBlank() &&
                                     waitingEpisodeId == episodeId &&
                                     cleanAudioError == null
@@ -477,7 +467,7 @@ fun FloatingMediaPlayer(
                                     }
                                 }
                                 Box(
-                                    modifier = Modifier.size(48.dp),
+                                    modifier = Modifier.size(44.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     AnimatedContent(
@@ -494,12 +484,8 @@ fun FloatingMediaPlayer(
                                     ) { mediaMetadata ->
                                         ShimmerAsyncImage(
                                             modifier = Modifier
-                                                .size(48.dp)
-                                                .graphicsLayer {
-                                                    scaleX = artworkScale
-                                                    scaleY = artworkScale
-                                                }
-                                                .clip(RoundedCornerShape(artworkCorner)),
+                                                .size(44.dp)
+                                                .clip(UiRadius.artwork),
                                             model = mediaMetadata?.artworkUri,
                                             contentDescription = mediaMetadata?.title?.toString(),
                                             contentScale = ContentScale.Crop
@@ -509,7 +495,7 @@ fun FloatingMediaPlayer(
                                         Box(
                                             modifier = Modifier
                                                 .matchParentSize()
-                                                .clip(RoundedCornerShape(artworkCorner))
+                                                .clip(UiRadius.artwork)
                                                 .background(Color.Black.copy(alpha = 0.35f)),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -569,14 +555,14 @@ fun FloatingMediaPlayer(
 
                                 Row(
                                     modifier = Modifier.weight(1f),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     val spinSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
                                     // Skip Back — M3E tonal icon button with built-in shape morph, scale kick & rotational kick
                                     val backSpin = remember { Animatable(0f) }
                                     val backScale = remember { Animatable(1f) }
-                                    FilledTonalIconButton(
+                                    IconButton(
                                         modifier = Modifier
                                             .size(48.dp)
                                             .graphicsLayer {
@@ -584,10 +570,6 @@ fun FloatingMediaPlayer(
                                                 scaleX = backScale.value
                                                 scaleY = backScale.value
                                             },
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                                        ),
                                         onClick = {
                                             vm.seekBack()
                                             scope.launch {
@@ -601,13 +583,8 @@ fun FloatingMediaPlayer(
                                         }
                                     ) {
                                         Icon(
-                                            modifier = Modifier.size(22.dp),
-                                            imageVector = when(vm.seekBackIncrement) {
-                                                5000L -> Icons.Rounded.Replay5
-                                                10000L -> Icons.Rounded.Replay10
-                                                30000L -> Icons.Rounded.Replay30
-                                                else -> Icons.Rounded.Replay
-                                            },
+                                            modifier = Modifier.size(26.dp),
+                                            imageVector = Icons.Rounded.Replay,
                                             contentDescription = "Skip back"
                                         )
                                     }
@@ -616,17 +593,17 @@ fun FloatingMediaPlayer(
                                     val playScale = remember { Animatable(1f) }
                                     FilledIconToggleButton(
                                         modifier = Modifier
-                                            .size(width = 52.dp, height = 48.dp)
+                                            .size(40.dp)
                                             .graphicsLayer {
                                                 scaleX = playScale.value
                                                 scaleY = playScale.value
                                             },
-                                        shapes = IconButtonDefaults.toggleableShapes(),
+                                        shape = CircleShape,
                                         colors = IconButtonDefaults.filledIconToggleButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                                            checkedContainerColor = MaterialTheme.colorScheme.primary,
-                                            checkedContentColor = MaterialTheme.colorScheme.onPrimary
+                                            containerColor = MaterialTheme.colorScheme.onSurface,
+                                            contentColor = barColor,
+                                            checkedContainerColor = MaterialTheme.colorScheme.onSurface,
+                                            checkedContentColor = barColor
                                         ),
                                         checked = vm.isPlaying,
                                         onCheckedChange = {
@@ -667,7 +644,7 @@ fun FloatingMediaPlayer(
                                     // Skip Forward — M3E tonal icon button with built-in shape morph, scale kick & rotational kick
                                     val fwdSpin = remember { Animatable(0f) }
                                     val fwdScale = remember { Animatable(1f) }
-                                    FilledTonalIconButton(
+                                    IconButton(
                                         modifier = Modifier
                                             .size(48.dp)
                                             .graphicsLayer {
@@ -675,10 +652,6 @@ fun FloatingMediaPlayer(
                                                 scaleX = fwdScale.value
                                                 scaleY = fwdScale.value
                                             },
-                                        shapes = IconButtonDefaults.shapes(),
-                                        colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-                                        ),
                                         onClick = {
                                             vm.seekForward()
                                             scope.launch {
@@ -692,13 +665,10 @@ fun FloatingMediaPlayer(
                                         }
                                     ) {
                                         Icon(
-                                            modifier = Modifier.size(22.dp),
-                                            imageVector = when(vm.seekForwardIncrement) {
-                                                5000L -> Icons.Rounded.Forward5
-                                                10000L -> Icons.Rounded.Forward10
-                                                30000L -> Icons.Rounded.Forward30
-                                                else -> Icons.Rounded.Forward
-                                            },
+                                            modifier = Modifier
+                                                .size(26.dp)
+                                                .graphicsLayer { scaleX = -1f },
+                                            imageVector = Icons.Rounded.Replay,
                                             contentDescription = "Skip forward"
                                         )
                                     }
@@ -713,60 +683,33 @@ fun FloatingMediaPlayer(
                                         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                                         label = "queueScale"
                                     )
-                                    val queuePal = activeStationDetails?.station?.accentColor?.let {
-                                        app.hushpod.scanner.ScannerPalette.deriveForTheme(it)
-                                    }
-                                    val isInfiniteQueue = activeStationDetails?.station?.let { st ->
-                                        st.fallbackEnum == app.hushpod.api.db.model.StationFallback.KEEP_PLAYING &&
-                                            st.recencyFilterEnum == app.hushpod.api.db.model.StationRecencyFilter.ANYTIME
-                                    } == true
-                                    androidx.compose.material3.Surface(
+                                    Box(
                                         modifier = Modifier
-                                            .heightIn(min = 48.dp)
+                                            .size(48.dp)
                                             .graphicsLayer {
                                                 scaleX = queueScale
                                                 scaleY = queueScale
-                                            },
-                                        shape = CircleShape,
-                                        color = queuePal?.container ?: MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
-                                        // Count and icon sit on the station's container: its contrast-checked text tone.
-                                        contentColor = queuePal?.accentText ?: MaterialTheme.colorScheme.onSecondaryContainer,
-                                        interactionSource = queueInteraction,
-                                        onClick = openQueue
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .heightIn(min = 48.dp)
-                                                .padding(
-                                                    horizontal = if (vm.queue.isNotEmpty() || isInfiniteQueue) 12.dp else 10.dp,
-                                                    vertical = 6.dp
-                                                ),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            if (vm.queue.isNotEmpty()) {
-                                                AnimatedContent(
-                                                    transitionSpec = app.hushpod.ui.theme.AppMotion.contentSwap(),
-                                                    targetState = vm.queue.size,
-                                                    label = "queueCount"
-                                                ) { count ->
-                                                    val suffix = if (activeStationDetails != null && count >= 45) "+" else ""
-                                                    Text(
-                                                        text = if (count > 999) "999+" else "$count$suffix",
-                                                        style = MaterialTheme.typography.labelMedium,
-                                                        maxLines = 1
-                                                    )
-                                                }
                                             }
-                                            Icon(
-                                                modifier = Modifier.size(18.dp),
-                                                imageVector = Icons.AutoMirrored.Rounded.PlaylistPlay,
-                                                contentDescription = stringResource(
-                                                    if (activeStationDetails != null) R.string.player_lineup_and_up_next
-                                                    else R.string.scanner_channel_up_next
-                                                )
-                                            )
-                                        }
+                                            .clip(CircleShape)
+                                            .clickable(
+                                                interactionSource = queueInteraction,
+                                                indication = androidx.compose.material3.ripple(),
+                                                role = androidx.compose.ui.semantics.Role.Button,
+                                                onClick = openQueue
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        UiQueueCount(
+                                            count = vm.queue.size,
+                                            suffix = if (activeStationDetails != null && vm.queue.size >= 45) "+" else "",
+                                            contentDescription = if (vm.queue.isEmpty()) {
+                                                stringResource(R.string.scanner_channel_up_next)
+                                            } else {
+                                                stringResource(R.string.player_up_next_count, vm.queue.size)
+                                            },
+                                            foreground = MaterialTheme.colorScheme.onSurface,
+                                            background = barColor
+                                        )
                                     }
                                 }
                             }
@@ -774,15 +717,16 @@ fun FloatingMediaPlayer(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(5.dp)
+                                    .height(3.dp)
                             ) {
-                                LinearWavyProgressIndicator(
+                                LinearProgressIndicator(
                                     progress = { progressState.value },
                                     modifier = Modifier.fillMaxSize(),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                    amplitude = { if (vm.isPlaying) 0.65f else 0f },
-                                    wavelength = 16.dp
+                                    color = tint,
+                                    trackColor = trackColor,
+                                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Butt,
+                                    gapSize = 0.dp,
+                                    drawStopIndicator = {}
                                 )
 
                                 val durMs = vm.currentDuration

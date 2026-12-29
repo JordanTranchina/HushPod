@@ -2,28 +2,23 @@ package app.hushpod.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
-import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.outlined.DownloadForOffline
-import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Radio
 import androidx.compose.material.icons.rounded.DownloadForOffline
-import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PauseCircle
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
 import app.hushpod.R
+import app.hushpod.ui.component.ui.UiIcons
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -37,12 +32,12 @@ enum class NavBarItems(
     val displayTitle: String
 ) {
     // The names are saved in settings, so HOME and LIBRARY keep them. Their labels follow Pocket Casts.
-    HOME(R.string.route_podcasts, Icons.Rounded.GridView, Icons.Outlined.GridView, Home, "Podcasts"),
+    HOME(R.string.route_podcasts, UiIcons.Grid, UiIcons.Grid, Home, "Podcasts"),
     SCANNER(R.string.route_scanner, Icons.Rounded.Radio, Icons.Outlined.Radio, Scanner, "Scanner"),
-    DISCOVER(R.string.route_discover, Icons.Rounded.Explore, Icons.Outlined.Explore, Discover, "Discover"),
+    DISCOVER(R.string.route_discover, Icons.Rounded.Search, Icons.Rounded.Search, Discover, "Discover"),
     LIBRARY(R.string.route_playlists, Icons.AutoMirrored.Rounded.FormatListBulleted, Icons.AutoMirrored.Outlined.FormatListBulleted, Library, "Playlists"),
-    UP_NEXT(R.string.route_up_next, Icons.AutoMirrored.Rounded.QueueMusic, Icons.AutoMirrored.Outlined.QueueMusic, UpNext, "Up Next"),
-    PROFILE(R.string.route_profile, Icons.Rounded.Person, Icons.Outlined.Person, Profile, "Profile"),
+    UP_NEXT(R.string.route_up_next, UiIcons.UpNext, UiIcons.UpNext, UpNext, "Up Next"),
+    PROFILE(R.string.route_profile, Icons.Outlined.Person, Icons.Outlined.Person, Profile, "Profile"),
     NEW_EPISODES(R.string.route_new_episodes, Icons.Rounded.NewReleases, Icons.Outlined.NewReleases, NewEpisodes, "New episodes"),
     CONTINUE_PLAYING(R.string.route_continue_playing, Icons.Rounded.PauseCircle, Icons.Outlined.PauseCircle, ContinuePlaying, "Continue playing"),
     DOWNLOADS(R.string.route_downloads, Icons.Rounded.DownloadForOffline, Icons.Outlined.DownloadForOffline, Downloads, "Downloads"),

@@ -1,5 +1,6 @@
 package app.hushpod.api.db.dao
 
+import kotlinx.coroutines.flow.Flow
 import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
@@ -97,6 +98,12 @@ interface PodcastEpisodePlayStateDao {
     @RewriteQueriesToDropUnusedColumns
     @Query("SELECT * FROM podcastEpisodePlayState, podcastEpisode e WHERE played=0 AND state>0 AND episodeId=e.id ORDER BY lastUpdate DESC LIMIT :limit")
     suspend fun getRecentlyPlayingSync(limit: Int): List<PodcastPlayStateBundle>
+
+    @Query("SELECT COUNT(*) FROM podcastEpisodePlayState WHERE played != 0")
+    fun observePlayedCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM podcastEpisodePlayState WHERE played = 0 AND state > 0")
+    fun observeInProgressCount(): Flow<Int>
 
     @Query("SELECT * FROM podcastEpisodePlayState WHERE episodeId=:episodeId")
     suspend fun get(episodeId: String): PodcastEpisodePlayStateModel

@@ -530,7 +530,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_SUBSCRIPTIONS_LAYOUT]
                 runCatching { raw?.let { SubscriptionsLayout.valueOf(it) } }.getOrNull()
-                    ?: SubscriptionsLayout.LARGE_GRID
+                    ?: SubscriptionsLayout.LIST
             }
 
         suspend fun setSubscriptionsLayout(layout: SubscriptionsLayout) = dataStore.edit { preferences ->
@@ -552,7 +552,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_SUBSCRIPTIONS_BADGE_MODE]
                 runCatching { raw?.let { SubscriptionsBadgeMode.valueOf(it) } }.getOrNull()
-                    ?: SubscriptionsBadgeMode.UNPLAYED_COUNT
+                    ?: SubscriptionsBadgeMode.LATEST_ONLY
             }
 
         suspend fun setSubscriptionsBadgeMode(mode: SubscriptionsBadgeMode) = dataStore.edit { preferences ->

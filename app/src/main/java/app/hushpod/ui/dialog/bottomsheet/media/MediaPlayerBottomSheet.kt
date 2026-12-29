@@ -5,18 +5,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.ui.zIndex
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -26,6 +20,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,49 +34,42 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadForOffline
-import androidx.compose.material.icons.rounded.Forward10
-import androidx.compose.material.icons.rounded.Forward30
-import androidx.compose.material.icons.rounded.Forward5
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Podcasts
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Replay10
-import androidx.compose.material.icons.rounded.FastForward
-import androidx.compose.material.icons.rounded.Replay30
-import androidx.compose.material.icons.rounded.Replay5
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Star
@@ -88,8 +77,6 @@ import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ContainedLoadingIndicator
@@ -99,19 +86,17 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
@@ -129,6 +114,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -137,9 +123,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
@@ -150,31 +138,34 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.hushpod.PlayerTabConfig
+import app.hushpod.PlayerToolbarAction
+import app.hushpod.R
+import app.hushpod.api.chapters.ResolvedChapter
 import app.hushpod.automute.dsp.AdPolicyMode
-import app.hushpod.automute.dsp.MuteActionMode
 import app.hushpod.automute.dsp.ReadinessBadge
 import app.hushpod.automute.dsp.SkipAwareSeekCalculator
 import app.hushpod.automute.engine.DownloadAnalysisMethod
 import app.hushpod.automute.engine.HushCastPrefs
 import app.hushpod.automute.engine.Word
 import app.hushpod.automute.storage.AutoMuteDatabase
-import app.hushpod.automute.storage.EpisodeAnalysisStatusEntity
 import app.hushpod.automute.storage.toDomain
-import app.hushpod.automute.worker.EpisodeAnalysisWorker
-import app.hushpod.PlayerTabConfig
-import app.hushpod.PlayerToolbarAction
-import app.hushpod.R
-import androidx.compose.ui.res.stringResource
-import app.hushpod.api.chapters.ResolvedChapter
 import app.hushpod.background.HushCastEngineBridge
 import app.hushpod.manager.DownloadManager
 import app.hushpod.ui.component.common.SheetOverscroll
-import app.hushpod.ui.component.common.SwitchableDynamicMaterialExpressiveTheme
-import app.hushpod.ui.component.common.pagerFollowingIndicator
 import app.hushpod.ui.component.media.CastingBypassNoticeBanner
 import app.hushpod.ui.component.media.OneTapUndoAdSkipBanner
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiMenuItem
+import app.hushpod.ui.component.ui.UiMenuSheet
+import app.hushpod.ui.component.ui.UiQueueCount
+import app.hushpod.ui.component.ui.UiRadius
+import app.hushpod.ui.component.ui.UiSkipButton
+import app.hushpod.ui.component.ui.UiSpacing
+import app.hushpod.ui.component.ui.UiText
 import app.hushpod.ui.dialog.ShimmerAsyncImage
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.helper.LocalSettingsRepository
@@ -809,43 +800,19 @@ fun MediaPlayerBottomSheet(
                         }
 
                         if (!isTwoPanePlayer && visibleTabs.size > 1) {
-                            // The indicator and the selected tab follow the pager while it moves.
-                            // They used to follow selectedTab, which changes only once the pager has
-                            // settled, so the indicator only started across after the page stopped.
-                            val pagerIdx = pagerState.currentPage.coerceIn(0, visibleTabs.lastIndex)
-                            SecondaryTabRow(
-                                selectedTabIndex = pagerIdx,
-                                modifier = Modifier.weight(1f),
-                                containerColor = Color.Transparent,
-                                divider = {},
-                                indicator = {
-                                    TabRowDefaults.SecondaryIndicator(
-                                        modifier = pagerFollowingIndicator(pagerState, matchContentSize = false)
-                                    )
-                                }
-                            ) {
-                                visibleTabs.forEachIndexed { index, tab ->
-                                    Tab(
-                                        selected = pagerIdx == index,
-                                        onClick = { selectedTab = tab },
-                                        text = {
-                                            Text(
-                                                text = tab.label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    )
-                                }
-                            }
+                            // The selected tab follows the pager while it moves, not selectedTab,
+                            // which changes only once the pager has settled.
+                            PlayerTabs(
+                                labels = visibleTabs.map { it.label },
+                                selectedIndex = pagerState.currentPage.coerceIn(0, visibleTabs.lastIndex),
+                                onSelect = { selectedTab = visibleTabs[it] },
+                                modifier = Modifier.weight(1f)
+                            )
                         } else {
                             Spacer(Modifier.weight(1f))
                         }
 
                         if (!isTwoPanePlayer) {
-                            val queuePal = activeStationDetails?.station?.accentColor?.let {
-                                app.hushpod.scanner.ScannerPalette.deriveForTheme(it)
-                            }
                             val isInfiniteQueue = activeStationDetails?.station?.let { st ->
                                 st.fallbackEnum == app.hushpod.api.db.model.StationFallback.KEEP_PLAYING &&
                                     st.recencyFilterEnum == app.hushpod.api.db.model.StationRecencyFilter.ANYTIME
@@ -853,28 +820,15 @@ fun MediaPlayerBottomSheet(
                             IconButton(
                                 modifier = Modifier
                                     .padding(end = 4.dp)
-                                    .size(48.dp),
+                                    .size(56.dp, 48.dp),
                                 onClick = { showQueueBottomSheet = true }
                             ) {
-                                BadgedBox(
-                                    badge = {
-                                        if (vm.queue.isNotEmpty()) {
-                                            Badge(
-                                                containerColor = queuePal?.container ?: MaterialTheme.colorScheme.primaryContainer,
-                                                contentColor = queuePal?.accentText ?: MaterialTheme.colorScheme.onPrimaryContainer
-                                            ) {
-                                                val suffix = if (isInfiniteQueue && vm.queue.size >= 45) "+" else ""
-                                                Text("${vm.queue.size}$suffix")
-                                            }
-                                        }
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.PlaylistPlay,
-                                        tint = queuePal?.accentText ?: androidx.compose.material3.LocalContentColor.current,
-                                        contentDescription = stringResource(R.string.player_up_next_count, vm.queue.size)
-                                    )
-                                }
+                                UiQueueCount(
+                                    count = vm.queue.size,
+                                    suffix = if (isInfiniteQueue && vm.queue.size >= 45) "+" else "",
+                                    contentDescription = stringResource(R.string.player_up_next_count, vm.queue.size),
+                                    foreground = UiColors.foreground
+                                )
                             }
                         } else {
                             Spacer(Modifier.width(12.dp))
@@ -1597,7 +1551,6 @@ fun MediaPlayerBottomSheet(
                                         }
                                         "UP_NEXT" -> {
                                             UpNextQueueList(
-                                                showHeader = true,
                                                 showNowPlayingCard = false,
                                                 onOpenEpisode = { origin, id ->
                                                     dismissGracefully { onOpenEpisode(origin, id) }
@@ -2011,7 +1964,7 @@ fun MediaPlayerBottomSheet(
                                         Column(
                                             modifier = Modifier
                                                 .fillMaxSize()
-                                                .padding(horizontal = 20.dp)
+                                                .padding(horizontal = UiSpacing.screen)
                                                 .graphicsLayer { alpha = chromeAlpha },
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.SpaceBetween
@@ -2028,7 +1981,10 @@ fun MediaPlayerBottomSheet(
                                             Column(
                                                 modifier = Modifier.fillMaxSize(),
                                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.Center
+                                                // Nearer to the tabs than to the seek bar.
+                                                verticalArrangement = Arrangement.spacedBy(
+                                                    0.dp, androidx.compose.ui.BiasAlignment.Vertical(-0.6f)
+                                                )
                                             ) {
                                                 AnimatedVisibility(
                                                     visible = isCastingExternal,
@@ -2081,7 +2037,7 @@ fun MediaPlayerBottomSheet(
                                                             ShimmerAsyncImage(
                                                                 modifier = Modifier
                                                                     .size(artSize)
-                                                                    .clip(RoundedCornerShape(if (compactLayout) 16.dp else 28.dp)),
+                                                                    .clip(RoundedCornerShape(14.dp)),
                                                                 model = uri,
                                                                 contentDescription = null,
                                                                 contentScale = ContentScale.Crop
@@ -2091,7 +2047,7 @@ fun MediaPlayerBottomSheet(
                                                             Box(
                                                                 modifier = Modifier
                                                                     .matchParentSize()
-                                                                    .clip(RoundedCornerShape(if (compactLayout) 16.dp else 28.dp))
+                                                                    .clip(RoundedCornerShape(14.dp))
                                                                     .background(Color.Black.copy(alpha = 0.35f)),
                                                                 contentAlignment = Alignment.Center
                                                             ) {
@@ -2158,7 +2114,7 @@ fun MediaPlayerBottomSheet(
                                                 } else Modifier
                                                 Text(
                                                     text = vm.mediaMetadata?.title?.toString() ?: "",
-                                                    style = if (compactLayout) Typography.titleMediumEmphasized else Typography.headlineSmall,
+                                                    style = UiText.pageTitle.copy(fontSize = 20.sp, lineHeight = 26.sp),
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
                                                     // R7: centered like the podcast name and chapter row below it.
@@ -2182,7 +2138,7 @@ fun MediaPlayerBottomSheet(
                                                 ) {
                                                     Text(
                                                         text = vm.mediaMetadata?.artist?.toString() ?: "",
-                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        style = UiText.label,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         maxLines = 1,
                                                         overflow = TextOverflow.Ellipsis
@@ -2341,7 +2297,7 @@ fun MediaPlayerBottomSheet(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 20.dp)
+                                            .padding(horizontal = 6.dp)
                                             .graphicsLayer {
                                                 scaleX = transportScale
                                                 scaleY = transportScale
@@ -2551,12 +2507,13 @@ fun MediaPlayerBottomSheet(
                                         )
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        IconButton(
-                                            onClick = { vm.seekBack() },
-                                            modifier = Modifier.size(48.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Replay10, contentDescription = "Seek back")
-                                        }
+                                        UiSkipButton(
+                                            seconds = (vm.seekBackIncrement / 1000L).toInt(),
+                                            forward = false,
+                                            contentDescription = "Seek back",
+                                            iconSize = 32.dp,
+                                            onClick = { vm.seekBack() }
+                                        )
                                         FilledIconToggleButton(
                                             checked = vm.isPlaying,
                                             onCheckedChange = {
@@ -2570,12 +2527,13 @@ fun MediaPlayerBottomSheet(
                                                 contentDescription = if (vm.isPlaying) "Pause" else "Play"
                                             )
                                         }
-                                        IconButton(
-                                            onClick = { vm.seekForward() },
-                                            modifier = Modifier.size(48.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.Forward10, contentDescription = "Seek forward")
-                                        }
+                                        UiSkipButton(
+                                            seconds = (vm.seekForwardIncrement / 1000L).toInt(),
+                                            forward = true,
+                                            contentDescription = "Seek forward",
+                                            iconSize = 32.dp,
+                                            onClick = { vm.seekForward() }
+                                        )
                                     }
                                 }
                             }
@@ -2667,6 +2625,7 @@ fun MediaPlayerBottomSheet(
         } else {
             MediaPlayerQueueBottomSheet(
                 onOpenEpisode = { origin, id -> dismissGracefully { onOpenEpisode(origin, id) } },
+                onOpenPlayer = {},
                 onDismiss = { showQueueBottomSheet = false }
             )
         }
@@ -3472,6 +3431,59 @@ private fun PlayerNotesContent(
     }
 }
 
+/** The names of the player's pages, with a line under the current one. */
+@Composable
+private fun PlayerTabs(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .horizontalScroll(rememberScrollState())
+            .selectableGroup(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        labels.forEachIndexed { index, label ->
+            val selected = index == selectedIndex
+            val lineAlpha by animateFloatAsState(
+                targetValue = if (selected) 1f else 0f,
+                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                label = "playerTabLine"
+            )
+            val line = UiColors.foreground
+            Box(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .selectable(
+                        selected = selected,
+                        role = androidx.compose.ui.semantics.Role.Tab,
+                        onClick = { onSelect(index) }
+                    )
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    style = UiText.label.copy(fontSize = 18.sp, lineHeight = 24.sp, letterSpacing = 0.sp),
+                    color = UiColors.foreground.copy(alpha = if (selected) 1f else 0.5f),
+                    maxLines = 1,
+                    modifier = Modifier
+                        .drawBehind {
+                            drawRect(
+                                color = line.copy(alpha = lineAlpha),
+                                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 2.dp.toPx()),
+                                size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx())
+                            )
+                        }
+                        .padding(vertical = 4.dp)
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PlayerTransportControls(
@@ -3484,80 +3496,51 @@ private fun PlayerTransportControls(
     onSeekForward: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    val spinSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val effectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val backIcon = when (seekBackMs) {
-        5000L -> Icons.Rounded.Replay5
-        10000L -> Icons.Rounded.Replay10
-        30000L -> Icons.Rounded.Replay30
-        else -> Icons.Rounded.Replay
-    }
-    val forwardIcon = when (seekForwardMs) {
-        5000L -> Icons.Rounded.Forward5
-        10000L -> Icons.Rounded.Forward10
-        30000L -> Icons.Rounded.Forward30
-        else -> Icons.Rounded.FastForward
-    }
 
-    val backSpin = remember { androidx.compose.animation.core.Animatable(0f) }
-    val backScale = remember { androidx.compose.animation.core.Animatable(1f) }
+    val backTurn = remember { androidx.compose.animation.core.Animatable(0f) }
     val playScale = remember { androidx.compose.animation.core.Animatable(1f) }
-    val fwdSpin = remember { androidx.compose.animation.core.Animatable(0f) }
-    val fwdScale = remember { androidx.compose.animation.core.Animatable(1f) }
+    val forwardTurn = remember { androidx.compose.animation.core.Animatable(0f) }
 
-    val seekBtnSize = if (compact) 48.dp else 60.dp
-    val seekIconSize = if (compact) 24.dp else 30.dp
-    val playBtnWidth = if (compact) 76.dp else 96.dp
-    val playBtnHeight = if (compact) 52.dp else 68.dp
-    val playIconSize = if (compact) 30.dp else 38.dp
-    val spacing = if (compact) 12.dp else 16.dp
+    val skipIconSize = if (compact) 34.dp else 46.dp
+    val playSize = if (compact) 56.dp else 80.dp
+
+    // A skip turns its icon a little and lets it spring back.
+    fun kick(value: androidx.compose.animation.core.Animatable<Float, *>, from: Float, to: Float) {
+        scope.launch {
+            value.snapTo(from)
+            value.animateTo(to, animationSpec = spring)
+        }
+    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 28.dp else 58.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FilledTonalIconButton(
+        UiSkipButton(
+            seconds = (seekBackMs / 1000L).toInt(),
+            forward = false,
+            contentDescription = "Seek back ${seekBackMs / 1000L} seconds",
+            iconSize = skipIconSize,
+            modifier = Modifier.graphicsLayer { rotationZ = backTurn.value },
             onClick = {
                 onSeekBack()
-                scope.launch {
-                    backSpin.snapTo(-24f)
-                    backSpin.animateTo(0f, animationSpec = spinSpec)
-                }
-                scope.launch {
-                    backScale.snapTo(0.84f)
-                    backScale.animateTo(1f, animationSpec = spinSpec)
-                }
-            },
-            shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier
-                .size(seekBtnSize)
-                .graphicsLayer {
-                    rotationZ = backSpin.value
-                    scaleX = backScale.value
-                    scaleY = backScale.value
-                }
-        ) {
-            Icon(
-                imageVector = backIcon,
-                contentDescription = "Seek back ${seekBackMs / 1000L} seconds",
-                modifier = Modifier.size(seekIconSize)
-            )
-        }
+                kick(backTurn, -24f, 0f)
+            }
+        )
 
         // R7: play/pause is an action, not a toggle, so it keeps the primary color in both states
         // (as a toggle, "paused" used the dim unchecked colors and looked disabled).
         FilledIconButton(
             onClick = {
                 onTogglePlay()
-                scope.launch {
-                    playScale.snapTo(0.86f)
-                    playScale.animateTo(1f, animationSpec = spinSpec)
-                }
+                kick(playScale, 0.86f, 1f)
             },
-            shapes = IconButtonDefaults.shapes(),
+            shape = CircleShape,
             modifier = Modifier
-                .size(width = playBtnWidth, height = playBtnHeight)
+                .size(playSize)
                 .graphicsLayer {
                     scaleX = playScale.value
                     scaleY = playScale.value
@@ -3566,50 +3549,29 @@ private fun PlayerTransportControls(
             AnimatedContent(
                 targetState = isPlaying,
                 transitionSpec = {
-                    (androidx.compose.animation.scaleIn(initialScale = 0.65f, animationSpec = spinSpec) +
-                        fadeIn(animationSpec = effectsSpec))
-                        .togetherWith(
-                            androidx.compose.animation.scaleOut(targetScale = 0.65f, animationSpec = spinSpec) +
-                                fadeOut(animationSpec = effectsSpec)
-                        )
+                    fadeIn(animationSpec = effectsSpec) togetherWith fadeOut(animationSpec = effectsSpec)
                 },
                 label = "playerPlayPauseIcon"
             ) { playing ->
                 Icon(
                     imageVector = if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     contentDescription = if (playing) "Pause" else "Play",
-                    modifier = Modifier.size(playIconSize)
+                    modifier = Modifier.size(playSize * 0.6f)
                 )
             }
         }
 
-        FilledTonalIconButton(
+        UiSkipButton(
+            seconds = (seekForwardMs / 1000L).toInt(),
+            forward = true,
+            contentDescription = "Seek forward ${seekForwardMs / 1000L} seconds",
+            iconSize = skipIconSize,
+            modifier = Modifier.graphicsLayer { rotationZ = forwardTurn.value },
             onClick = {
                 onSeekForward()
-                scope.launch {
-                    fwdSpin.snapTo(24f)
-                    fwdSpin.animateTo(0f, animationSpec = spinSpec)
-                }
-                scope.launch {
-                    fwdScale.snapTo(0.84f)
-                    fwdScale.animateTo(1f, animationSpec = spinSpec)
-                }
-            },
-            shapes = IconButtonDefaults.shapes(),
-            modifier = Modifier
-                .size(seekBtnSize)
-                .graphicsLayer {
-                    rotationZ = fwdSpin.value
-                    scaleX = fwdScale.value
-                    scaleY = fwdScale.value
-                }
-        ) {
-            Icon(
-                imageVector = forwardIcon,
-                contentDescription = "Seek forward ${seekForwardMs / 1000L} seconds",
-                modifier = Modifier.size(seekIconSize)
-            )
-        }
+                kick(forwardTurn, 24f, 0f)
+            }
+        )
     }
 }
 
@@ -3689,7 +3651,10 @@ private fun PlayerActionToolbar(
                 end = horizontalPadding,
                 top = if (compact) 2.dp else 8.dp,
                 bottom = if (compact) 6.dp else 14.dp
-            ),
+            )
+            .background(UiColors.foreground.copy(alpha = 0.1f), UiRadius.card)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -3725,7 +3690,7 @@ private fun PlayerActionToolbar(
                                     MaterialTheme.colorScheme.primary
                                 action == PlayerToolbarAction.SLEEP && sleepTimerMinutes != null ->
                                     MaterialTheme.colorScheme.primary
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                else -> UiColors.foreground.copy(alpha = 0.6f)
                             }
                         )
                     }
@@ -3760,12 +3725,15 @@ private fun PlayerActionToolbar(
             onClick = { onToggleMoreMenu(true) },
             modifier = Modifier.size(48.dp)
         ) {
-            Icon(Icons.Rounded.MoreHoriz, contentDescription = "More actions")
+            Icon(
+                Icons.Rounded.MoreVert,
+                contentDescription = "More actions",
+                tint = UiColors.foreground.copy(alpha = 0.6f)
+            )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PlayerMoreActionsSheet(
     overflowActions: List<PlayerToolbarAction>,
@@ -3777,83 +3745,19 @@ private fun PlayerMoreActionsSheet(
     onOpenCustomize: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    fun hideThen(after: () -> Unit) {
-        scope.launch { sheetState.hide() }.invokeOnCompletion { after() }
-    }
-
-    ModalBottomSheet(
-        sheetState = sheetState,
-        onDismissRequest = onDismiss
-    ) {
-        PlayerSheetBlur()
-        val itemColors = androidx.compose.material3.ListItemDefaults.segmentedColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap)
-        ) {
-            overflowActions.forEachIndexed { idx, action ->
-                androidx.compose.material3.SegmentedListItem(
-                    onClick = {
-                        hideThen {
-                            onDismiss()
-                            onPerformAction(action)
-                        }
-                    },
-                    shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(
-                        index = idx,
-                        count = overflowActions.size
-                    ),
-                    colors = itemColors,
-                    leadingContent = {
-                        Icon(
-                            imageVector = playerToolbarActionIcon(
-                                action = action,
-                                isProcessed = isProcessed,
-                                protectionActive = protectionActive,
-                                isFavorite = isFavorite,
-                                isDownloaded = isDownloaded
-                            ),
-                            contentDescription = null
-                        )
-                    },
-                    content = { Text(action.uiLabel()) },
-                    modifier = if (overflowActions.size == 1) {
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                    } else {
-                        Modifier.fillMaxWidth()
-                    }
-                )
-            }
-            if (overflowActions.isNotEmpty()) {
-                Spacer(Modifier.height(10.dp))
-            }
-            androidx.compose.material3.SegmentedListItem(
-                onClick = {
-                    hideThen {
-                        onDismiss()
-                        onOpenCustomize()
-                    }
-                },
-                shapes = androidx.compose.material3.ListItemDefaults.segmentedShapes(
-                    index = 0,
-                    count = 1
+    UiMenuSheet(
+        onDismiss = onDismiss,
+        items = overflowActions.map { action ->
+            UiMenuItem(
+                icon = playerToolbarActionIcon(
+                    action = action,
+                    isProcessed = isProcessed,
+                    protectionActive = protectionActive,
+                    isFavorite = isFavorite,
+                    isDownloaded = isDownloaded
                 ),
-                colors = itemColors,
-                leadingContent = {
-                    Icon(Icons.Rounded.Tune, contentDescription = null)
-                },
-                content = { Text("Customize player") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-            )
-        }
-    }
+                label = action.uiLabel()
+            ) { onPerformAction(action) }
+        } + UiMenuItem(Icons.Rounded.Tune, "Customize player") { onOpenCustomize() }
+    )
 }

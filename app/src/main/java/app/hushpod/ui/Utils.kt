@@ -147,6 +147,30 @@ fun formatEpisodePlayTime(
     }
 }
 
+/** The day of an episode: "Today", "Yesterday", "December 21", or with the year when it's another year. */
+fun formatEpisodeDay(
+    context: Context,
+    pubDate: Long,
+    now: Instant = Instant.now(),
+    zone: ZoneId = ZoneId.systemDefault()
+): String {
+    val day = Instant.ofEpochSecond(pubDate).atZone(zone).toLocalDate()
+    val today = now.atZone(zone).toLocalDate()
+    return when (day) {
+        today -> context.getString(R.string.format_date_today)
+        today.minusDays(1) -> context.getString(R.string.format_date_yesterday)
+        else -> {
+            val locale = Locale.getDefault()
+            val skeleton = if (day.year == today.year) "MMMMd" else "MMMMdyyyy"
+            day.format(
+                DateTimeFormatter.ofPattern(
+                    android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale
+                )
+            )
+        }
+    }
+}
+
 fun formatPubDate(
     context: Context,
     pubDate: Long

@@ -1,35 +1,44 @@
 package app.hushpod.ui.route.profile
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hushpod.R
 import app.hushpod.ui.component.media.FloatingMediaPlayerSpacer
-import app.hushpod.ui.component.settings.SettingsListItem
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiIconButton
+import app.hushpod.ui.component.ui.UiSeparator
+import app.hushpod.ui.component.ui.UiSpacing
+import app.hushpod.ui.component.ui.UiStat
+import app.hushpod.ui.component.ui.UiText
+import app.hushpod.ui.component.ui.UiTopBar
+import app.hushpod.ui.helper.LocalDatabase
 
-/** The Profile tab: the listener's own lists, with Settings in the top bar. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+/** The Profile tab: totals and the listener's own lists, with Settings in the top bar. */
 @Composable
 fun ProfileRoute(
     onClickSettings: () -> Unit,
@@ -37,28 +46,36 @@ fun ProfileRoute(
     onClickHistory: () -> Unit,
     onClickFavorites: () -> Unit
 ) {
+    val db = LocalDatabase.current
+    val subscriptions by remember(db) { db.podcastSubscriptions().allByNewEpisodesFlow() }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val played by remember(db) { db.podcastEpisodePlayStates().observePlayedCount() }
+        .collectAsStateWithLifecycle(initialValue = null)
+    val inProgress by remember(db) { db.podcastEpisodePlayStates().observeInProgressCount() }
+        .collectAsStateWithLifecycle(initialValue = null)
+
+    val stats = listOf(
+        subscriptions?.size to R.string.route_podcasts,
+        played to R.string.profile_stat_played,
+        inProgress to R.string.profile_stat_in_progress
+    )
     val rows = listOf(
         Triple(R.string.route_downloads, Icons.Rounded.Download, onClickDownloads),
-        Triple(R.string.system_lists_favorites_label, Icons.Rounded.Star, onClickFavorites),
+        Triple(R.string.system_lists_favorites_label, Icons.Rounded.StarBorder, onClickFavorites),
         Triple(R.string.route_history, Icons.Rounded.History, onClickHistory)
     )
 
     Scaffold(
+        containerColor = UiColors.page,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.route_profile),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                },
+            UiTopBar(
+                title = stringResource(R.string.route_profile),
                 actions = {
-                    IconButton(onClick = onClickSettings) {
-                        Icon(
-                            Icons.Rounded.Settings,
-                            contentDescription = stringResource(R.string.route_settings)
-                        )
-                    }
+                    UiIconButton(
+                        icon = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.route_settings),
+                        onClick = onClickSettings
+                    )
                 }
             )
         }
@@ -66,19 +83,39 @@ fun ProfileRoute(
         LazyColumn(
             modifier = Modifier
                 .padding(inset)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+                .fillMaxSize()
         ) {
+            item(key = "STATS") {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 28.dp, horizontal = UiSpacing.screen)
+                ) {
+                    stats.forEach { (value, label) ->
+                        UiStat(
+                            value = value?.toString() ?: "–",
+                            label = stringResource(label),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                UiSeparator()
+            }
             items(rows.size) { index ->
                 val (label, icon, onClick) = rows[index]
-                SettingsListItem(
-                    icon = { Icon(icon, contentDescription = null) },
-                    label = stringResource(label),
-                    index = index,
-                    count = rows.size,
-                    onClick = onClick
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button, onClick = onClick)
+                        .heightIn(min = 60.dp)
+                        .padding(horizontal = UiSpacing.screen),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(icon, contentDescription = null, tint = UiColors.accent, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(24.dp))
+                    Text(stringResource(label), style = UiText.episodeTitle, color = UiColors.foreground)
+                }
+                UiSeparator()
             }
             item { FloatingMediaPlayerSpacer() }
         }

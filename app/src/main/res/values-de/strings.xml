@@ -102,6 +102,7 @@
     <string name="format_date_hours_ago">vor %1$d Stunden</string>
     <string name="format_date_just_now">gerade eben</string>
     <string name="format_date_minutes_ago">vor %1$d Minuten</string>
+    <string name="format_date_today">heute</string>
     <string name="format_date_yesterday">gestern</string>
     <string name="format_play_time_hours_and_minutes">%1$d Std %2$d Min</string>
     <string name="format_play_time_left">%1$s verbleibend</string>
@@ -348,4 +349,50 @@
     <string name="car_duration_hours_minutes">%1$d Std %2$d Min</string>
     <string name="car_duration_hours">%1$d Std</string>
     <string name="car_duration_minutes">%1$d Min</string>
+
+    <!-- Pocket Casts style screens -->
+    <string name="common_action_close">Schließen</string>
+    <string name="common_action_clear_search">Suche löschen</string>
+    <string name="common_action_share">Teilen</string>
+    <string name="common_more_options">Weitere Optionen</string>
+    <string name="playlist_kind_smart">Intelligente Playlist</string>
+    <string name="playlist_kind_manual">Playlist</string>
+    <string name="podcast_search_episodes">Folgen suchen</string>
+    <string name="podcast_menu_refresh">Folgenliste aktualisieren</string>
+    <string name="podcast_menu_sort">Folgen sortieren</string>
+    <string name="podcast_menu_group">Folgen gruppieren</string>
+    <string name="podcast_menu_group_none">Keine</string>
+    <string name="podcast_menu_group_season">Staffel</string>
+    <string name="podcast_menu_filter">Folgen filtern</string>
+    <string name="podcast_menu_download_all">Alle herunterladen</string>
+    <string name="podcast_menu_mark_all_played">Alle als gehört markieren</string>
+    <string name="podcast_menu_add_to_playlist">Zur Playlist hinzufügen</string>
+    <string name="podcast_menu_delete">Podcast löschen</string>
+    <string name="podcast_sort_newest">Neueste zuerst</string>
+    <string name="podcast_sort_oldest">Älteste zuerst</string>
+    <string name="podcast_hide_played">Gehörte ausblenden</string>
+    <string name="podcast_show_played">Gehörte anzeigen</string>
+    <string name="podcast_download_all_none">Alle ungehörten Folgen sind schon heruntergeladen</string>
+    <string name="podcast_download_all_text">Dies lädt alle ungehörten Folgen herunter (%1$d).</string>
+    <string name="podcast_notifications_on">Benachrichtigungen einschalten</string>
+    <string name="podcast_notifications_off">Benachrichtigungen ausschalten</string>
+    <string name="podcast_show_description">Beschreibung anzeigen</string>
+    <string name="podcast_hide_description">Beschreibung ausblenden</string>
+    <string name="up_next_time_left">%1$s - noch %2$s</string>
+    <string name="up_next_clear">Warteschlange leeren</string>
+    <string name="up_next_episode_details">Folgendetails</string>
+    <string name="up_next_reorder">Neu anordnen</string>
+    <string name="up_next_open_player">Player öffnen</string>
+    <string name="discover_search_hint">Podcasts suchen oder RSS-URL hinzufügen</string>
+    <string name="discover_all_categories">Alle Kategorien</string>
+    <string name="discover_trending">Im Trend</string>
+    <string name="discover_add_feed">Per RSS-URL oder OPML hinzufügen</string>
+    <string name="discover_region">Region: %1$s</string>
+    <string name="discover_subscribed">Abonniert</string>
+    <string name="profile_stat_played">Gehört</string>
+    <string name="profile_stat_in_progress">Begonnen</string>
+    <plurals name="episode_count">
+        <item quantity="one">%1$d Folge</item>
+        <item quantity="other">%1$d Folgen</item>
+    </plurals>
 </resources>

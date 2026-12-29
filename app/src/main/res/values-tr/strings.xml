@@ -74,6 +74,7 @@
     <string name="format_date_hours_ago">%1$d saat önce</string>
     <string name="format_date_just_now">az önce</string>
     <string name="format_date_minutes_ago">%1$d dakika önce</string>
+    <string name="format_date_today">bugün</string>
     <string name="format_date_yesterday">dün</string>
     <string name="format_play_time_hours_and_minutes">%1$d sa %2$d dk</string>
     <string name="format_play_time_left">%1$s kaldı</string>
@@ -333,4 +334,50 @@
     <string name="car_duration_hours_minutes">%1$d sa %2$d dk</string>
     <string name="car_duration_hours">%1$d sa</string>
     <string name="car_duration_minutes">%1$d dk</string>
+
+    <!-- Pocket Casts style screens -->
+    <string name="common_action_close">Kapat</string>
+    <string name="common_action_clear_search">Aramayı temizle</string>
+    <string name="common_action_share">Paylaş</string>
+    <string name="common_more_options">Diğer seçenekler</string>
+    <string name="playlist_kind_smart">Akıllı çalma listesi</string>
+    <string name="playlist_kind_manual">Çalma listesi</string>
+    <string name="podcast_search_episodes">Bölümlerde ara</string>
+    <string name="podcast_menu_refresh">Bölüm listesini yenile</string>
+    <string name="podcast_menu_sort">Bölümleri sırala</string>
+    <string name="podcast_menu_group">Bölümleri grupla</string>
+    <string name="podcast_menu_group_none">Yok</string>
+    <string name="podcast_menu_group_season">Sezon</string>
+    <string name="podcast_menu_filter">Bölümleri filtrele</string>
+    <string name="podcast_menu_download_all">Tümünü indir</string>
+    <string name="podcast_menu_mark_all_played">Tümünü oynatıldı olarak işaretle</string>
+    <string name="podcast_menu_add_to_playlist">Oynatma listesine ekle</string>
+    <string name="podcast_menu_delete">Podcast’i sil</string>
+    <string name="podcast_sort_newest">Yeniden eskiye</string>
+    <string name="podcast_sort_oldest">Eskiden yeniye</string>
+    <string name="podcast_hide_played">Oynatılanları gizle</string>
+    <string name="podcast_show_played">Oynatılanları göster</string>
+    <string name="podcast_download_all_none">Oynatılmamış tüm bölümler zaten indirildi</string>
+    <string name="podcast_download_all_text">Oynatılmamış tüm bölümler indirilir (%1$d).</string>
+    <string name="podcast_notifications_on">Bildirimleri aç</string>
+    <string name="podcast_notifications_off">Bildirimleri kapat</string>
+    <string name="podcast_show_description">Açıklamayı göster</string>
+    <string name="podcast_hide_description">Açıklamayı gizle</string>
+    <string name="up_next_time_left">%1$s - %2$s kaldı</string>
+    <string name="up_next_clear">Sıradakileri temizle</string>
+    <string name="up_next_episode_details">Bölüm ayrıntıları</string>
+    <string name="up_next_reorder">Yeniden sırala</string>
+    <string name="up_next_open_player">Oynatıcıyı aç</string>
+    <string name="discover_search_hint">Podcast ara veya RSS URL’si ekle</string>
+    <string name="discover_all_categories">Tüm kategoriler</string>
+    <string name="discover_trending">Trendler</string>
+    <string name="discover_add_feed">RSS URL’si veya OPML ile ekle</string>
+    <string name="discover_region">Bölge: %1$s</string>
+    <string name="discover_subscribed">Abone olundu</string>
+    <string name="profile_stat_played">Oynatıldı</string>
+    <string name="profile_stat_in_progress">Devam eden</string>
+    <plurals name="episode_count">
+        <item quantity="one">%1$d bölüm</item>
+        <item quantity="other">%1$d bölüm</item>
+    </plurals>
 </resources>

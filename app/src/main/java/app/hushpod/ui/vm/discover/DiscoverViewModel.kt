@@ -82,21 +82,24 @@ class DiscoverViewModel : ViewModel() {
         }
     }
 
-    fun updateCountryCode(
-        countryCode: String,
-        currentPage: Int
-    ) {
-        resetStates()
-        updatePage(countryCode, currentPage)
+    private var shownCountryCode: String? = null
+
+    /** Loads the chart of a topic, if it isn't loaded yet for this country. */
+    fun show(countryCode: String, index: Int) {
+        if (countryCode != shownCountryCode) {
+            shownCountryCode = countryCode
+            resetStates()
+        }
+        updatePage(countryCode, index)
     }
 
-    fun resetStates() {
+    private fun resetStates() {
         Topics.entries.forEachIndexed { index, _ ->
             states[index] = State.Loading()
         }
     }
 
-    fun updatePage(
+    private fun updatePage(
         countryCode: String,
         index: Int
     ) {
@@ -106,7 +109,7 @@ class DiscoverViewModel : ViewModel() {
         viewModelScope.launch {
             val topic = Topics.entries[index]
 
-            states[index] = try {
+            val loaded = try {
                 val elements = applePodcastClient.topPodcasts.load(
                     countryCode = countryCode,
                     genre = topic.genre
@@ -120,6 +123,8 @@ class DiscoverViewModel : ViewModel() {
                 e.printStackTrace()
                 State.Error(e.toString())
             }
+            // The region can change while a chart loads. An old chart must not replace the new one.
+            if (countryCode == shownCountryCode) states[index] = loaded
         }
     }
 }

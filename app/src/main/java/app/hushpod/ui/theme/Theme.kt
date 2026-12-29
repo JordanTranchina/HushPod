@@ -36,8 +36,8 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40
 )
 
-// AppColorPalette.CLASSIC: neutral surfaces and a blue accent, close to the Pocket Casts default
-// themes. The light accent is dark enough to read as text on white (WCAG AA).
+// AppColorPalette.CLASSIC: neutral surfaces and a blue accent. The dark values are measured from the
+// Pocket Casts dark theme. In the light theme, the light accent is dark enough to read as text on white (WCAG AA).
 private val ClassicLightColorScheme = lightColorScheme(
     primary = Color(0xFF0277BD),
     onPrimary = Color.White,
@@ -65,15 +65,15 @@ private val ClassicLightColorScheme = lightColorScheme(
     outlineVariant = Color(0xFFE0E3E6),
     surfaceDim = Color(0xFFE3E5E7),
     surfaceBright = Color.White,
-    surfaceContainerLowest = Color.White,
+    surfaceContainerLowest = Color(0xFFF7F8F9),
     surfaceContainerLow = Color(0xFFFAFBFB),
-    surfaceContainer = Color(0xFFF7F8F9),
-    surfaceContainerHigh = Color(0xFFF2F4F5),
-    surfaceContainerHighest = Color(0xFFEBEEF0)
+    surfaceContainer = Color(0xFFEFF1F3),
+    surfaceContainerHigh = Color(0xFFEBEEF0),
+    surfaceContainerHighest = Color(0xFFE4E8EB)
 )
 
-private val ClassicDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF4FC3F7),
+internal val ClassicDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF33B8F4),
     onPrimary = Color(0xFF00344F),
     primaryContainer = Color(0xFF004B70),
     onPrimaryContainer = Color(0xFFD6EEFB),
@@ -86,24 +86,24 @@ private val ClassicDarkColorScheme = darkColorScheme(
     onTertiary = Color(0xFF690005),
     tertiaryContainer = Color(0xFF93000A),
     onTertiaryContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF161718),
-    onBackground = Color(0xFFF2F3F4),
-    surface = Color(0xFF161718),
-    onSurface = Color(0xFFF2F3F4),
-    surfaceVariant = Color(0xFF3A3D40),
-    onSurfaceVariant = Color(0xFFB0B5BA),
-    surfaceTint = Color(0xFF4FC3F7),
-    inverseSurface = Color(0xFFF2F3F4),
-    inverseOnSurface = Color(0xFF292B2E),
-    outline = Color(0xFF8A9095),
-    outlineVariant = Color(0xFF393C3F),
-    surfaceDim = Color(0xFF111213),
-    surfaceBright = Color(0xFF383B3E),
-    surfaceContainerLowest = Color(0xFF0E0F10),
-    surfaceContainerLow = Color(0xFF1C1D1F),
-    surfaceContainer = Color(0xFF212325),
-    surfaceContainerHigh = Color(0xFF292B2E),
-    surfaceContainerHighest = Color(0xFF333639)
+    background = Color(0xFF292B2E),
+    onBackground = Color(0xFFFFFFFF),
+    surface = Color(0xFF292B2E),
+    onSurface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFF3C3F41),
+    onSurfaceVariant = Color(0xFF9C9FA4),
+    surfaceTint = Color(0xFF33B8F4),
+    inverseSurface = Color(0xFFFFFFFF),
+    inverseOnSurface = Color(0xFF1A1B1D),
+    outline = Color(0xFF8F97A4),
+    outlineVariant = Color(0xFF393A3C),
+    surfaceDim = Color(0xFF1A1B1D),
+    surfaceBright = Color(0xFF525455),
+    surfaceContainerLowest = Color(0xFF1A1B1D),
+    surfaceContainerLow = Color(0xFF202124),
+    surfaceContainer = Color(0xFF2E3032),
+    surfaceContainerHigh = Color(0xFF393A3C),
+    surfaceContainerHighest = Color(0xFF3C3F41)
 )
 
 fun ColorScheme.applyDarkStyle(style: AppDarkThemeStyle): ColorScheme = when (style) {
