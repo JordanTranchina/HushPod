@@ -603,7 +603,9 @@ fun MediaPlayerBottomSheet(
         if (showTranscriptOverlay || (likelyTwoPane && companionTabKey == "TRANSCRIPT")) 100L else 500L
     )
     // The bottom slot's tallest height (toolbar or mini strip); the off-tab Undo sits above it.
-    var slotMinHeightPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // Measured again after a rotation: the taller portrait toolbar must not take room in landscape.
+    val slotOrientation = androidx.compose.ui.platform.LocalConfiguration.current.orientation
+    var slotMinHeightPx by remember(slotOrientation) { androidx.compose.runtime.mutableIntStateOf(0) }
     val activeUndoEvent by remember(pendingUndo, episodeId) {
         derivedStateOf {
             val p = pendingUndo
@@ -674,7 +676,7 @@ fun MediaPlayerBottomSheet(
                                         }
                                     )
                                 }
-                                .padding(top = 10.dp, bottom = 4.dp),
+                                .padding(top = if (slotOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4.dp else 10.dp, bottom = if (slotOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 0.dp else 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Box(
@@ -1798,22 +1800,37 @@ fun MediaPlayerBottomSheet(
                                         horizontalArrangement = Arrangement.spacedBy(20.dp)
                                     ) {
                                         // Left column: Square artwork scaled to available height
-                                        BoxWithConstraints(
+                                        // The download offer is below it, because the right column has no room to spare.
+                                        Column(
                                             modifier = Modifier
                                                 .weight(0.36f)
                                                 .fillMaxHeight(),
-                                            contentAlignment = Alignment.Center
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            val artSize = minOf(maxWidth, maxHeight - 8.dp)
-                                                .coerceIn(80.dp, 200.dp)
-                                            PlayerArtworkBlock(
-                                                artUri = artUri,
-                                                artSize = artSize,
-                                                cornerRadius = 20.dp,
-                                                isActivelyBuffering = isActivelyBuffering,
-                                                chapterLinkUrl = currentChapter?.linkUrl,
-                                                onOpenLink = { url -> runCatching { uriHandler.openUri(url) } },
-                                                label = "landscapeArtwork"
+                                            BoxWithConstraints(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .fillMaxWidth(),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                val artSize = minOf(maxWidth, maxHeight - 8.dp)
+                                                    .coerceIn(80.dp, 200.dp)
+                                                PlayerArtworkBlock(
+                                                    artUri = artUri,
+                                                    artSize = artSize,
+                                                    cornerRadius = 14.dp,
+                                                    isActivelyBuffering = isActivelyBuffering,
+                                                    chapterLinkUrl = currentChapter?.linkUrl,
+                                                    onOpenLink = { url -> runCatching { uriHandler.openUri(url) } },
+                                                    label = "landscapeArtwork"
+                                                )
+                                            }
+                                            PlayerStreamingDownloadRow(
+                                                visible = vm.mediaSourceType is SourceTypeState.Streaming && !downloadBannerDismissedForEp && !isDownloaded,
+                                                onDownload = {
+                                                    triggerDownloadNow()
+                                                    downloadBannerDismissedForEp = true
+                                                }
                                             )
                                         }
 
@@ -1825,9 +1842,15 @@ fun MediaPlayerBottomSheet(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.SpaceEvenly
                                         ) {
+                                            // The weight makes this block the last one measured. When the height is
+                                            // small, the text scrolls and the buttons below keep their full size.
+                                            val textScroll = rememberScrollState()
                                             Column(
                                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                                modifier = Modifier.fillMaxWidth()
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .weight(1f, fill = false)
+                                                    .verticalScroll(textScroll, enabled = textScroll.maxValue > 0)
                                             ) {
                                                 AnimatedVisibility(
                                                     visible = isCastingExternal,
@@ -1860,13 +1883,6 @@ fun MediaPlayerBottomSheet(
                                                         if (onOpenPodcast != null && origin != null) {
                                                             dismissGracefully { onOpenPodcast(origin) }
                                                         }
-                                                    }
-                                                )
-                                                PlayerStreamingDownloadRow(
-                                                    visible = vm.mediaSourceType is SourceTypeState.Streaming && !downloadBannerDismissedForEp && !isDownloaded,
-                                                    onDownload = {
-                                                        triggerDownloadNow()
-                                                        downloadBannerDismissedForEp = true
                                                     }
                                                 )
                                                 SegmentNavigationLine(
@@ -3649,11 +3665,11 @@ private fun PlayerActionToolbar(
             .padding(
                 start = horizontalPadding,
                 end = horizontalPadding,
-                top = if (compact) 2.dp else 8.dp,
-                bottom = if (compact) 6.dp else 14.dp
+                top = if (compact) 0.dp else 8.dp,
+                bottom = if (compact) 4.dp else 14.dp
             )
             .background(UiColors.foreground.copy(alpha = 0.1f), UiRadius.card)
-            .heightIn(min = 56.dp)
+            .heightIn(min = if (compact) 48.dp else 56.dp)
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
