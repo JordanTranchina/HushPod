@@ -1,0 +1,1117 @@
+{
+ "status": "draft, not checked by a person",
+ "episodes": [
+  {
+   "id": "daily-476777",
+   "show": "daily",
+   "title": "Play This Episode",
+   "date": "27 Dec 2026",
+   "sha256": "fc996ee804471054391ddea43202dca6756aa2a459ec35ab324eeb2d26cc98c1",
+   "duration": 2686.1,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 34.7,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 740.7,
+     "end": 753.4,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 753.4,
+     "end": 849.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1448.7,
+     "end": 1460.9,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1460.9,
+     "end": 1557.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2653.0,
+     "end": 2686.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "daily-e20f66",
+   "show": "daily",
+   "title": "A Beloved College Is Closing. It Won’t Be the Last.",
+   "date": "22 Dec 2026",
+   "sha256": "4aebea5da6f2eba372b6eb3bfe898360f8d17463908a2bc7ddae262fe9d7e900",
+   "duration": 2567.0,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 33.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1285.8,
+     "end": 1296.1,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1296.1,
+     "end": 1392.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2305.5,
+     "end": 2317.1,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 2317.1,
+     "end": 2407.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2533.1,
+     "end": 2567.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "daily-3a5bfe",
+   "show": "daily",
+   "title": "The Toll of E.P.A. Rollbacks in One Texas Town",
+   "date": "15 Dec 2026",
+   "sha256": "d1cb8908caa477e288d234c049d7b88d17c5ec4ed9e2c5f78f1df88a6bfa41e7",
+   "duration": 1822.6,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 59.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 828.2,
+     "end": 833.1,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 833.1,
+     "end": 926.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1554.8,
+     "end": 1557.9,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1557.9,
+     "end": 1651.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1788.8,
+     "end": 1822.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "daily-cb29c6",
+   "show": "daily",
+   "title": "Encore Episode: What Warren Buffett Understood About Capitalism",
+   "date": "2 Dec 2026",
+   "sha256": "977f93af71fd35d66b573e4501c54ec80633dc18dd0aae9525e1d6682f1f2e8a",
+   "duration": 1782.5,
+   "spans": [
+    {
+     "start": 869.4,
+     "end": 872.9,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 872.9,
+     "end": 908.4,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 908.4,
+     "end": 970.0,
+     "class": "membership_pitch",
+     "basis": "audio"
+    },
+    {
+     "start": 1748.0,
+     "end": 1782.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "headlines-f93b91",
+   "show": "headlines",
+   "title": "U.S. Ramps Up Planning for Possible Cuba Strikes, and Trump’s $25 Million Red Cross Headquarters Deal",
+   "date": "23 Dec 2026",
+   "sha256": "9dbd091e3adfd4ce43017dd338a5e138ef284bbf07d8f7957db848c23b59febf",
+   "duration": 674.6,
+   "spans": [
+    {
+     "start": 639.5,
+     "end": 674.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "headlines-812f13",
+   "show": "headlines",
+   "title": "Trump Vetoes Epstein Files Bill, and Google Reverses Course on A.I. in Schools",
+   "date": "17 Dec 2026",
+   "sha256": "6d6a9ae68fd1514a412d903ab5fb727eb1b4691a2330238a030d74a8ba858269",
+   "duration": 636.7,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 33.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 604.0,
+     "end": 636.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "headlines-7a4d1b",
+   "show": "headlines",
+   "title": "What Happened After Trump Waived Pollution Rules, and New Trump Tower Plans in Vietnam",
+   "date": "8 Dec 2026",
+   "sha256": "d1b2afae0c9bfa45c2e2cc472ca205e8be9ea6260bf17747ea80b9aaddef5191",
+   "duration": 663.8,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 34.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 633.4,
+     "end": 663.7,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "headlines-e05cb8",
+   "show": "headlines",
+   "title": "The A.I. Fight Dividing the Trump Administration, and the Next James Bond",
+   "date": "17 Nov 2026",
+   "sha256": "59bea62173ce418b1ab2b0810e1c15e3d8ba53722b2bd88711309dcdacacdaef",
+   "duration": 644.2,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 34.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 611.5,
+     "end": 644.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "vergecast-fa2fee",
+   "show": "vergecast",
+   "title": "Nvidia’s China problem keeps getting worse",
+   "date": "18 Dec 2026",
+   "sha256": "9beb824503b76629fa609ce15ba1613e69ebd949363172f3872926d33b2cca51",
+   "duration": 5429.4,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 33.1,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 862.9,
+     "end": 871.5,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 871.5,
+     "end": 916.7,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 3525.0,
+     "end": 3535.7,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 3535.7,
+     "end": 3580.8,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 5399.0,
+     "end": 5429.4,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "vergecast-2a36ec",
+   "show": "vergecast",
+   "title": "The 2026 Vergecast White Elephant",
+   "date": "14 Dec 2026",
+   "sha256": "7705aaf4221527cef773951c73cb14c459063756c3062839f9f2fba0077c7c38",
+   "duration": 2311.2,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 22.0,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 1018.4,
+     "end": 1068.7,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 1992.8,
+     "end": 2044.0,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 2289.8,
+     "end": 2311.2,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "vergecast-286c43",
+   "show": "vergecast",
+   "title": "The AI industry is begging you to make it stop",
+   "date": "03 Dec 2026",
+   "sha256": "ed000b0b30bab522b43279c0ff9c846a39cb10ff52a42c88b36119f9eacb4e5a",
+   "duration": 2505.7,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 116.3,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 1088.2,
+     "end": 1262.6,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 1860.8,
+     "end": 2038.3,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 2402.3,
+     "end": 2505.7,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "machinegods-c03ab0",
+   "show": "machinegods",
+   "title": "Our 2027 tech predictions + Santa Claude is Coming to Town",
+   "date": "23 Dec 2026",
+   "sha256": "f850fb6cb8760153ef1a25509007b5006244f7d740d8d12ec691b89074da9e9c",
+   "duration": 2574.3,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 17.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 764.2,
+     "end": 771.4,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 771.4,
+     "end": 874.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2010.1,
+     "end": 2014.6,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 2018.4,
+     "end": 2141.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2310.8,
+     "end": 2415.3,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2525.1,
+     "end": 2574.3,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "machinegods-2c713b",
+   "show": "machinegods",
+   "title": "Superintelligence by 2028? + AWS’s CEO on the Data Center Backlash + Dots vs. Duet",
+   "date": "02 Dec 2026",
+   "sha256": "7d814267a20807a4dc4164c0aba9bf8e7681e6b4f1479af88fb78044ae17a295",
+   "duration": 3988.5,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 17.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1339.8,
+     "end": 1444.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2300.1,
+     "end": 2405.4,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3767.6,
+     "end": 3855.7,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3908.2,
+     "end": 3969.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3969.8,
+     "end": 3988.5,
+     "class": "podcast_promo",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "machinegods-c327c5",
+   "show": "machinegods",
+   "title": "Jensen Huang’s Nvidiotic Spy Scandal + Can Dems Pass AI Regulation?",
+   "date": "11 Nov 2026",
+   "sha256": "64da1df6fd8ae951cac24c6159b1603761ba6f9e9035da6d62650d82191c0037",
+   "duration": 3126.1,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 17.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1205.5,
+     "end": 1208.6,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1220.9,
+     "end": 1324.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2211.2,
+     "end": 2217.5,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 2217.5,
+     "end": 2305.7,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2847.6,
+     "end": 2951.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3066.3,
+     "end": 3104.3,
+     "class": "podcast_promo",
+     "basis": "audio"
+    },
+    {
+     "start": 3104.3,
+     "end": 3126.1,
+     "class": "membership_pitch",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "machinegods-42bc0c",
+   "show": "machinegods",
+   "title": "Bots Behaving Badly + Is AI Regulation On The Right Track + Kevin’s Sloppelganger",
+   "date": "21 Oct 2026",
+   "sha256": "8b35640617ac6b743a3e876cb1585ed51905822a4d0d7d60bdc4b4389c4128d9",
+   "duration": 3396.0,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 17.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1184.2,
+     "end": 1189.5,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1189.5,
+     "end": 1292.2,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2266.7,
+     "end": 2370.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3158.6,
+     "end": 3262.4,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3376.4,
+     "end": 3396.0,
+     "class": "podcast_promo",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "hardfork-696414",
+   "show": "hardfork",
+   "title": "2026: The Most Surprising Year Ever in Tech",
+   "date": "18 Dec 2026",
+   "sha256": "ea94e815c5a62f6591d143004b61b2de243a46a49e63f4f097593020ad1198d5",
+   "duration": 4177.5,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 30.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 950.4,
+     "end": 954.8,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 963.2,
+     "end": 1067.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1951.7,
+     "end": 1960.9,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1960.9,
+     "end": 2053.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3986.0,
+     "end": 4080.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 4142.1,
+     "end": 4177.5,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "hardfork-4a41da",
+   "show": "hardfork",
+   "title": "Trump's Mission to Get Jensen Huang Back at Nvidia",
+   "date": "24 Nov 2026",
+   "sha256": "ad485ce3b766410108b3f1a8587c9a3b3eaacdb76623e122ed8676825d330438",
+   "duration": 1874.2,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 31.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 82.4,
+     "end": 184.3,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 966.8,
+     "end": 972.8,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 972.8,
+     "end": 1072.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1838.5,
+     "end": 1874.2,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "hardfork-1da4e6",
+   "show": "hardfork",
+   "title": "Why No One Can Look Away From Elizabeth Holmes",
+   "date": "16 Oct 2026",
+   "sha256": "11848369f015033bd117571bc432e400f9a6bf50b2a7ee1f509a63351daa40dc",
+   "duration": 4399.9,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 30.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1712.0,
+     "end": 1735.7,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1735.7,
+     "end": 1838.0,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3180.0,
+     "end": 3182.0,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 3201.3,
+     "end": 3301.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 4191.7,
+     "end": 4291.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 4364.4,
+     "end": 4399.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "hardfork-a083c6",
+   "show": "hardfork",
+   "title": "The A.I. Trade Secrets War + Economists Say ‘We Must Act Now’ + HatGPT",
+   "date": "17 Jul 2026",
+   "sha256": "c8ade87d42daf3e65c2e81bdd3eb865e73727b8a7e4feb1c2114c69110997883",
+   "duration": 4526.0,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 31.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 1560.4,
+     "end": 1589.8,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 1589.8,
+     "end": 1691.7,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3074.4,
+     "end": 3095.6,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 3095.6,
+     "end": 3190.2,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 4326.5,
+     "end": 4430.4,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 4490.4,
+     "end": 4525.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "platformer-cb9a33",
+   "show": "platformer",
+   "title": "Jensen Huang and the end of the ‘lol nothing matters’ era of American politics",
+   "date": "13 Nov 2026",
+   "sha256": "7a6c2fe1577dcc36df93dde74b55169b65e6eb57771f060e0d86fca86a38c261",
+   "duration": 560.2,
+   "spans": [],
+   "split": "tune"
+  },
+  {
+   "id": "platformer-7195ae",
+   "show": "platformer",
+   "title": "The states come for OpenAI",
+   "date": "15 Oct 2026",
+   "sha256": "45087b1179a8a1acfae3ebd614af9684163144c34baf14409775344b95c95f91",
+   "duration": 638.9,
+   "spans": [],
+   "split": "tune"
+  },
+  {
+   "id": "platformer-f0edcd",
+   "show": "platformer",
+   "title": "Replit's CEO: \"You Don't Need to Code Anymore\"",
+   "date": "07 Aug 2026",
+   "sha256": "07b50cfffa3722492b82931041a5822e98d04b5c9247a0e197da6db3394f0dcb",
+   "duration": 3936.4,
+   "spans": [
+    {
+     "start": 12.8,
+     "end": 25.0,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 588.4,
+     "end": 594.5,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 594.5,
+     "end": 634.1,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 3926.4,
+     "end": 3936.4,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "platformer-9fac37",
+   "show": "platformer",
+   "title": "The best argument I’ve heard for why AI won't take your job with Box CEO Aaron Levie",
+   "date": "13 May 2026",
+   "sha256": "fd7b5dfa8f0166f6c05791261fc5f61497c766b874a90c316bc436d5964f5e6e",
+   "duration": 4037.0,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 8.4,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 672.8,
+     "end": 679.4,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 679.4,
+     "end": 721.8,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 4027.5,
+     "end": 4037.0,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "waveform-6e8787",
+   "show": "waveform",
+   "title": "Is Motorola ACTUALLY Back?",
+   "date": "11 Dec 2026",
+   "sha256": "c3b12d6315837af182b1e0b4122b5ed535a60b6d97a78bc9db62cf6e2e425dcd",
+   "duration": 6220.4,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 74.7,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 2522.2,
+     "end": 2531.7,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 2531.7,
+     "end": 2717.2,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 4126.7,
+     "end": 4138.5,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 4138.5,
+     "end": 4272.7,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 6141.1,
+     "end": 6220.4,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "waveform-12ee99",
+   "show": "waveform",
+   "title": "Cybertruck Ending Production Next Year!",
+   "date": "13 Nov 2026",
+   "sha256": "263e1f842087d7827a44cb7bdd49ed463142255c0e46f5ea1253ed941c88a4ff",
+   "duration": 5985.6,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 95.1,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 2548.9,
+     "end": 2549.8,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 2569.1,
+     "end": 2707.9,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 4468.8,
+     "end": 4479.3,
+     "class": "break_announcement",
+     "basis": "transcript"
+    },
+    {
+     "start": 4479.3,
+     "end": 4566.6,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    },
+    {
+     "start": 5935.0,
+     "end": 5985.6,
+     "class": "sponsor_ad",
+     "basis": "transcript"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "workingitout-c5ac0c",
+   "show": "workingitout",
+   "title": "233. Gary Gulman Returns: When Comedy Makes You Cry",
+   "date": "21 Dec 2026",
+   "sha256": "26ca1a4a2597007b50ae32feb95909665ada5b6b5c2bb06733dd3cb38c958bc0",
+   "duration": 4248.2,
+   "spans": [
+    {
+     "start": 1670.0,
+     "end": 1799.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "workingitout-9fc76f",
+   "show": "workingitout",
+   "title": "Chris Fleming: He Is Way More Popular This Time",
+   "date": "23 Nov 2026",
+   "sha256": "7ad30aad27dd9d2f4876ee813665a1311df7aa26006cfd9458d67f8c9b193005",
+   "duration": 3668.7,
+   "spans": [
+    {
+     "start": 2224.8,
+     "end": 2354.7,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 3223.6,
+     "end": 3410.8,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "workingitout-728d5a",
+   "show": "workingitout",
+   "title": "Pete Docter: The Inside Out of Pixar's Process",
+   "date": "5 Oct 2026",
+   "sha256": "26f0d475f3e35abccefd0fffea079429b110f4a98ae9041a17612c6322a9790c",
+   "duration": 3400.1,
+   "spans": [
+    {
+     "start": 1313.5,
+     "end": 1443.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 2633.2,
+     "end": 2817.6,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "tal-9fcf13",
+   "show": "tal",
+   "title": "Lights, Camera, Christmas!",
+   "date": "23 Dec 2026",
+   "sha256": "ff9d2819a64178803fd263f0485e0dd97ba0f8121391d881b338285e44edf0f6",
+   "duration": 3559.9,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 29.1,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 395.6,
+     "end": 399.9,
+     "class": "boilerplate",
+     "basis": "audio"
+    },
+    {
+     "start": 1695.4,
+     "end": 1699.7,
+     "class": "boilerplate",
+     "basis": "audio"
+    },
+    {
+     "start": 3555.6,
+     "end": 3559.9,
+     "class": "boilerplate",
+     "basis": "audio"
+    }
+   ],
+   "split": "final"
+  },
+  {
+   "id": "tal-dd0a35",
+   "show": "tal",
+   "title": "902: The Missing Minutes",
+   "date": "15 Nov 2026",
+   "sha256": "51d70e45f809054452f865a14c635c29937237cee2c2890e58320beca502bbd8",
+   "duration": 3501.3,
+   "spans": [
+    {
+     "start": 0.0,
+     "end": 30.9,
+     "class": "sponsor_ad",
+     "basis": "audio"
+    },
+    {
+     "start": 268.4,
+     "end": 296.5,
+     "class": "podcast_promo",
+     "basis": "audio"
+    },
+    {
+     "start": 2899.5,
+     "end": 2903.7,
+     "class": "boilerplate",
+     "basis": "audio"
+    },
+    {
+     "start": 3497.1,
+     "end": 3501.3,
+     "class": "boilerplate",
+     "basis": "audio"
+    }
+   ],
+   "split": "tune"
+  },
+  {
+   "id": "tal-f32c78",
+   "show": "tal",
+   "title": "880: What Is Your Emergency?",
+   "date": "30 Jan 2026",
+   "sha256": "8819ba47b70f981873b816a56fe24dcc938ea9d0ee7cb506794eb1dd260bf9e6",
+   "duration": 3435.9,
+   "spans": [],
+   "split": "tune"
+  }
+ ]
+}

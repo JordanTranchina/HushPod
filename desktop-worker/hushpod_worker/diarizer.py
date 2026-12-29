@@ -29,7 +29,7 @@ SPEAKER_MODEL_URL = (
     "speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx"
 )
 SPEAKER_MODEL_SHA256 = "ce2c5db3fb2c438f1d58de35577c951bc27ea0d41ef74968de4a480a1a59e39b"
-SPEAKER_MODEL_SIZE = 26530550
+SPEAKER_MODEL_SIZE = 26530589
 
 # Kaldi 80-bin fbank parameters matching WeSpeaker VoxCeleb ResNet34-LM
 _SR = 16000
