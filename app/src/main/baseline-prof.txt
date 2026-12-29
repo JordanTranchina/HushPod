@@ -15,83 +15,89 @@
 # ---------------------------------------------------------------------------------------------
 # App startup: application, activity, splash, settings, database, theme, navigation
 # ---------------------------------------------------------------------------------------------
-HSPLapp/podiumpodcasts/podium/App**->**(**)**
-HSPLapp/podiumpodcasts/podium/AppActivity**->**(**)**
-HSPLapp/podiumpodcasts/podium/PodiumAppKt**->**(**)**
-HSPLapp/podiumpodcasts/podium/SettingsRepository**->**(**)**
-HSPLapp/podiumpodcasts/podium/SettingsKeys**->**(**)**
-HSPLapp/podiumpodcasts/podium/PodcastGridOrganization**->**(**)**
-HSPLapp/podiumpodcasts/podium/PodcastGridState**->**(**)**
-HSPLapp/podiumpodcasts/podium/PodcastFolder**->**(**)**
-HSPLapp/podiumpodcasts/podium/manager/DatabaseManager**->**(**)**
-HSPLapp/podiumpodcasts/podium/api/db/AppDatabase**->**(**)**
-HSPLapp/podiumpodcasts/podium/api/db/dao/**->**(**)**
-HSPLapp/podiumpodcasts/podium/api/db/model/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/MainKt**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/DetailPaneKey**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/DeepLink**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/navigation/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/theme/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/helper/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/component/common/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/vm/MainViewModel**->**(**)**
-Lapp/podiumpodcasts/podium/App;
-Lapp/podiumpodcasts/podium/AppActivity;
-Lapp/podiumpodcasts/podium/SettingsRepository;
-Lapp/podiumpodcasts/podium/PodcastGridOrganization;
-Lapp/podiumpodcasts/podium/api/db/**;
-Lapp/podiumpodcasts/podium/ui/navigation/**;
-Lapp/podiumpodcasts/podium/ui/theme/**;
-Lapp/podiumpodcasts/podium/ui/helper/**;
+HSPLapp/hushpod/App**->**(**)**
+HSPLapp/hushpod/AppActivity**->**(**)**
+HSPLapp/hushpod/PodiumAppKt**->**(**)**
+HSPLapp/hushpod/SettingsRepository**->**(**)**
+HSPLapp/hushpod/SettingsKeys**->**(**)**
+HSPLapp/hushpod/PodcastGridOrganization**->**(**)**
+HSPLapp/hushpod/PodcastGridState**->**(**)**
+HSPLapp/hushpod/PodcastFolder**->**(**)**
+HSPLapp/hushpod/manager/DatabaseManager**->**(**)**
+HSPLapp/hushpod/api/db/AppDatabase**->**(**)**
+HSPLapp/hushpod/api/db/dao/**->**(**)**
+HSPLapp/hushpod/api/db/model/**->**(**)**
+HSPLapp/hushpod/ui/MainKt**->**(**)**
+HSPLapp/hushpod/ui/DetailPaneKey**->**(**)**
+HSPLapp/hushpod/ui/DeepLink**->**(**)**
+HSPLapp/hushpod/ui/navigation/**->**(**)**
+HSPLapp/hushpod/ui/theme/**->**(**)**
+HSPLapp/hushpod/ui/helper/**->**(**)**
+HSPLapp/hushpod/ui/component/common/**->**(**)**
+HSPLapp/hushpod/ui/component/ui/**->**(**)**
+HSPLapp/hushpod/ui/vm/MainViewModel**->**(**)**
+Lapp/hushpod/App;
+Lapp/hushpod/AppActivity;
+Lapp/hushpod/SettingsRepository;
+Lapp/hushpod/PodcastGridOrganization;
+Lapp/hushpod/api/db/**;
+Lapp/hushpod/ui/navigation/**;
+Lapp/hushpod/ui/theme/**;
+Lapp/hushpod/ui/helper/**;
+Lapp/hushpod/ui/component/ui/**;
 
 # ---------------------------------------------------------------------------------------------
 # Home grid (the usual first screen): route, folder dialogs, cards, view models, artwork
 # ---------------------------------------------------------------------------------------------
-HSPLapp/podiumpodcasts/podium/ui/route/home/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/route/content/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/component/model/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/component/PodcastGridOptionsSheetKt**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/component/PodiumSnackbarHostKt**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/component/layout/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/dialog/ShimmerAsyncImage**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/vm/home/**->**(**)**
-HSPLapp/podiumpodcasts/podium/SubscriptionsLayout**->**(**)**
-HSPLapp/podiumpodcasts/podium/SubscriptionsSort**->**(**)**
-HSPLapp/podiumpodcasts/podium/SubscriptionsBadgeMode**->**(**)**
-Lapp/podiumpodcasts/podium/ui/route/home/**;
-Lapp/podiumpodcasts/podium/ui/component/model/**;
-Lapp/podiumpodcasts/podium/ui/vm/home/**;
+HSPLapp/hushpod/ui/route/home/**->**(**)**
+HSPLapp/hushpod/ui/route/content/**->**(**)**
+HSPLapp/hushpod/ui/component/model/**->**(**)**
+HSPLapp/hushpod/ui/component/PodcastGridOptionsSheetKt**->**(**)**
+HSPLapp/hushpod/ui/component/PodiumSnackbarHostKt**->**(**)**
+HSPLapp/hushpod/ui/component/layout/**->**(**)**
+HSPLapp/hushpod/ui/dialog/ShimmerAsyncImage**->**(**)**
+HSPLapp/hushpod/ui/vm/home/**->**(**)**
+HSPLapp/hushpod/SubscriptionsLayout**->**(**)**
+HSPLapp/hushpod/SubscriptionsSort**->**(**)**
+HSPLapp/hushpod/SubscriptionsBadgeMode**->**(**)**
+Lapp/hushpod/ui/route/home/**;
+Lapp/hushpod/ui/component/model/**;
+Lapp/hushpod/ui/vm/home/**;
 
 # Other tab roots
-HSPLapp/podiumpodcasts/podium/ui/route/library/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/route/discover/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/route/list/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/route/downloads/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/vm/library/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/vm/DownloadsViewModel**->**(**)**
+HSPLapp/hushpod/ui/route/library/**->**(**)**
+HSPLapp/hushpod/ui/route/discover/**->**(**)**
+HSPLapp/hushpod/ui/route/list/**->**(**)**
+HSPLapp/hushpod/ui/route/downloads/**->**(**)**
+HSPLapp/hushpod/ui/route/upnext/**->**(**)**
+HSPLapp/hushpod/ui/route/profile/**->**(**)**
+HSPLapp/hushpod/ui/vm/discover/**->**(**)**
+HSPLapp/hushpod/ui/vm/library/**->**(**)**
+HSPLapp/hushpod/ui/vm/DownloadsViewModel**->**(**)**
 
 # Podcast page
-HSPLapp/podiumpodcasts/podium/ui/view/model/PodcastDetailViewKt**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/vm/PodcastDetailViewModel**->**(**)**
+HSPLapp/hushpod/ui/view/model/PodcastDetailViewKt**->**(**)**
+HSPLapp/hushpod/ui/view/model/PodcastDetailHeaderKt**->**(**)**
+HSPLapp/hushpod/ui/vm/PodcastDetailViewModel**->**(**)**
 
 # ---------------------------------------------------------------------------------------------
 # Mini player, player sheet and their view models
 # ---------------------------------------------------------------------------------------------
-HSPLapp/podiumpodcasts/podium/ui/component/media/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/dialog/bottomsheet/media/**->**(**)**
-HSPLapp/podiumpodcasts/podium/ui/vm/MediaPlayerViewModel**->**(**)**
-Lapp/podiumpodcasts/podium/ui/component/media/**;
-Lapp/podiumpodcasts/podium/ui/dialog/bottomsheet/media/**;
-Lapp/podiumpodcasts/podium/ui/vm/MediaPlayerViewModel;
+HSPLapp/hushpod/ui/component/media/**->**(**)**
+HSPLapp/hushpod/ui/dialog/bottomsheet/media/**->**(**)**
+HSPLapp/hushpod/ui/vm/MediaPlayerViewModel**->**(**)**
+Lapp/hushpod/ui/component/media/**;
+Lapp/hushpod/ui/dialog/bottomsheet/media/**;
+Lapp/hushpod/ui/vm/MediaPlayerViewModel;
 
 # ---------------------------------------------------------------------------------------------
 # Playback service and the Media3 session (connects on every start, in onStart)
 # ---------------------------------------------------------------------------------------------
-HSPLapp/podiumpodcasts/podium/background/PlaybackService**->**(**)**
-HSPLapp/podiumpodcasts/podium/background/MediaLibrarySessionCallback**->**(**)**
-HSPLapp/podiumpodcasts/podium/background/HushCastEngineBridge**->**(**)**
-Lapp/podiumpodcasts/podium/background/PlaybackService;
-Lapp/podiumpodcasts/podium/background/MediaLibrarySessionCallback;
+HSPLapp/hushpod/background/PlaybackService**->**(**)**
+HSPLapp/hushpod/background/MediaLibrarySessionCallback**->**(**)**
+HSPLapp/hushpod/background/HushCastEngineBridge**->**(**)**
+Lapp/hushpod/background/PlaybackService;
+Lapp/hushpod/background/MediaLibrarySessionCallback;
 
 HSPLandroidx/media3/session/MediaController**->**(**)**
 HSPLandroidx/media3/session/MediaControllerImplBase**->**(**)**
