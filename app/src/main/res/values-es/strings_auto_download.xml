@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_download_all_podcasts">Descargar automáticamente los episodios nuevos</string>
+    <string name="auto_download_all_podcasts_description">Descarga y analiza los episodios nuevos de todos los podcasts que sigues. Puedes desactivarlo para un podcast en sus ajustes</string>
+    <string name="auto_download_all_podcasts_models_missing">Los episodios nuevos se descargarán, pero todavía no se pueden analizar. Descarga los modelos del dispositivo en Ajustes → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Los episodios nuevos se descargarán, pero no se analizarán. El análisis de las descargas automáticas está en Omitir en Ajustes → HushPod</string>
+</resources>

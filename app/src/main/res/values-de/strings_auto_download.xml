@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_download_all_podcasts">Neue Folgen automatisch herunterladen</string>
+    <string name="auto_download_all_podcasts_description">Neue Folgen aller abonnierten Podcasts herunterladen und scannen. In den Einstellungen eines Podcasts kannst du dies für ihn ausschalten</string>
+    <string name="auto_download_all_podcasts_models_missing">Neue Folgen werden heruntergeladen, können aber noch nicht gescannt werden. Lade die Modelle für dieses Gerät unter Einstellungen → HushPod herunter</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Neue Folgen werden heruntergeladen, aber nicht gescannt. Die Analyse bei automatischen Downloads ist unter Einstellungen → HushPod auf Überspringen gesetzt</string>
+</resources>
