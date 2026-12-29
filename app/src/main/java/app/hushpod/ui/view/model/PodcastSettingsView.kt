@@ -73,6 +73,7 @@ import app.hushpod.automute.dsp.AdPolicyMode
 import app.hushpod.AutoAddUpNextMode
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastModel
+import app.hushpod.background.work.AutoDownloadPolicy
 import app.hushpod.ui.component.common.BackButton
 import app.hushpod.ui.component.settings.SegmentedButtonLabel
 import app.hushpod.ui.component.settings.SettingsGroupPosition
@@ -221,10 +222,24 @@ fun PodcastSettingsView(
 
                 settingsGroup(header = subscriptionHeader, key = "subscription") {
                     row { pos ->
+                        val downloadAll by settingsRepository.behavior.autoDownloadAllPodcasts
+                            .collectAsState(initial = false)
+                        val excluded by settingsRepository.behavior.autoDownloadExcludedPodcasts
+                            .collectAsState(initial = emptySet())
+
                         SettingsSwitchListItem(
-                            checked = subscribed.enableAutoDownload,
+                            checked = AutoDownloadPolicy.isEnabled(
+                                origin = subscribed.origin,
+                                allPodcasts = downloadAll,
+                                excludedOrigins = excluded,
+                                podcastSwitch = subscribed.enableAutoDownload
+                            ),
                             onCheckedChange = {
-                                vm.toggleSubscriptionAutoDownload(db, subscribed, it)
+                                if (downloadAll) {
+                                    vm.setAutoDownloadExcluded(settingsRepository, subscribed, !it)
+                                } else {
+                                    vm.toggleSubscriptionAutoDownload(db, subscribed, it)
+                                }
                             },
 
                             icon = {

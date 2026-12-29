@@ -2,6 +2,7 @@ package app.hushpod.ui.vm
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.hushpod.SettingsRepository
 import app.hushpod.api.db.AppDatabase
 import app.hushpod.api.db.model.PodcastModel
 import app.hushpod.api.db.model.PodcastSubscriptionModel
@@ -20,6 +21,17 @@ class PodcastSettingsViewModel : ViewModel() {
             } else {
                 db.podcastSubscriptions().disableAutoDownload(subscription.origin)
             }
+        }
+    }
+
+    /** While "Auto-download new episodes" is on for all podcasts, this leaves one podcast out. */
+    fun setAutoDownloadExcluded(
+        settingsRepository: SettingsRepository,
+        subscription: PodcastSubscriptionModel,
+        excluded: Boolean
+    ) {
+        viewModelScope.launch {
+            settingsRepository.behavior.setAutoDownloadExcluded(subscription.origin, excluded)
         }
     }
 
