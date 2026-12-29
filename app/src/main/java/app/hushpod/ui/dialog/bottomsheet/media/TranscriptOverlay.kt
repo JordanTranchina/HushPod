@@ -56,7 +56,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -70,6 +69,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
@@ -82,7 +82,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
@@ -193,19 +192,12 @@ fun TranscriptOverlay(
     embeddedInPane: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    val view = LocalView.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
     // T3: Keep screen awake while transcript is open and playing (and actually ready when embedded)
     val shouldKeepAwake = isPlaying && (!embeddedInPane || state is TranscriptLoadState.Ready)
-    DisposableEffect(shouldKeepAwake) {
-        view.keepScreenOn = shouldKeepAwake
-        onDispose {
-            view.keepScreenOn = false
-        }
-    }
 
     var searchOpen by remember { mutableStateOf(false) }
     var searchInput by remember { mutableStateOf("") }
@@ -350,6 +342,8 @@ fun TranscriptOverlay(
 
     Column(
         modifier = modifier
+            // Counted per view, so closing the transcript doesn't undo the player's own request.
+            .then(if (shouldKeepAwake) Modifier.keepScreenOn() else Modifier)
             .fillMaxSize()
             .graphicsLayer {
                 // T2: predictive back shrinks the transcript towards the bottom as the user swipes.

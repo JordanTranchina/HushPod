@@ -127,6 +127,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -217,6 +218,15 @@ internal fun resolveTwoPaneLeftWeight(widthDp: Float, hasVerticalHinge: Boolean)
     else -> 0.48f
 }
 
+/** Whether the open player keeps the screen on: while playing, or loading audio that will then play. */
+internal fun shouldKeepPlayerScreenOn(
+    enabled: Boolean,
+    isPlaying: Boolean,
+    playWhenReady: Boolean,
+    playbackState: Int
+): Boolean = enabled &&
+    (isPlaying || (playWhenReady && playbackState == androidx.media3.common.Player.STATE_BUFFERING))
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun MediaPlayerBottomSheet(
@@ -262,6 +272,8 @@ fun MediaPlayerBottomSheet(
     val adPolicyGlobal by settingsRepository.hushCast.adPolicyMode.collectAsStateWithLifecycle(initialValue = AdPolicyMode.AUTO_SKIP)
     val blurBackground by settingsRepository.appearance.playerBlurBackground.collectAsStateWithLifecycle(initialValue = false)
     val blurSheets by settingsRepository.appearance.playerBlurSheets.collectAsStateWithLifecycle(initialValue = true)
+    // Starts false so that turning the setting off never holds the screen on, even briefly.
+    val keepScreenAwake by settingsRepository.behavior.keepScreenAwake.collectAsStateWithLifecycle(initialValue = false)
     val toolbarVisibleCount by settingsRepository.behavior.playerToolbarVisibleCount.collectAsStateWithLifecycle(initialValue = 4)
 
     val currentEpisodeBundle by playerVm.episodeBundle.collectAsStateWithLifecycle()
@@ -726,8 +738,15 @@ fun MediaPlayerBottomSheet(
                 label = "transportScale"
             ) { open -> if (open) 0.80f else 1f }
 
+            val keepScreenOn = shouldKeepPlayerScreenOn(
+                enabled = keepScreenAwake,
+                isPlaying = vm.isPlaying,
+                playWhenReady = vm.playWhenReady,
+                playbackState = vm.playbackState
+            )
             BoxWithConstraints(
                 modifier = Modifier
+                    .then(if (keepScreenOn) Modifier.keepScreenOn() else Modifier)
                     .fillMaxWidth()
                     .fillMaxHeight()
             ) {

@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -216,6 +217,28 @@ fun SettingsPlaybackPane(
                         },
                         label = "Intelligent playback resumption",
                         description = "Automatically rewind a few seconds when resuming after a pause",
+                        index = pos.index,
+                        count = pos.count
+                    )
+                }
+                row { pos ->
+                    val keepScreenAwake = vm.repository.behavior.keepScreenAwake.collectAsState(true)
+
+                    SettingsSwitchListItem(
+                        checked = keepScreenAwake.value,
+                        onCheckedChange = {
+                            scope.launch {
+                                vm.repository.behavior.setKeepScreenAwake(it)
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                Icons.Rounded.LightMode,
+                                "Keep screen awake"
+                            )
+                        },
+                        label = "Keep screen awake",
+                        description = "Keep the screen on while the player is open and an episode is playing",
                         index = pos.index,
                         count = pos.count
                     )
