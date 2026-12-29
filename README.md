@@ -87,6 +87,13 @@ Under the hood, HushPod runs a staged pipeline so even mid-range phones stay wit
 ## 📦 Installation
 
 ### Android App
+
+#### This fork, with Obtainium
+1. In [Obtainium](https://github.com/ImranR98/Obtainium), open **Add app** and enter `https://github.com/JordanTranchina/HushPod`.
+2. Turn on **Include prereleases**. The releases of this fork are pre-releases.
+3. Tap **Add**, then **Install**. Obtainium then finds each new release.
+
+#### The original app
 1. Go to the [**Releases**](https://github.com/emkay5771/HushPod/releases) page on GitHub.
 2. Download the latest `HushPod-*.apk` on your Android phone (`arm64-v8a`, **Android 14+ / API 34+**). New versions often come out first as a **Pre-release**; the newest stable one is marked **Latest**. What changed in each version is in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
 3. Open the downloaded file and allow **Install unknown apps** if prompted.
