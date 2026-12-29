@@ -43,6 +43,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -177,7 +178,7 @@ fun UiArtworkMosaic(
     size: Dp,
     modifier: Modifier = Modifier
 ) {
-    val covers = images.filter { it.isNotBlank() }.distinct()
+    val covers = remember(images) { images.filter { it.isNotBlank() }.distinct() }
     when {
         covers.isEmpty() -> Box(
             modifier = modifier

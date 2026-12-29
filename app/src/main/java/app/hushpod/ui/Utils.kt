@@ -21,6 +21,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 /*
 This file contains misc UI util functions
@@ -147,6 +148,17 @@ fun formatEpisodePlayTime(
     }
 }
 
+private val episodeDayFormatters = ConcurrentHashMap<Pair<Locale, Boolean>, DateTimeFormatter>()
+
+/** Kept, because finding the pattern of a locale is slow and each new row of a list needs one. */
+private fun episodeDayFormatter(locale: Locale, withYear: Boolean): DateTimeFormatter =
+    episodeDayFormatters.getOrPut(locale to withYear) {
+        val skeleton = if (withYear) "MMMMdyyyy" else "MMMMd"
+        DateTimeFormatter.ofPattern(
+            android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale
+        )
+    }
+
 /** The day of an episode: "Today", "Yesterday", "December 21", or with the year when it's another year. */
 fun formatEpisodeDay(
     context: Context,
@@ -161,12 +173,7 @@ fun formatEpisodeDay(
         today.minusDays(1) -> context.getString(R.string.format_date_yesterday)
         else -> {
             val locale = Locale.getDefault()
-            val skeleton = if (day.year == today.year) "MMMMd" else "MMMMdyyyy"
-            day.format(
-                DateTimeFormatter.ofPattern(
-                    android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale
-                )
-            )
+            day.format(episodeDayFormatter(locale, withYear = day.year != today.year))
         }
     }
 }

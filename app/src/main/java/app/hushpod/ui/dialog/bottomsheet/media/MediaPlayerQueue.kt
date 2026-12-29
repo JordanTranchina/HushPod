@@ -60,8 +60,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
-import app.hushpod.api.db.model.PodcastEpisodeBundle
-import app.hushpod.api.db.model.PodcastEpisodeDownloadState
+import app.hushpod.api.db.model.QueueEpisode
 import app.hushpod.ui.component.common.SheetOverscroll
 import app.hushpod.ui.component.model.episode.formatHoursMinutes
 import app.hushpod.ui.component.model.episode.formatPocketCastsDuration
@@ -236,12 +235,29 @@ internal fun UpNextQueueList(
         }
     }
 
+    // The same for the drag handle and for a long press on the row.
+    val onDragStarted = {
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
+        isDragging = true
+        dragFromIdx = -1
+        dragToIdx = -1
+    }
+    val onDragStopped = {
+        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureEnd)
+        if (dragFromIdx >= 0 && dragToIdx >= 0 && dragFromIdx != dragToIdx) {
+            vm.moveQueueItem(dragFromIdx, dragToIdx)
+        }
+        isDragging = false
+        dragFromIdx = -1
+        dragToIdx = -1
+    }
+
     val db = LocalDatabase.current
     val queuedIds = vm.queue.toList()
     // SQLite takes a limited number of ids at a time; later rows still show their title and artwork.
-    val bundles by remember(db, queuedIds) {
-        db.podcastEpisodes().observeByIds(queuedIds.take(900))
-            .map { rows -> rows.associateBy { it.episode.id } }
+    val episodes by remember(db, queuedIds) {
+        db.podcastEpisodes().observeQueueEpisodes(queuedIds.take(900))
+            .map { rows -> rows.associateBy { it.id } }
     }.collectAsStateWithLifecycle(initialValue = emptyMap())
 
     Box(modifier = modifier.fillMaxWidth()) {
@@ -257,13 +273,13 @@ internal fun UpNextQueueList(
 
             item(key = "HEADER") {
                 val secondsLeft = localQueue.sumOf { item ->
-                    bundles[item.getEpisodeId().orEmpty()]?.secondsLeft() ?: 0
+                    episodes[item.getEpisodeId().orEmpty()]?.secondsLeft ?: 0
                 }
-                val episodes = pluralStringResource(R.plurals.episode_count, localQueue.size, localQueue.size)
+                val countText = pluralStringResource(R.plurals.episode_count, localQueue.size, localQueue.size)
                 if (localQueue.isNotEmpty()) Text(
                     text = if (secondsLeft > 0) {
-                        stringResource(R.string.up_next_time_left, episodes, formatHoursMinutes(secondsLeft))
-                    } else episodes,
+                        stringResource(R.string.up_next_time_left, countText, formatHoursMinutes(secondsLeft))
+                    } else countText,
                     style = UiText.rowSubtitle,
                     color = UiColors.mutedForeground,
                     modifier = Modifier.padding(horizontal = UiSpacing.screen, vertical = 14.dp)
@@ -387,41 +403,15 @@ internal fun UpNextQueueList(
                                         fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
                                     )
                                     .longPressDraggableHandle(
-                                        onDragStarted = {
-                                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
-                                            isDragging = true
-                                            dragFromIdx = -1
-                                            dragToIdx = -1
-                                        },
-                                        onDragStopped = {
-                                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureEnd)
-                                            if (dragFromIdx >= 0 && dragToIdx >= 0 && dragFromIdx != dragToIdx) {
-                                                vm.moveQueueItem(dragFromIdx, dragToIdx)
-                                            }
-                                            isDragging = false
-                                            dragFromIdx = -1
-                                            dragToIdx = -1
-                                        }
+                                        onDragStarted = { onDragStarted() },
+                                        onDragStopped = onDragStopped
                                     ),
                                 dragModifier = Modifier.draggableHandle(
-                                    onDragStarted = {
-                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
-                                        isDragging = true
-                                        dragFromIdx = -1
-                                        dragToIdx = -1
-                                    },
-                                    onDragStopped = {
-                                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureEnd)
-                                        if (dragFromIdx >= 0 && dragToIdx >= 0 && dragFromIdx != dragToIdx) {
-                                            vm.moveQueueItem(dragFromIdx, dragToIdx)
-                                        }
-                                        isDragging = false
-                                        dragFromIdx = -1
-                                        dragToIdx = -1
-                                    }
+                                    onDragStarted = { onDragStarted() },
+                                    onDragStopped = onDragStopped
                                 ),
                                 mediaItem = mediaItem,
-                                bundle = bundles[mediaItem.getEpisodeId().orEmpty()],
+                                episode = episodes[mediaItem.getEpisodeId().orEmpty()],
                                 onOpenDetails = {
                                     onOpenEpisode(
                                         mediaItem.getOrigin().orEmpty(),
@@ -465,11 +455,6 @@ internal fun UpNextQueueList(
     }
 }
 
-private fun PodcastEpisodeBundle.secondsLeft(): Int {
-    if (episode.duration <= 0) return 0
-    return (episode.duration - (playState?.state ?: 0)).coerceAtLeast(0)
-}
-
 /** The current episode at the top of Up Next. The lighter part of the card is what's already played. */
 @Composable
 private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
@@ -479,8 +464,8 @@ private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
     val rest = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
     val db = LocalDatabase.current
     val episodeId = vm.metadataEpisodeId
-    val bundle by remember(db, episodeId) {
-        db.podcastEpisodes().observeByIds(listOfNotNull(episodeId)).map { it.firstOrNull() }
+    val episode by remember(db, episodeId) {
+        db.podcastEpisodes().observeQueueEpisodes(listOfNotNull(episodeId)).map { it.firstOrNull() }
     }.collectAsStateWithLifecycle(initialValue = null)
 
     Row(
@@ -515,14 +500,14 @@ private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
         }
         UpNextText(
             modifier = Modifier.weight(1f),
-            pubDate = bundle?.episode?.pubDate,
+            pubDate = episode?.pubDate,
             title = vm.mediaMetadata?.title?.toString().orEmpty(),
             details = if (duration > 1L) "${formatHoursMinutes(minutesLeft * 60)} left" else "",
             // Lighter than in the rows: the card is lighter than the page.
             muted = UiColors.foreground.copy(alpha = 0.75f),
             // While the episode loads, the podcast's name fills the date line.
             fallbackOverline = (vm.mediaMetadata?.artist ?: vm.mediaMetadata?.subtitle)?.toString(),
-            downloaded = bundle?.download?.state == PodcastEpisodeDownloadState.DOWNLOADED.value
+            downloaded = episode?.isDownloaded == true
         )
         Spacer(Modifier.width(8.dp))
         Box(
@@ -545,7 +530,7 @@ private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
 @Composable
 private fun UpNextRow(
     mediaItem: androidx.media3.common.MediaItem,
-    bundle: PodcastEpisodeBundle?,
+    episode: QueueEpisode?,
     onOpenDetails: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -561,7 +546,7 @@ private fun UpNextRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             UiArtwork(
-                model = bundle?.episode?.imageUrl ?: mediaItem.mediaMetadata.artworkUri,
+                model = episode?.imageUrl ?: mediaItem.mediaMetadata.artworkUri,
                 size = 56.dp,
                 contentDescription = stringResource(R.string.up_next_episode_details),
                 modifier = Modifier.clickable(role = Role.Button, onClick = onOpenDetails)
@@ -569,17 +554,17 @@ private fun UpNextRow(
             Spacer(Modifier.width(16.dp))
             UpNextText(
                 modifier = Modifier.weight(1f),
-                pubDate = bundle?.episode?.pubDate,
-                title = bundle?.episode?.title ?: mediaItem.mediaMetadata.title?.toString().orEmpty(),
-                details = bundle?.let {
+                pubDate = episode?.pubDate,
+                title = episode?.title ?: mediaItem.mediaMetadata.title?.toString().orEmpty(),
+                details = episode?.let {
                     formatPocketCastsDuration(
-                        durationSec = it.episode.duration,
-                        progressSec = it.playState?.state ?: 0,
-                        isPlayed = it.playState?.played == true
+                        durationSec = it.duration,
+                        progressSec = it.progress,
+                        isPlayed = it.played
                     )
                 }.orEmpty(),
                 fallbackOverline = mediaItem.mediaMetadata.artist?.toString(),
-                downloaded = bundle?.download?.state == PodcastEpisodeDownloadState.DOWNLOADED.value
+                downloaded = episode?.isDownloaded == true
             )
             Box(
                 modifier = dragModifier.size(48.dp),

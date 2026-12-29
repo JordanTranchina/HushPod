@@ -47,7 +47,7 @@ fun ProfileRoute(
     onClickFavorites: () -> Unit
 ) {
     val db = LocalDatabase.current
-    val subscriptions by remember(db) { db.podcastSubscriptions().allByNewEpisodesFlow() }
+    val subscriptions by remember(db) { db.podcastSubscriptions().observeCount() }
         .collectAsStateWithLifecycle(initialValue = null)
     val played by remember(db) { db.podcastEpisodePlayStates().observePlayedCount() }
         .collectAsStateWithLifecycle(initialValue = null)
@@ -55,7 +55,7 @@ fun ProfileRoute(
         .collectAsStateWithLifecycle(initialValue = null)
 
     val stats = listOf(
-        subscriptions?.size to R.string.route_podcasts,
+        subscriptions to R.string.route_podcasts,
         played to R.string.profile_stat_played,
         inProgress to R.string.profile_stat_in_progress
     )

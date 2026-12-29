@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastEpisodeModel
 import app.hushpod.ui.component.media.FloatingMediaPlayerSpacer
@@ -77,19 +78,23 @@ fun LibraryRoute(
     val systemLists = vm.systemLists.collectAsLazyPagingItems()
     val nonSystemLists = vm.nonSystemLists.collectAsLazyPagingItems()
 
-    val downloadsVm = viewModel { DownloadsViewModel(db) }
-    val historyVm = viewModel { HistoryViewModel(db) }
     val continuePlayingVm = viewModel { ContinuePlayingViewModel(db) }
     val newEpisodesVm = viewModel { NewEpisodesViewModel(db) }
 
-    val downloadsPager = remember { downloadsVm.downloads }.collectAsLazyPagingItems()
-    val historyPager = remember { historyVm.historyElements }.collectAsLazyPagingItems()
     val continuePlayingPager =
         remember { continuePlayingVm.continuePlaying }.collectAsLazyPagingItems()
     val newEpisodesPager = remember { newEpisodesVm.newEpisodes }.collectAsLazyPagingItems()
 
     val upNextTabShown = isNavBarItemShown(NavBarItems.UP_NEXT)
     val profileTabShown = isNavBarItemShown(NavBarItems.PROFILE)
+
+    // Loaded only when their rows are shown.
+    val downloadsCount = if (profileTabShown) 0 else {
+        viewModel { DownloadsViewModel(db) }.downloads.collectAsLazyPagingItems().itemCount
+    }
+    val historyCount = if (profileTabShown) 0 else {
+        viewModel { HistoryViewModel(db) }.historyElements.collectAsLazyPagingItems().itemCount
+    }
 
     var showUpNextSheet by remember { mutableStateOf(false) }
 
@@ -139,14 +144,14 @@ fun LibraryRoute(
                     Triple(
                         stringResource(R.string.route_downloads),
                         Icons.Rounded.Download,
-                        downloadsPager.itemCount to onClickDownloads
+                        downloadsCount to onClickDownloads
                     )
                 )
                 add(
                     Triple(
                         stringResource(R.string.route_history),
                         Icons.Rounded.History,
-                        historyPager.itemCount to onClickHistory
+                        historyCount to onClickHistory
                     )
                 )
             }
@@ -170,7 +175,11 @@ fun LibraryRoute(
                 )
             }
 
-            items(systemLists.itemCount) { idx ->
+            items(
+                count = systemLists.itemCount,
+                key = systemLists.itemKey { "LIST:${it.id}" },
+                contentType = { "playlist" }
+            ) { idx ->
                 systemLists[idx]?.let { list ->
                     val systemList = list.systemList()
                     PlaylistRow(
@@ -184,7 +193,11 @@ fun LibraryRoute(
                 }
             }
 
-            items(nonSystemLists.itemCount) { idx ->
+            items(
+                count = nonSystemLists.itemCount,
+                key = nonSystemLists.itemKey { "LIST:${it.id}" },
+                contentType = { "playlist" }
+            ) { idx ->
                 nonSystemLists[idx]?.let { list ->
                     PlaylistRow(
                         title = list.name,

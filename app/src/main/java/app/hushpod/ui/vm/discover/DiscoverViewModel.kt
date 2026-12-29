@@ -9,6 +9,7 @@ import app.hushpod.api.apple.ApplePodcastClient
 import app.hushpod.api.apple.model.Genre
 import app.hushpod.api.model.PodcastPreviewModel
 import app.hushpod.ui.dialog.bottomsheet.PodcastPreviewBottomSheetState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 enum class Topics(
@@ -105,6 +106,8 @@ class DiscoverViewModel : ViewModel() {
     ) {
         val state = states[index]
         if(state is State.Done) return
+        // A new try after an error shows that it loads, not the old error.
+        states[index] = State.Loading()
 
         viewModelScope.launch {
             val topic = Topics.entries[index]
@@ -119,6 +122,8 @@ class DiscoverViewModel : ViewModel() {
                     result = elements,
                     countryCode = countryCode
                 )
+            } catch(e: CancellationException) {
+                throw e
             } catch(e: Exception) {
                 e.printStackTrace()
                 State.Error(e.toString())

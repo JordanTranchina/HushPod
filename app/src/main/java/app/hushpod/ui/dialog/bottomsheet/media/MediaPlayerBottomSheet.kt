@@ -617,6 +617,7 @@ fun MediaPlayerBottomSheet(
     // The bottom slot's tallest height (toolbar or mini strip); the off-tab Undo sits above it.
     // Measured again after a rotation: the taller portrait toolbar must not take room in landscape.
     val slotOrientation = androidx.compose.ui.platform.LocalConfiguration.current.orientation
+    val isLandscape = slotOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     var slotMinHeightPx by remember(slotOrientation) { androidx.compose.runtime.mutableIntStateOf(0) }
     val activeUndoEvent by remember(pendingUndo, episodeId) {
         derivedStateOf {
@@ -639,7 +640,7 @@ fun MediaPlayerBottomSheet(
     PlayerArtworkTheme(
         enable = enableArtworkColors,
         seedColor = vm.metadataImageSeedColor
-    ) {
+    ) { sheetBackground ->
         val playerSheetHost: @Composable (@Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) -> Unit = { inner ->
             if (asInWindowOverlay) {
                 BackHandler(enabled = !showTranscriptOverlay) { onDismiss() }
@@ -649,7 +650,8 @@ fun MediaPlayerBottomSheet(
                 val dragOffset = remember { androidx.compose.animation.core.Animatable(0f) }
                 val dragScope = rememberCoroutineScope()
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = sheetBackground.value,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { translationY = dragOffset.value }
@@ -688,7 +690,7 @@ fun MediaPlayerBottomSheet(
                                         }
                                     )
                                 }
-                                .padding(top = if (slotOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4.dp else 10.dp, bottom = if (slotOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 0.dp else 4.dp),
+                                .padding(top = if (isLandscape) 4.dp else 10.dp, bottom = if (isLandscape) 0.dp else 4.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Box(
@@ -708,6 +710,9 @@ fun MediaPlayerBottomSheet(
                 ModalBottomSheet(
                     sheetState = sheetState,
                     sheetMaxWidth = androidx.compose.ui.unit.Dp.Infinity,
+                    // Read here, so that a frame of the fade recomposes the sheet but not what is in it.
+                    containerColor = sheetBackground.value,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     onDismissRequest = onDismiss
                 ) {
                     inner()

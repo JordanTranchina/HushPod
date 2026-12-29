@@ -219,7 +219,11 @@ fun DiscoverRoute(
                                 .semantics { heading() }
                         )
                     }
-                    items(count = rest.size, key = { "$topicIndex:${rest[it].fetchUrl}" }) {
+                    items(
+                        count = rest.size,
+                        key = { "$topicIndex:${rest[it].fetchUrl}" },
+                        contentType = { "trending" }
+                    ) {
                         val podcast = rest[it]
                         TrendingRow(
                             podcast = podcast,
@@ -297,10 +301,13 @@ private fun discoverKey(title: String, author: String): String =
 @Composable
 private fun TopicChips(selectedIndex: Int, onSelect: (Int) -> Unit) {
     var showMenu by remember { mutableStateOf(false) }
+    val scrollState = rememberScrollState()
+    // The selected topic moves to the start of the row, so show the start.
+    LaunchedEffect(selectedIndex) { scrollState.animateScrollTo(0) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .horizontalScroll(scrollState)
             .padding(horizontal = UiSpacing.screen, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

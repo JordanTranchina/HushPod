@@ -70,6 +70,9 @@ interface PodcastSubscriptionDao {
     @Query("SELECT * FROM podcastSubscription ORDER BY lastUpdate ASC")
     suspend fun allSortedByLastUpdate(): List<PodcastSubscriptionBundle>
 
+    @Query("SELECT COUNT(*) FROM podcastSubscription")
+    fun observeCount(): Flow<Int>
+
     @Query("SELECT origin FROM podcastSubscription")
     suspend fun allOrigins(): List<String>
 

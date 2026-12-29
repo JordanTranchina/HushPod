@@ -353,7 +353,8 @@ fun PodcastDetailView(
                     onClick = {
                         downloadAllIds = null
                         // The activity's scope: starting many downloads must not stop with this page.
-                        activity.lifecycleScope.launch {
+                        // Not on the main thread: a show can have hundreds of episodes.
+                        activity.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
                             ids.forEach {
                                 app.hushpod.manager.DownloadManager.downloadEpisode(activity, db, it)
                             }
@@ -370,6 +371,7 @@ fun PodcastDetailView(
     }
 
     val BACKDROP_SIZE = 124.dp
+    val episodeTint = rememberArtworkTint(podcast.imageSeedColor)
 
     val isAtTop by remember {
         derivedStateOf { vm.lazyListState.firstVisibleItemIndex == 0 }
@@ -644,7 +646,9 @@ fun PodcastDetailView(
                             model = podcast.imageUrl,
                             contentDescription = null,
 
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Crop,
+                            // The blur hides the detail, so a small image is enough.
+                            targetSizePx = 192
                         )
                     }
 
@@ -743,6 +747,7 @@ fun PodcastDetailView(
                                 selectedEpisodeIds = selectedEpisodeIds,
                                 playerVm = playerVm,
                                 queueEpisodeIds = queueEpisodeIds,
+                                tint = episodeTint,
                                 itemSwipeRightAction = itemSwipeRightAction,
                                 secondaryRightType = secondaryRightType,
                                 itemSwipeLeftAction = itemSwipeLeftAction,
@@ -823,6 +828,8 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
     selectedEpisodeIds: MutableList<String>,
     playerVm: MediaPlayerViewModel,
     queueEpisodeIds: Set<String>,
+    /** The show's own color, for the play buttons and links. */
+    tint: Color,
     itemSwipeRightAction: app.hushpod.EpisodeSwipeAction,
     secondaryRightType: app.hushpod.EpisodeSwipeAction,
     itemSwipeLeftAction: app.hushpod.EpisodeSwipeAction,
@@ -853,7 +860,7 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
             PodcastEpisodeInfoBar(
                 episodeCount = episodeCount,
                 playedHidden = playedHidden,
-                tint = rememberArtworkTint(vm.podcast.imageSeedColor),
+                tint = tint,
                 onTogglePlayed = {
                     if (playedHidden) {
                         state.negativeFilter.remove(PodcastEpisodesFilter.PLAYED)
@@ -1035,7 +1042,7 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
                                 isSelected = isSelected,
                                 showArtwork = false,
                                 horizontalPadding = UiSpacing.screen,
-                                tint = rememberArtworkTint(vm.podcast.imageSeedColor),
+                                tint = tint,
                                 colors = androidx.compose.material3.ListItemDefaults.colors(
                                     containerColor = UiColors.page
                                 ),

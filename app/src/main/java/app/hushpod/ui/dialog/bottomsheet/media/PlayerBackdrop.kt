@@ -3,7 +3,6 @@ package app.hushpod.ui.dialog.bottomsheet.media
 import android.content.Context
 import android.graphics.Bitmap
 import android.view.WindowManager
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
@@ -35,7 +37,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import app.hushpod.ui.component.ui.hasArtworkColor
-import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
@@ -47,8 +49,8 @@ import kotlinx.coroutines.withContext
 /**
  * Renders the player's blurred-artwork background (R19).
  *
- * Animates a GPU [Modifier.blur] radius via [animateDpAsState] alongside an alpha crossfade
- * using M3E `defaultEffectsSpec()`.
+ * The blur radius stays fixed and only the alpha of the finished layer animates, so the blur isn't
+ * calculated again for each frame of the fade.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -67,59 +69,54 @@ fun PlayerBackdropLayer(
             artwork = loadArtworkBitmap(context, artworkUri, targetPx = 240)
         }
     }
-    val blurRadius by animateDpAsState(
-        targetValue = if (enabled && artwork != null) 48.dp else 0.dp,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "playerBackdropBlur"
-    )
-    val alpha by animateFloatAsState(
+    val alpha = animateFloatAsState(
         targetValue = if (enabled && artwork != null) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "playerBackdropAlpha"
     )
+    val isVisible by remember { derivedStateOf { alpha.value > 0f } }
     val bmp = artwork
-    if (bmp != null && alpha > 0f) {
-        Box(modifier = modifier.fillMaxSize()) {
+    if (bmp != null && isVisible) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .graphicsLayer { this.alpha = alpha.value.coerceIn(0f, 1f) }
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(radius = blurRadius, edgeTreatment = BlurredEdgeTreatment.Rectangle)
-                    .playerBackdropImage(bmp, alpha)
+                    .blur(radius = 48.dp, edgeTreatment = BlurredEdgeTreatment.Rectangle)
+                    .playerBackdropImage(bmp)
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .playerBackdropScrim(scrimColor, alpha)
+                    .playerBackdropScrim(scrimColor)
             )
         }
     }
 }
 
-private fun Modifier.playerBackdropImage(image: ImageBitmap, alpha: Float): Modifier {
-    val clamped = alpha.coerceIn(0f, 1f)
-    if (clamped <= 0f) return this
-    return drawBehind {
+private fun Modifier.playerBackdropImage(image: ImageBitmap): Modifier =
+    drawBehind {
         drawImage(
             image = image,
             srcOffset = IntOffset.Zero,
             srcSize = IntSize(image.width, image.height),
             dstOffset = IntOffset.Zero,
             dstSize = IntSize(size.width.toInt(), size.height.toInt()),
-            alpha = 0.85f * clamped,
+            alpha = 0.85f,
             filterQuality = FilterQuality.High
         )
     }
-}
 
-private fun Modifier.playerBackdropScrim(scrimColor: Color, alpha: Float): Modifier {
-    val clamped = alpha.coerceIn(0f, 1f)
-    if (clamped <= 0f) return this
-    return drawBehind {
+private fun Modifier.playerBackdropScrim(scrimColor: Color): Modifier =
+    drawBehind {
         drawRect(
             brush = Brush.verticalGradient(
-                0f to scrimColor.copy(alpha = scrimColor.alpha * clamped),
-                0.18f to scrimColor.copy(alpha = 0.55f * clamped),
-                1f to scrimColor.copy(alpha = 0.70f * clamped),
+                0f to scrimColor,
+                0.18f to scrimColor.copy(alpha = 0.55f),
+                1f to scrimColor.copy(alpha = 0.70f),
                 startY = 0f,
                 endY = size.height
             ),
@@ -127,7 +124,6 @@ private fun Modifier.playerBackdropScrim(scrimColor: Color, alpha: Float): Modif
             size = size
         )
     }
-}
 
 private suspend fun loadArtworkBitmap(context: Context, uri: String, targetPx: Int): ImageBitmap? =
     withContext(Dispatchers.IO) {
@@ -137,7 +133,7 @@ private suspend fun loadArtworkBitmap(context: Context, uri: String, targetPx: I
                 .size(Size(targetPx, targetPx))
                 .allowHardware(false)
                 .build()
-            val result = ImageLoader(context).execute(request) as? SuccessResult ?: return@runCatching null
+            val result = SingletonImageLoader.get(context).execute(request) as? SuccessResult ?: return@runCatching null
             Bitmap.createScaledBitmap(result.image.toBitmap(), targetPx, targetPx, true).asImageBitmap()
         }.getOrNull()
     }
@@ -242,27 +238,35 @@ internal object PlayerPalette {
     }
 }
 
-/** The player's theme ([PlayerPalette]). The background fades when the episode changes. */
+/**
+ * The player's theme ([PlayerPalette]).
+ *
+ * A new color scheme recomposes the whole player, so the scheme changes once per episode. Only the
+ * background fades: [content] gets it as a State, to read where the background is drawn.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PlayerArtworkTheme(
     enable: Boolean,
     seedColor: Int?,
-    content: @Composable () -> Unit
+    content: @Composable (background: State<Color>) -> Unit
 ) {
     val darkStyle = app.hushpod.ui.theme.LocalDarkThemeStyle.current
-    val background by androidx.compose.animation.animateColorAsState(
-        targetValue = PlayerPalette.background(seedColor.takeIf { enable }, darkStyle),
+    val target = remember(seedColor, enable, darkStyle) {
+        PlayerPalette.background(seedColor.takeIf { enable }, darkStyle)
+    }
+    val background = androidx.compose.animation.animateColorAsState(
+        targetValue = target,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "playerBackground"
     )
-    val scheme = remember(background) { PlayerPalette.scheme(background) }
+    val scheme = remember(target) { PlayerPalette.scheme(target) }
     androidx.compose.runtime.CompositionLocalProvider(
         app.hushpod.ui.theme.LocalDarkTheme provides true
     ) {
         androidx.compose.material3.MaterialExpressiveTheme(
             colorScheme = scheme,
-            content = content
+            content = { content(background) }
         )
     }
 }
