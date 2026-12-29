@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -315,6 +316,10 @@ object SettingsKeys {
         booleanPreferencesKey("behavior_auto_downloads_apply_settings")
     val BEHAVIOR_AUTO_DOWNLOAD_QUEUE =
         booleanPreferencesKey("behavior_auto_download_queue")
+    val BEHAVIOR_AUTO_DOWNLOAD_ALL_PODCASTS =
+        booleanPreferencesKey("behavior_auto_download_all_podcasts")
+    val BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS =
+        stringSetPreferencesKey("behavior_auto_download_excluded_podcasts")
     val BEHAVIOR_DELETE_PLAYED_DOWNLOADS = booleanPreferencesKey("behavior_delete_played_downloads")
     val BEHAVIOR_DELETE_DOWNLOADS_AFTER_SECONDS =
         intPreferencesKey("behavior_delete_downloads_after_seconds")
@@ -843,6 +848,31 @@ class SettingsRepository(val context: Context) {
         suspend fun setAutoDownloadQueue(enable: Boolean) =
             dataStore.edit { preferences ->
                 preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_QUEUE] = enable
+            }
+
+        /** Download (and scan) new episodes of every followed podcast, also those followed later. */
+        val autoDownloadAllPodcasts: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_ALL_PODCASTS] ?: false
+            }
+
+        suspend fun setAutoDownloadAllPodcasts(enable: Boolean) =
+            dataStore.edit { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_ALL_PODCASTS] = enable
+            }
+
+        /** Origins of the podcasts left out while [autoDownloadAllPodcasts] is on. */
+        val autoDownloadExcludedPodcasts: Flow<Set<String>> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] ?: emptySet()
+            }
+
+        suspend fun setAutoDownloadExcluded(origin: String, excluded: Boolean) =
+            dataStore.edit { preferences ->
+                val current =
+                    preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] ?: emptySet()
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] =
+                    if (excluded) current + origin else current - origin
             }
 
         val deletePlayedDownloads: Flow<Boolean> = dataStore.data

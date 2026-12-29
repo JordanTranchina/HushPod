@@ -62,6 +62,9 @@ class PodcastUpdateWork(
         val enableDebugUpdateNotification =
             settingsRepository.debug.enableUpdateNotification.first()
 
+        val autoDownloadAll = settingsRepository.behavior.autoDownloadAllPodcasts.first()
+        val autoDownloadExcluded = settingsRepository.behavior.autoDownloadExcludedPodcasts.first()
+
         val subscriptions = db.podcastSubscriptions().allSortedByLastUpdate()
         val semaphore = Semaphore(4)
         val cachedPodcasts = AtomicInteger(0)
@@ -151,8 +154,14 @@ class PodcastUpdateWork(
                                         }
                                     }
 
-                                    if (subscription.subscription.enableAutoDownload && inserted.isNotEmpty()) {
-                                        for (episode in inserted) {
+                                    val autoDownload = AutoDownloadPolicy.isEnabled(
+                                        origin = origin,
+                                        allPodcasts = autoDownloadAll,
+                                        excludedOrigins = autoDownloadExcluded,
+                                        podcastSwitch = subscription.subscription.enableAutoDownload
+                                    )
+                                    if (autoDownload) {
+                                        for (episode in AutoDownloadPolicy.pick(inserted) { it.pubDate }) {
                                             try {
                                                 DownloadManager.downloadEpisode(
                                                     context = context,

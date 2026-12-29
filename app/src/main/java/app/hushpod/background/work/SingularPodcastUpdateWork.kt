@@ -1,6 +1,7 @@
 package app.hushpod.background.work
 
 import android.content.Context
+import app.hushpod.SettingsRepository
 import app.hushpod.api.chapters.EpisodeChapterHelper
 import app.hushpod.api.db.AppDatabase
 import app.hushpod.api.db.model.FEED_EXTRAS_VERSION
@@ -12,11 +13,13 @@ import app.hushpod.manager.DownloadManager
 import app.hushpod.utils.rss.computeEpisodeId
 import app.hushpod.utils.rss.toPodcast
 import app.hushpod.utils.rss.toPodcastEpisode
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.CancellationException
 
 class SingularPodcastUpdateWork(
     val context: Context,
-    val db: AppDatabase
+    val db: AppDatabase,
+    val settingsRepository: SettingsRepository = SettingsRepository(context)
 ) {
 
     private val fetchPodcastClient = FetchPodcastClient()
@@ -74,10 +77,22 @@ class SingularPodcastUpdateWork(
 
             val subscription = db.podcastSubscriptions().getSync(podcast.origin)
             if (inserted.isNotEmpty()) app.hushpod.scanner.LineupRefreshBus.invalidate()
-            if (subscription?.enableAutoDownload == true && inserted.isNotEmpty()) {
-                for (episode in inserted) {
+            // A podcast page can be open (and refresh) without being followed: never download then.
+            val autoDownload = subscription != null && AutoDownloadPolicy.isEnabled(
+                origin = podcast.origin,
+                allPodcasts = settingsRepository.behavior.autoDownloadAllPodcasts.first(),
+                excludedOrigins = settingsRepository.behavior.autoDownloadExcludedPodcasts.first(),
+                podcastSwitch = subscription.enableAutoDownload
+            )
+            if (autoDownload) {
+                for (episode in AutoDownloadPolicy.pick(inserted) { it.pubDate }) {
                     try {
-                        DownloadManager.downloadEpisode(context, db, episode.id)
+                        DownloadManager.downloadEpisode(
+                            context = context,
+                            db = db,
+                            episodeId = episode.id,
+                            auto = true
+                        )
                     } catch (c: CancellationException) {
                         throw c
                     } catch (e: Exception) {
