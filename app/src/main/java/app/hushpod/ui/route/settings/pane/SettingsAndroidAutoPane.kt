@@ -58,7 +58,7 @@ fun SettingsAndroidAutoPane(
     val tabOrder by settings.car.tabOrder.collectAsState(CarTabKeys.DEFAULT)
     val hidePlayed by settings.car.hidePlayedInPodcasts.collectAsState(false)
     val skipButtonMode by settings.car.skipButtonMode.collectAsState(CarSkipButtonMode.EPISODE)
-    val scannerEnabled by settings.scanner.scannerEnabled.collectAsState(true)
+    val scannerEnabled by settings.scanner.scannerEnabled.collectAsState(app.hushpod.SCANNER_ENABLED_DEFAULT)
     val tabsHeader = stringResource(R.string.settings_car_tabs_header)
     val tabsDescription = stringResource(R.string.settings_car_tabs_description)
     val podcastsHeader = stringResource(R.string.car_tab_podcasts)

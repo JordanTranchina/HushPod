@@ -68,7 +68,7 @@ fun ListCreateBottomSheet(
 ) {
     val db = LocalDatabase.current
     val settingsRepository = LocalSettingsRepository.current
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val vm = remember { ListCreateBottomSheetViewModel() }
 
     var showIconPicker by remember { mutableStateOf(false) }

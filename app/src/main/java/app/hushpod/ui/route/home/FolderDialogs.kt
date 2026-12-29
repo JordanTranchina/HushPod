@@ -180,7 +180,7 @@ fun FolderBottomSheet(
     val haptic = LocalHapticFeedback.current
     val db = LocalDatabase.current
     val settingsRepository = LocalSettingsRepository.current
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     var showRenameDialog by remember { mutableStateOf(false) }
     var showAddPodcastsDialog by remember { mutableStateOf(false) }
     var showMakeStationWizard by remember { mutableStateOf(false) }

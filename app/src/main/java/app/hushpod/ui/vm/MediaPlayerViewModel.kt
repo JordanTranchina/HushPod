@@ -29,7 +29,6 @@ import app.hushpod.SettingsRepository
 import app.hushpod.api.db.AppDatabase
 import app.hushpod.api.db.model.MediaMetadataExtra
 import app.hushpod.api.db.model.PodcastEpisodeBundle
-import app.hushpod.api.db.model.PodcastEpisodeDownloadState
 import app.hushpod.background.COMMAND_CYCLE_SPEED
 import app.hushpod.background.COMMAND_SET_SEEK_BACK_INCREMENT
 import app.hushpod.background.COMMAND_SET_SEEK_FORWARD_INCREMENT
@@ -40,11 +39,11 @@ import app.hushpod.background.EXTRA_SLEEP_TIMER_TRIGGER
 import app.hushpod.background.HushCastEngineBridge
 import app.hushpod.background.SleepTimerModes
 import app.hushpod.manager.DatabaseManager
-import app.hushpod.manager.DownloadManager
 import app.hushpod.utils.getEpisodeId
 import app.hushpod.utils.getImageSeedColor
 import app.hushpod.utils.getOrigin
 import app.hushpod.utils.isDownload
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -52,7 +51,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 /**
  * The sleep timer's countdown (item 6).  "End of chapter" and "End of episode" stop at a playback
@@ -106,6 +104,11 @@ class MediaPlayerViewModel(application: Application) : AndroidViewModel(applicat
 
     var isPlayerVisible by mutableStateOf(false)
     var openPlayerSheetNonce by mutableLongStateOf(0L)
+
+    /** Opens the full player from any screen. */
+    fun openPlayer() {
+        openPlayerSheetNonce = System.currentTimeMillis().coerceAtLeast(openPlayerSheetNonce + 1L)
+    }
 
     var isPlaying by mutableStateOf(false)
     var playWhenReady by mutableStateOf(false)

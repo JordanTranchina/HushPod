@@ -3,21 +3,11 @@ package app.hushpod.ui
 import android.annotation.SuppressLint
 import android.os.Parcelable
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +29,10 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,13 +62,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.compose.ui.res.stringResource
 import app.hushpod.R
 import app.hushpod.api.db.model.StationWithDetails
 import app.hushpod.scanner.HushStationSharePayload
@@ -215,7 +210,7 @@ fun Main(
     }
 
     val settingsRepository = LocalSettingsRepository.current
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     // Instant Scanner tab: build its channels in the background shortly after launch (once per process), so the
     // first visit draws the dial and On Air card on its first frame instead of popping them in after a second.
     LaunchedEffect(scannerEnabled) {
@@ -226,7 +221,7 @@ fun Main(
     }
     val fiveTabHintPending by settingsRepository.scanner.fiveTabHintPending.collectAsState(initial = false)
     val bottomBarRaw = settingsRepository.appearance.bottomBarItemsRaw
-        .collectAsState(if (scannerEnabled) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY")
+        .collectAsState(app.hushpod.ui.navigation.NavBarItems.DEFAULT_RAW)
     val enabledBottomBarNavKeys = remember(bottomBarRaw.value, scannerEnabled) {
         app.hushpod.ui.navigation.NavBarItems.parseList(bottomBarRaw.value)
             .filter { scannerEnabled || it != app.hushpod.ui.navigation.NavBarItems.SCANNER }
@@ -541,7 +536,7 @@ fun Main(
                 modifier = Modifier
                     .align(androidx.compose.ui.Alignment.BottomEnd)
                     .then(if (!isBottomBarVisible) Modifier.navigationBarsPadding() else Modifier)
-                    .padding(bottom = 8.dp, end = 16.dp)
+                    .padding(bottom = 6.dp, end = 6.dp)
             ) {
                 val miniHeightSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
                 FloatingMediaPlayer(

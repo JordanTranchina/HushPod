@@ -1,7 +1,6 @@
 package app.hushpod.ui.route.discover
 
 import androidx.compose.animation.AnimatedContent
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -35,17 +34,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
 import app.hushpod.ui.component.common.CommonSearchInputField
-import app.hushpod.ui.component.common.PoweredByApplePodcastsBadge
 import app.hushpod.ui.component.layout.ErrorLayout
 import app.hushpod.ui.component.layout.InfoLayout
 import app.hushpod.ui.component.layout.LoadingLayout
 import app.hushpod.ui.component.model.PodcastPreviewCard
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiRadius
 import app.hushpod.ui.dialog.bottomsheet.PodcastPreviewBottomSheet
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.vm.discover.DiscoverSearchState
@@ -89,17 +91,33 @@ fun DiscoverSearch(
     }
 
     val appBarWithSearchColors = SearchBarDefaults.appBarWithSearchColors(
-        searchBarColors = SearchBarDefaults.containedColors(state = searchBarState)
+        searchBarColors = SearchBarDefaults.colors(
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHighest
+        ),
+        appBarContainerColor = UiColors.background,
+        scrolledAppBarContainerColor = UiColors.background
     )
 
     AppBarWithSearch(
         state = searchBarState,
+        shape = UiRadius.control,
+        // The bar has 8 dp of its own. Together they make the 16 dp page margin.
+        contentPadding = PaddingValues(horizontal = 8.dp),
         colors = appBarWithSearchColors,
         inputField = {
             CommonSearchInputField(
                 enabled = searchBarState.currentValue == SearchBarValue.Expanded,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
+                // Without a width the field is 360 dp, narrower than the page.
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = stringResource(R.string.discover_search_hint),
+                // The bar around it draws the background, with its own corners.
+                colors = SearchBarDefaults.inputFieldColors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    disabledContainerColor = Color.Transparent
+                ),
                 onSearch = { vm.search(it, disableAppleApi) }
             )
         },
@@ -116,6 +134,7 @@ fun DiscoverSearch(
                 enabled = searchBarState.currentValue == SearchBarValue.Expanded,
                 textFieldState = textFieldState,
                 searchBarState = searchBarState,
+                placeholder = stringResource(R.string.discover_search_hint),
                 onSearch = { vm.search(it, disableAppleApi) }
             )
         },

@@ -115,7 +115,7 @@ fun ListRoute(
         },
         topBar = {
             val settingsRepo = app.hushpod.ui.helper.LocalSettingsRepository.current
-            val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(initial = true)
+            val scannerEnabled by settingsRepo.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
             val showPlaylistsOnScanner by settingsRepo.scanner.showPlaylistsOnScanner.collectAsState(initial = true)
             val startupDest = settingsRepo.appearance.startupDestination.collectAsState("HOME")
             val isStartup = startupDest.value == "LIST:$listId"

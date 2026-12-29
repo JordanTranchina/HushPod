@@ -6,8 +6,12 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldState
@@ -16,9 +20,11 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import app.hushpod.ui.component.ui.UiColors
 import app.hushpod.ui.helper.LocalSettingsRepository
 
 @Composable
@@ -34,21 +40,34 @@ fun NavBarScaffold(
 
     val settingsRepository = LocalSettingsRepository.current
     val scannerEnabled = settingsRepository.scanner.scannerEnabled
-        .collectAsStateWithLifecycle(true)
-    val defaultRaw = if (scannerEnabled.value) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY"
+        .collectAsStateWithLifecycle(app.hushpod.SCANNER_ENABLED_DEFAULT)
     val bottomBarRaw = settingsRepository.appearance.bottomBarItemsRaw
-        .collectAsStateWithLifecycle(defaultRaw)
+        .collectAsStateWithLifecycle(NavBarItems.DEFAULT_RAW)
     val enabledItems = NavBarItems.parseList(bottomBarRaw.value)
         .filter { scannerEnabled.value || it != NavBarItems.SCANNER }
 
+    // The selected tab shows only by its color (no pill).
+    val barItemColors = ShortNavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColorTopIconPosition = MaterialTheme.colorScheme.primary,
+        selectedTextColorStartIconPosition = MaterialTheme.colorScheme.primary,
+        selectedIndicatorColor = Color.Transparent,
+        unselectedIconColor = UiColors.icon,
+        unselectedTextColor = UiColors.icon
+    )
+
     NavigationSuiteScaffold(
-        layoutType = layoutType,
+        navigationSuiteType = layoutType,
         state = state,
         containerColor = Color.Transparent,
-        navigationSuiteItems = {
+        navigationSuiteColors = NavigationSuiteDefaults.colors(
+            shortNavigationBarContainerColor = UiColors.navigation
+        ),
+        navigationItems = {
             enabledItems.forEach {
                 val selected = currentNavKey == it.navKey
-                item(
+                NavigationSuiteItem(
+                    navigationSuiteType = layoutType,
                     icon = {
                         // D7: filled for the selected tab, outlined for the others.  The label
                         // already names the tab, so the icon itself is decorative.
@@ -57,11 +76,17 @@ fun NavBarScaffold(
                             contentDescription = null
                         )
                     },
-                    label = { Text(stringResource(it.label)) },
+                    label = {
+                        Text(
+                            text = stringResource(it.label),
+                            fontWeight = if (selected) FontWeight.Bold else null
+                        )
+                    },
                     selected = selected,
                     onClick = {
                         onClickItem(it)
-                    }
+                    },
+                    colors = if (layoutType.isBottomBar()) barItemColors else null
                 )
             }
         },
@@ -99,3 +124,11 @@ fun NavigationSuiteType.isBottomBar(): Boolean =
     this == NavigationSuiteType.ShortNavigationBarCompact ||
         this == NavigationSuiteType.ShortNavigationBarMedium ||
         this == NavigationSuiteType.NavigationBar
+
+/** True when the bottom bar shows [item]. */
+@Composable
+fun isNavBarItemShown(item: NavBarItems): Boolean {
+    val raw = LocalSettingsRepository.current.appearance.bottomBarItemsRaw
+        .collectAsStateWithLifecycle(NavBarItems.DEFAULT_RAW)
+    return item in NavBarItems.parseList(raw.value)
+}

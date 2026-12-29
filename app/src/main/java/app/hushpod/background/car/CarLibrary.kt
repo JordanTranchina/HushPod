@@ -57,7 +57,7 @@ class CarLibrary(
 
     private suspend fun isScannerEnabled(): Boolean {
         val ctx = context ?: return false
-        return app.hushpod.SettingsRepository(ctx).scanner.scannerEnabled.firstOrNull() ?: true
+        return app.hushpod.SettingsRepository(ctx).scanner.scannerEnabled.firstOrNull() ?: app.hushpod.SCANNER_ENABLED_DEFAULT
     }
 
     private suspend fun carTabOrder(): List<String> {

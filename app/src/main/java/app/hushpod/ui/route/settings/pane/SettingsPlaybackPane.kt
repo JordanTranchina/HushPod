@@ -18,8 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -45,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
+import app.hushpod.automute.dsp.TrimSilenceLevel
 import app.hushpod.ui.component.common.SheetOverscroll
 import app.hushpod.ui.component.settings.SettingsGroupColumn
 import app.hushpod.ui.component.settings.SettingsGroupPosition
@@ -198,6 +201,71 @@ fun SettingsPlaybackPane(
                     )
                 }
                 row { pos ->
+                    val trimSilence = vm.repository.behavior.trimSilenceLevel.collectAsState(
+                        TrimSilenceLevel.OFF
+                    )
+                    val showPicker = remember { mutableStateOf(false) }
+
+                    app.hushpod.ui.component.settings.SettingsListItem(
+                        icon = {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Rounded.GraphicEq,
+                                "Trim silence"
+                            )
+                        },
+                        label = "Trim silence",
+                        description = trimSilence.value.label,
+                        onClick = { showPicker.value = true },
+                        index = pos.index,
+                        count = pos.count
+                    )
+
+                    if (showPicker.value) {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { showPicker.value = false },
+                            title = { Text("Trim silence") },
+                            text = {
+                                androidx.compose.foundation.layout.Column {
+                                    TrimSilenceLevel.entries.forEach { level ->
+                                        androidx.compose.foundation.layout.Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .selectable(
+                                                    selected = level == trimSilence.value,
+                                                    role = androidx.compose.ui.semantics.Role.RadioButton
+                                                ) {
+                                                    showPicker.value = false
+                                                    scope.launch { vm.repository.behavior.setTrimSilenceLevel(level) }
+                                                }
+                                                .padding(vertical = 8.dp),
+                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                                        ) {
+                                            androidx.compose.material3.RadioButton(
+                                                selected = level == trimSilence.value,
+                                                onClick = null,
+                                                // Same 48 dp footprint as an interactive radio button.
+                                                modifier = Modifier.padding(14.dp)
+                                            )
+                                            androidx.compose.foundation.layout.Column {
+                                                Text(level.label, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                                                Text(
+                                                    level.description,
+                                                    style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            confirmButton = {},
+                            dismissButton = {
+                                androidx.compose.material3.TextButton(onClick = { showPicker.value = false }) { Text("Cancel") }
+                            }
+                        )
+                    }
+                }
+                row { pos ->
                     val intelligentResumption = vm.repository.behavior.intelligentPlaybackResumption
                         .collectAsState(false)
 
@@ -216,6 +284,28 @@ fun SettingsPlaybackPane(
                         },
                         label = "Intelligent playback resumption",
                         description = "Automatically rewind a few seconds when resuming after a pause",
+                        index = pos.index,
+                        count = pos.count
+                    )
+                }
+                row { pos ->
+                    val keepScreenAwake = vm.repository.behavior.keepScreenAwake.collectAsState(true)
+
+                    SettingsSwitchListItem(
+                        checked = keepScreenAwake.value,
+                        onCheckedChange = {
+                            scope.launch {
+                                vm.repository.behavior.setKeepScreenAwake(it)
+                            }
+                        },
+                        icon = {
+                            Icon(
+                                Icons.Rounded.LightMode,
+                                "Keep screen awake"
+                            )
+                        },
+                        label = "Keep screen awake",
+                        description = "Keep the screen on while the player is open and an episode is playing",
                         index = pos.index,
                         count = pos.count
                     )

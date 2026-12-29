@@ -1,11 +1,9 @@
 package app.hushpod.ui.route.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,50 +19,33 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.RssFeed
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,10 +53,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -90,9 +73,18 @@ import app.hushpod.ui.component.PodcastGridOptionsSheet
 import app.hushpod.ui.component.layout.InfoLayout
 import app.hushpod.ui.component.media.FloatingMediaPlayerSpacer
 import app.hushpod.ui.component.model.SubscriptionCard
-import app.hushpod.ui.dialog.ShimmerAsyncImage
+import app.hushpod.ui.component.ui.UiArtwork
+import app.hushpod.ui.component.ui.UiArtworkMosaic
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiIconButton
+import app.hushpod.ui.component.ui.UiListRow
+import app.hushpod.ui.component.ui.UiSeparator
+import app.hushpod.ui.component.ui.UiText
+import app.hushpod.ui.component.ui.UiTopBar
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.helper.LocalSettingsRepository
+import app.hushpod.ui.navigation.NavBarItems
+import app.hushpod.ui.navigation.isNavBarItemShown
 import app.hushpod.ui.theme.Typography
 import app.hushpod.ui.vm.MediaPlayerViewModel
 import app.hushpod.ui.vm.home.SubscriptionsViewModel
@@ -217,7 +209,8 @@ fun HomeRoute(
         }
     }
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val profileTabShown = isNavBarItemShown(NavBarItems.PROFILE)
+
     val gridState = subscriptionsVm.lazyGridState
     val listState = subscriptionsVm.lazyListState
 
@@ -421,41 +414,33 @@ fun HomeRoute(
     }
 
     Scaffold(
-        Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         contentWindowInsets = WindowInsets.statusBars,
         snackbarHost = { app.hushpod.ui.component.PodiumSnackbarHost(snackbarHostState) },
         topBar = {
-            // I14: M3 Expressive's flexible top bar, centred like before; Search replaces the old
-            // folder button (folders live in the options sheet).
-            TopAppBar(
-                scrollBehavior = scrollBehavior,
-                titleHorizontalAlignment = Alignment.CenterHorizontally,
-                title = {
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        modifier = Modifier.semantics { heading() }
-                    )
-                },
-                subtitle = { },
+            UiTopBar(
+                title = stringResource(R.string.route_podcasts),
                 actions = {
-                    IconButton(onClick = onClickSearch) {
-                        Icon(Icons.Rounded.Search, contentDescription = "Search")
-                    }
-                    IconButton(onClick = { showOptionsSheet = true }) {
-                        Icon(Icons.Rounded.Tune, contentDescription = "Podcast options")
-                    }
-                    FilledIconButton(
-                        shapes = IconButtonDefaults.shapes(),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ),
+                    UiIconButton(
+                        icon = Icons.Outlined.CreateNewFolder,
+                        contentDescription = "New folder",
+                        onClick = { showCreateFolderDialog = true }
+                    )
+                    UiIconButton(
+                        icon = Icons.Rounded.Search,
+                        contentDescription = "Search",
+                        onClick = onClickSearch
+                    )
+                    // Settings opens from Profile. Keep it here for a custom bar without that tab.
+                    if (!profileTabShown) UiIconButton(
+                        icon = Icons.Outlined.Settings,
+                        contentDescription = stringResource(R.string.route_settings),
                         onClick = onSettings
-                    ) {
-                        Icon(
-                            Icons.Rounded.Settings,
-                            contentDescription = stringResource(R.string.route_settings)
-                        )
-                    }
+                    )
+                    UiIconButton(
+                        icon = Icons.Rounded.MoreVert,
+                        contentDescription = "Podcast options",
+                        onClick = { showOptionsSheet = true }
+                    )
                 }
             )
         }
@@ -555,58 +540,32 @@ fun HomeRoute(
                         }
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            state = listState,
-                            contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+                            state = listState
                         ) {
                             gridOrgState.folders.forEach { folder ->
                                 val folderSubs = folder.origins.mapNotNull { byOrigin[it] }
                                 val isExpanded = folder.id in expandedFolderIds
                                 val totalUnread = folderSubs.sumOf { unplayedCounts[it.podcast.origin] ?: it.subscription.newEpisodes }
                                 item(key = "list_folder:${folder.id}", contentType = "folder_row") {
-                                    Surface(
+                                    UiListRow(
+                                        modifier = Modifier.semantics {
+                                            stateDescription = if (isExpanded) "Expanded" else "Collapsed"
+                                        },
+                                        title = folder.name,
+                                        subtitle = "${folderSubs.size} ${if (folderSubs.size == 1) "podcast" else "podcasts"}",
+                                        horizontalPadding = 12.dp,
                                         onClick = {
                                             expandedFolderIds = if (isExpanded) expandedFolderIds - folder.id else expandedFolderIds + folder.id
                                         },
-                                        shape = RoundedCornerShape(14.dp),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        modifier = Modifier.semantics {
-                                            stateDescription = if (isExpanded) "Expanded" else "Collapsed"
-                                        }
-                                    ) {
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                        ) {
-                                            // D7: a plain folder icon (it was "create folder").
-                                            Icon(
-                                                imageVector = if (isExpanded) Icons.Rounded.FolderOpen else Icons.Rounded.Folder,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
+                                        leading = {
+                                            UiArtworkMosaic(
+                                                images = folderSubs.map { it.podcast.imageUrl },
+                                                icon = Icons.Rounded.Folder,
+                                                size = 64.dp
                                             )
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = folder.name,
-                                                    style = Typography.titleSmall,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Text(
-                                                    text = "${folderSubs.size} ${if (folderSubs.size == 1) "podcast" else "podcasts"}",
-                                                    style = Typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                            if (totalUnread > 0 && badgeMode != SubscriptionsBadgeMode.OFF) {
-                                                Badge(containerColor = MaterialTheme.colorScheme.primary) {
-                                                    if (badgeMode == SubscriptionsBadgeMode.UNPLAYED_COUNT) {
-                                                        Text(if (totalUnread > 99) "99+" else totalUnread.toString())
-                                                    }
-                                                }
-                                            }
+                                        },
+                                        trailing = {
+                                            UnplayedBadge(totalUnread, badgeMode)
                                             // D7: the standard expand icon instead of "▸" text,
                                             // turning as the folder opens.
                                             val chevronRotation by androidx.compose.animation.core.animateFloatAsState(
@@ -614,143 +573,45 @@ fun HomeRoute(
                                                 animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
                                                 label = "folderChevron"
                                             )
+                                            Spacer(Modifier.size(8.dp))
                                             Icon(
                                                 imageVector = Icons.Rounded.ExpandMore,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                tint = UiColors.icon,
                                                 modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
                                             )
                                         }
-                                    }
+                                    )
+                                    UiSeparator(Modifier.padding(horizontal = 12.dp))
                                 }
                                 if (isExpanded) {
-                                    itemsIndexed(
+                                    items(
                                         items = folderSubs,
-                                        key = { _, b -> "folder:${folder.id}:${b.podcast.origin}" },
-                                        contentType = { _, _ -> "podcast_row" }
-                                    ) { index, bundle ->
-                                        SegmentedListItem(
+                                        key = { "folder:${folder.id}:${it.podcast.origin}" },
+                                        contentType = { "podcast_row" }
+                                    ) { bundle ->
+                                        SubscriptionRow(
                                             modifier = Modifier.padding(start = 16.dp),
-                                            shapes = ListItemDefaults.segmentedShapes(
-                                                index = index,
-                                                count = folderSubs.size
-                                            ),
-                                            leadingContent = {
-                                                ShimmerAsyncImage(
-                                                    modifier = Modifier
-                                                        .size(44.dp)
-                                                        .clip(RoundedCornerShape(8.dp)),
-                                                    model = bundle.podcast.imageUrl,
-                                                    contentDescription = bundle.podcast.fetchTitle(),
-                                                    contentScale = ContentScale.Crop,
-                                                    targetSizePx = 128
-                                                )
-                                            },
-                                            content = {
-                                                Text(
-                                                    text = bundle.podcast.fetchTitle(),
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            },
-                                            supportingContent = {
-                                                Text(
-                                                    text = bundle.podcast.author,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            },
-                                            trailingContent = {
-                                                val badgeCount = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                                ) {
-                                                    if (badgeCount > 0 && badgeMode != SubscriptionsBadgeMode.OFF) {
-                                                        Badge(containerColor = MaterialTheme.colorScheme.primary) {
-                                                            if (badgeMode == SubscriptionsBadgeMode.UNPLAYED_COUNT) {
-                                                                Text(if (badgeCount > 99) "99+" else badgeCount.toString())
-                                                            }
-                                                        }
-                                                    }
-                                                    IconButton(onClick = { contextMenuTarget = bundle }) {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.MoreVert,
-                                                            contentDescription = "Podcast options",
-                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    }
-                                                }
-                                            },
-                                            onClick = { onClickPodcast(bundle.podcast.origin) }
+                                            bundle = bundle,
+                                            unplayed = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes,
+                                            badgeMode = badgeMode,
+                                            onClick = { onClickPodcast(bundle.podcast.origin) },
+                                            onLongClick = { contextMenuTarget = bundle }
                                         )
                                     }
                                 }
                             }
-                            itemsIndexed(
+                            items(
                                 items = rootListPodcasts,
-                                key = { _, bundle -> bundle.podcast.origin },
-                                contentType = { _, _ -> "podcast_row" }
-                            ) { index, bundle ->
-                                SegmentedListItem(
-                                    shapes = ListItemDefaults.segmentedShapes(
-                                        index = index,
-                                        count = rootListPodcasts.size
-                                    ),
-                                    leadingContent = {
-                                        ShimmerAsyncImage(
-                                            modifier = Modifier
-                                                .size(52.dp)
-                                                .clip(RoundedCornerShape(10.dp)),
-                                            model = bundle.podcast.imageUrl,
-                                            contentDescription = bundle.podcast.fetchTitle(),
-                                            contentScale = ContentScale.Crop,
-                                            targetSizePx = 128
-                                        )
-                                    },
-                                    content = {
-                                        Text(
-                                            text = bundle.podcast.fetchTitle(),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    },
-                                    supportingContent = {
-                                        Text(
-                                            text = bundle.podcast.author,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    },
-                                    trailingContent = {
-                                        val badgeCount = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes
-                                        androidx.compose.foundation.layout.Row(
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                        ) {
-                                            if(badgeCount > 0 && badgeMode != SubscriptionsBadgeMode.OFF) {
-                                                Badge(
-                                                    containerColor = MaterialTheme.colorScheme.primary
-                                                ) {
-                                                    if(badgeMode == SubscriptionsBadgeMode.UNPLAYED_COUNT) {
-                                                        Text(if (badgeCount > 99) "99+" else badgeCount.toString())
-                                                    }
-                                                }
-                                            }
-                                            IconButton(
-                                                onClick = {
-                                                    contextMenuTarget = bundle
-                                                }
-                                            ) {
-                                                Icon(
-                                                    imageVector = androidx.compose.material.icons.Icons.Rounded.MoreVert,
-                                                    contentDescription = "Podcast options",
-                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                                )
-                                            }
-                                        }
-                                    },
-                                    onClick = { onClickPodcast(bundle.podcast.origin) }
+                                key = { it.podcast.origin },
+                                contentType = { "podcast_row" }
+                            ) { bundle ->
+                                SubscriptionRow(
+                                    bundle = bundle,
+                                    unplayed = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes,
+                                    badgeMode = badgeMode,
+                                    onClick = { onClickPodcast(bundle.podcast.origin) },
+                                    onLongClick = { contextMenuTarget = bundle }
                                 )
                             }
 
@@ -957,4 +818,50 @@ internal fun unsubscribeConfirmText(unplayedCount: Int): String {
         else -> "You have $unplayedCount unplayed ${pluralEpisodes(unplayedCount)} of this podcast."
     }
     return "$unplayed New episodes will stop arriving. Downloads and history are kept."
+}
+
+@Composable
+private fun SubscriptionRow(
+    bundle: app.hushpod.api.db.model.PodcastSubscriptionBundle,
+    unplayed: Int,
+    badgeMode: SubscriptionsBadgeMode,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier) {
+        UiListRow(
+            title = bundle.podcast.fetchTitle(),
+            subtitle = bundle.podcast.author,
+            horizontalPadding = 12.dp,
+            onClick = onClick,
+            onLongClickLabel = "Podcast options",
+            onLongClick = onLongClick,
+            leading = { UiArtwork(model = bundle.podcast.imageUrl, size = 64.dp) },
+            trailing = if (unplayed > 0 && badgeMode != SubscriptionsBadgeMode.OFF) {
+                { UnplayedBadge(unplayed, badgeMode) }
+            } else null
+        )
+        UiSeparator(Modifier.padding(horizontal = 12.dp))
+    }
+}
+
+/** A dot, or the number of unplayed episodes. */
+@Composable
+private fun UnplayedBadge(count: Int, mode: SubscriptionsBadgeMode) {
+    if (count <= 0) return
+    when (mode) {
+        SubscriptionsBadgeMode.OFF -> Unit
+        SubscriptionsBadgeMode.UNPLAYED_COUNT -> Text(
+            text = if (count > 99) "99+" else count.toString(),
+            style = UiText.rowTitle,
+            color = UiColors.accent
+        )
+        SubscriptionsBadgeMode.LATEST_ONLY -> Box(
+            Modifier
+                .size(12.dp)
+                .background(UiColors.accent, CircleShape)
+                .semantics { contentDescription = "New episodes" }
+        )
+    }
 }

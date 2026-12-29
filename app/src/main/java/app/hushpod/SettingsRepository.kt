@@ -11,12 +11,18 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.hushpod.automute.dsp.TrimSilenceLevel
+import app.hushpod.ui.navigation.NavBarItems
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+/** Scanner (radio stations) is off until the user turns it on: Pocket Casts has no equivalent. */
+const val SCANNER_ENABLED_DEFAULT = false
 
 enum class AppThemeMode {
     AUTO,
@@ -34,6 +40,8 @@ enum class AppDarkThemeStyle(val label: String) {
 }
 
 enum class AppColorPalette(val label: String, val seedColorHex: Long) {
+    /** The default: white or near-black backgrounds with a blue accent, like Pocket Casts. */
+    CLASSIC("Classic", 0xFF0277BD),
     DEFAULT("Purple", 0xFF6750A4),
     INDIGO("Indigo", 0xFF3F51B5),
     OCEAN("Ocean", 0xFF0277BD),
@@ -141,7 +149,7 @@ enum class SwipeQueuePreference(val label: String) {
 
 enum class PlayerToolbarAction(val label: String) {
     HUSHCAST("HushPod"),
-    SPEED("Speed"),
+    SPEED("Playback effects"),
     SLEEP("Sleep timer"),
     TRANSCRIPT("Transcript"),
     FAVORITE("Favorite"),
@@ -271,10 +279,14 @@ object SettingsKeys {
         floatPreferencesKey("behavior_player_playback_speed")
     val BEHAVIOR_TRIM_SILENCE =
         booleanPreferencesKey("behavior_trim_silence")
+    val BEHAVIOR_TRIM_SILENCE_LEVEL =
+        stringPreferencesKey("behavior_trim_silence_level")
     val BEHAVIOR_VOLUME_BOOST =
         booleanPreferencesKey("behavior_volume_boost")
     val BEHAVIOR_REMAINING_TIME_DISPLAY =
         stringPreferencesKey("behavior_remaining_time_display")
+    val BEHAVIOR_KEEP_SCREEN_AWAKE =
+        booleanPreferencesKey("behavior_keep_screen_awake")
     val BEHAVIOR_TAP_UP_NEXT_TO_PLAY =
         booleanPreferencesKey("behavior_tap_up_next_to_play")
     val BEHAVIOR_INTELLIGENT_PLAYBACK_RESUMPTION =
@@ -315,6 +327,10 @@ object SettingsKeys {
         booleanPreferencesKey("behavior_auto_downloads_apply_settings")
     val BEHAVIOR_AUTO_DOWNLOAD_QUEUE =
         booleanPreferencesKey("behavior_auto_download_queue")
+    val BEHAVIOR_AUTO_DOWNLOAD_ALL_PODCASTS =
+        booleanPreferencesKey("behavior_auto_download_all_podcasts")
+    val BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS =
+        stringSetPreferencesKey("behavior_auto_download_excluded_podcasts")
     val BEHAVIOR_DELETE_PLAYED_DOWNLOADS = booleanPreferencesKey("behavior_delete_played_downloads")
     val BEHAVIOR_DELETE_DOWNLOADS_AFTER_SECONDS =
         intPreferencesKey("behavior_delete_downloads_after_seconds")
@@ -421,7 +437,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_COLOR_PALETTE]
                 runCatching { raw?.let { AppColorPalette.valueOf(it) } }.getOrNull()
-                    ?: AppColorPalette.DEFAULT
+                    ?: AppColorPalette.CLASSIC
             }
 
         suspend fun setColorPalette(palette: AppColorPalette) = dataStore.edit { preferences ->
@@ -439,7 +455,7 @@ class SettingsRepository(val context: Context) {
 
         val enableDynamicColors: Flow<Boolean> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.APPEARANCE_ENABLE_DYNAMIC_COLORS] ?: true
+                preferences[SettingsKeys.APPEARANCE_ENABLE_DYNAMIC_COLORS] ?: false
             }
 
         suspend fun setEnableDynamicColors(enable: Boolean) = dataStore.edit { preferences ->
@@ -524,7 +540,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_SUBSCRIPTIONS_LAYOUT]
                 runCatching { raw?.let { SubscriptionsLayout.valueOf(it) } }.getOrNull()
-                    ?: SubscriptionsLayout.LARGE_GRID
+                    ?: SubscriptionsLayout.LIST
             }
 
         suspend fun setSubscriptionsLayout(layout: SubscriptionsLayout) = dataStore.edit { preferences ->
@@ -546,7 +562,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_SUBSCRIPTIONS_BADGE_MODE]
                 runCatching { raw?.let { SubscriptionsBadgeMode.valueOf(it) } }.getOrNull()
-                    ?: SubscriptionsBadgeMode.UNPLAYED_COUNT
+                    ?: SubscriptionsBadgeMode.LATEST_ONLY
             }
 
         suspend fun setSubscriptionsBadgeMode(mode: SubscriptionsBadgeMode) = dataStore.edit { preferences ->
@@ -564,17 +580,15 @@ class SettingsRepository(val context: Context) {
 
         val bottomBarItemsRaw: Flow<String> = dataStore.data
             .map { preferences ->
-                val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: true
+                val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
                 val raw = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS]
-                when {
-                    raw == null -> if (scannerOn) "HOME,SCANNER,DISCOVER,LIBRARY" else "HOME,DISCOVER,LIBRARY"
-                    !scannerOn -> raw.split(",")
-                        .map { it.trim() }
-                        .filter { it.isNotEmpty() && it != "SCANNER" }
-                        .joinToString(",")
-                        .ifBlank { "HOME,DISCOVER,LIBRARY" }
-                    else -> raw
-                }
+                    ?: return@map NavBarItems.DEFAULT_RAW
+                if (scannerOn) return@map raw
+                raw.split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() && it != NavBarItems.SCANNER.name }
+                    .joinToString(",")
+                    .ifBlank { NavBarItems.DEFAULT_RAW }
             }
 
         suspend fun setBottomBarItemsRaw(raw: String) = dataStore.edit { preferences ->
@@ -845,6 +859,31 @@ class SettingsRepository(val context: Context) {
                 preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_QUEUE] = enable
             }
 
+        /** Download (and scan) new episodes of every followed podcast, also those followed later. */
+        val autoDownloadAllPodcasts: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_ALL_PODCASTS] ?: false
+            }
+
+        suspend fun setAutoDownloadAllPodcasts(enable: Boolean) =
+            dataStore.edit { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_ALL_PODCASTS] = enable
+            }
+
+        /** Origins of the podcasts left out while [autoDownloadAllPodcasts] is on. */
+        val autoDownloadExcludedPodcasts: Flow<Set<String>> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] ?: emptySet()
+            }
+
+        suspend fun setAutoDownloadExcluded(origin: String, excluded: Boolean) =
+            dataStore.edit { preferences ->
+                val current =
+                    preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] ?: emptySet()
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] =
+                    if (excluded) current + origin else current - origin
+            }
+
         val deletePlayedDownloads: Flow<Boolean> = dataStore.data
             .map { preferences ->
                 preferences[SettingsKeys.BEHAVIOR_DELETE_PLAYED_DOWNLOADS] ?: false
@@ -981,13 +1020,16 @@ class SettingsRepository(val context: Context) {
                 kotlinx.serialization.json.Json.encodeToString(sanitized)
         }
 
-        val trimSilence: Flow<Boolean> = dataStore.data
+        val trimSilenceLevel: Flow<TrimSilenceLevel> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE] ?: false
+                TrimSilenceLevel.fromSaved(
+                    name = preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE_LEVEL],
+                    legacyEnabled = preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE]
+                )
             }
 
-        suspend fun setTrimSilence(enabled: Boolean) = dataStore.edit { preferences ->
-            preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE] = enabled
+        suspend fun setTrimSilenceLevel(level: TrimSilenceLevel) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.BEHAVIOR_TRIM_SILENCE_LEVEL] = level.name
         }
 
         val volumeBoost: Flow<Boolean> = dataStore.data
@@ -997,6 +1039,16 @@ class SettingsRepository(val context: Context) {
 
         suspend fun setVolumeBoost(enabled: Boolean) = dataStore.edit { preferences ->
             preferences[SettingsKeys.BEHAVIOR_VOLUME_BOOST] = enabled
+        }
+
+        /** Keep the screen on while the full player is open and an episode plays. */
+        val keepScreenAwake: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_KEEP_SCREEN_AWAKE] ?: true
+            }
+
+        suspend fun setKeepScreenAwake(enabled: Boolean) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.BEHAVIOR_KEEP_SCREEN_AWAKE] = enabled
         }
 
         val remainingTimeDisplay: Flow<RemainingTimeDisplayMode> = dataStore.data
@@ -1465,7 +1517,7 @@ class SettingsRepository(val context: Context) {
         private val seenJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
 
         val scannerEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.SCANNER_ENABLED] ?: true
+            preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
         }
 
         suspend fun setScannerEnabled(enabled: Boolean) = dataStore.edit { preferences ->
@@ -1595,7 +1647,7 @@ class SettingsRepository(val context: Context) {
         suspend fun migrateCustomBottomBarOnce() = dataStore.edit { preferences ->
             if (preferences[SettingsKeys.SCANNER_BOTTOM_BAR_MIGRATED] == true) return@edit
             preferences[SettingsKeys.SCANNER_BOTTOM_BAR_MIGRATED] = true
-            val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: true
+            val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
             if (!scannerOn) return@edit
             val customRaw = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS] ?: return@edit
             val tokens = customRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
@@ -1649,7 +1701,8 @@ object CarTabKeys {
     const val NEW = "new"
     const val PODCASTS = "podcasts"
     const val DOWNLOADS = "downloads"
-    val DEFAULT = listOf(PRIMARY, NEW, PODCASTS, DOWNLOADS)
+    /** Podcasts first, like Pocket Casts. */
+    val DEFAULT = listOf(PODCASTS, PRIMARY, NEW, DOWNLOADS)
 
     /** The saved order: known keys once each, any missing ones added at the end in default order. */
     fun parse(raw: String): List<String> {

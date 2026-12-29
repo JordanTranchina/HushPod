@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_download_all_podcasts">Auto-download new episodes</string>
+    <string name="auto_download_all_podcasts_description">Download and scan new episodes of every podcast you follow. You can turn it off for one podcast in that podcast\'s settings</string>
+    <string name="auto_download_all_podcasts_models_missing">New episodes will download, but they can\'t be scanned yet. Download the on-device models in Settings → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">New episodes will download, but they won\'t be scanned. Auto-download analysis is set to Skip in Settings → HushPod</string>
+</resources>

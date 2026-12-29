@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_download_all_podcasts">Scarica automaticamente i nuovi episodi</string>
+    <string name="auto_download_all_podcasts_description">Scarica e analizza i nuovi episodi di tutti i podcast che segui. Puoi disattivare l\'opzione per un podcast nelle sue impostazioni</string>
+    <string name="auto_download_all_podcasts_models_missing">I nuovi episodi verranno scaricati, ma non possono ancora essere analizzati. Scarica i modelli sul dispositivo in Impostazioni → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">I nuovi episodi verranno scaricati, ma non analizzati. L\'analisi dei download automatici è impostata su Salta in Impostazioni → HushPod</string>
+</resources>

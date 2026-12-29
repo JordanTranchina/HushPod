@@ -122,7 +122,7 @@ MODEL_FILES: tuple[PinnedFile, ...] = (
         "wespeaker_en_voxceleb_resnet34_LM.onnx",
         "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_resnet34_LM.onnx",
         "ce2c5db3fb2c438f1d58de35577c951bc27ea0d41ef74968de4a480a1a59e39b",
-        26530550,
+        26530589,
         required=False,
     ),
 )

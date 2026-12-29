@@ -9,6 +9,7 @@ import app.hushpod.api.apple.ApplePodcastClient
 import app.hushpod.api.apple.model.Genre
 import app.hushpod.api.model.PodcastPreviewModel
 import app.hushpod.ui.dialog.bottomsheet.PodcastPreviewBottomSheetState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 enum class Topics(
@@ -82,31 +83,36 @@ class DiscoverViewModel : ViewModel() {
         }
     }
 
-    fun updateCountryCode(
-        countryCode: String,
-        currentPage: Int
-    ) {
-        resetStates()
-        updatePage(countryCode, currentPage)
+    private var shownCountryCode: String? = null
+
+    /** Loads the chart of a topic, if it isn't loaded yet for this country. */
+    fun show(countryCode: String, index: Int) {
+        if (countryCode != shownCountryCode) {
+            shownCountryCode = countryCode
+            resetStates()
+        }
+        updatePage(countryCode, index)
     }
 
-    fun resetStates() {
+    private fun resetStates() {
         Topics.entries.forEachIndexed { index, _ ->
             states[index] = State.Loading()
         }
     }
 
-    fun updatePage(
+    private fun updatePage(
         countryCode: String,
         index: Int
     ) {
         val state = states[index]
         if(state is State.Done) return
+        // A new try after an error shows that it loads, not the old error.
+        states[index] = State.Loading()
 
         viewModelScope.launch {
             val topic = Topics.entries[index]
 
-            states[index] = try {
+            val loaded = try {
                 val elements = applePodcastClient.topPodcasts.load(
                     countryCode = countryCode,
                     genre = topic.genre
@@ -116,10 +122,14 @@ class DiscoverViewModel : ViewModel() {
                     result = elements,
                     countryCode = countryCode
                 )
+            } catch(e: CancellationException) {
+                throw e
             } catch(e: Exception) {
                 e.printStackTrace()
                 State.Error(e.toString())
             }
+            // The region can change while a chart loads. An old chart must not replace the new one.
+            if (countryCode == shownCountryCode) states[index] = loaded
         }
     }
 }

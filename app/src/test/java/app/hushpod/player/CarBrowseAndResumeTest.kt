@@ -135,7 +135,7 @@ class CarBrowseAndResumeTest {
 
     @Test
     fun `a saved tab order keeps known keys once and adds the missing ones`() {
-        assertEquals(listOf("downloads", "primary", "new", "podcasts"), app.hushpod.CarTabKeys.parse("downloads, bogus,downloads"))
+        assertEquals(listOf("downloads", "podcasts", "primary", "new"), app.hushpod.CarTabKeys.parse("downloads, bogus,downloads"))
         assertEquals(app.hushpod.CarTabKeys.DEFAULT, app.hushpod.CarTabKeys.parse(""))
     }
 

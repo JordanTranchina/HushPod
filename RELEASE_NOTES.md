@@ -1,3 +1,19 @@
+# HushPod v1.3.0
+
+Jordan's fork. It has the main screens in the Pocket Casts style, automatic download and scan for all podcasts, trim silence levels, and a screen that stays on in the player. It is based on HushPod 1.2.4.
+
+## New
+- **Pocket Casts look**: The tabs, the theme, the Android Auto tab order and the main screens follow Pocket Casts. Scanner is hidden.
+- **Auto-download and scan**: One switch downloads and scans new episodes of all followed podcasts. You can exclude podcasts.
+- **Keep screen awake**: The screen stays on while the full player is open and plays. The switch is in Settings > Playback.
+- **Trim silence levels**: You can set Off, Low, Medium, High or Mad Max in Playback effects or in Settings > Playback. High is the same as the old switch.
+
+## Desktop worker
+- **Speaker model fix**: The worker no longer rejects the correct speaker model file.
+- **Ad accuracy test**: New tools measure the ad finder on real episodes. The ad labels are drafts and no person has checked them.
+
+---
+
 # HushPod v1.2.4
 
 Deduplicates listening History, cleans up Downloads file-size badges, and lets smart filters join the Scanner dial.

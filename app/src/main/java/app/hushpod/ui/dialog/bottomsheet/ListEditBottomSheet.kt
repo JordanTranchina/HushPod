@@ -67,7 +67,7 @@ fun ListEditBottomSheet(
 
     val db = LocalDatabase.current
     val settingsRepository = LocalSettingsRepository.current
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val vm = remember(state.listId.intValue) { ListEditBottomSheetViewModel() }
 
     val list by remember(db, state.listId.intValue) {

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auto_download_all_podcasts">Yeni bölümleri otomatik indir</string>
+    <string name="auto_download_all_podcasts_description">Takip ettiğin tüm podcast\'lerin yeni bölümlerini indirir ve tarar. Bunu bir podcast için o podcast\'in ayarlarından kapatabilirsin</string>
+    <string name="auto_download_all_podcasts_models_missing">Yeni bölümler indirilecek, ancak henüz taranamaz. Cihaz içi modelleri Ayarlar → HushPod bölümünden indir</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Yeni bölümler indirilecek, ancak taranmayacak. Otomatik indirme analizi Ayarlar → HushPod bölümünde Atla olarak ayarlı</string>
+</resources>

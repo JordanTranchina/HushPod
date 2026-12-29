@@ -14,6 +14,7 @@ import app.hushpod.api.db.model.PodcastEpisodeDownloadModel
 import app.hushpod.api.db.model.PodcastEpisodeDownloadState
 import app.hushpod.api.db.model.PodcastEpisodeModel
 import app.hushpod.api.db.model.PodcastEpisodePlayStateModel
+import app.hushpod.api.db.model.QueueEpisode
 import kotlinx.coroutines.flow.Flow
 
 enum class PodcastEpisodesOrder(
@@ -412,6 +413,27 @@ interface PodcastEpisodeDao {
         """
     )
     fun getNew(limit: Int, offset: Int): List<PodcastEpisodeBundle>
+
+    /**
+     * What a row of Up Next shows. It updates with the play state and the downloads. The queue can
+     * have hundreds of episodes, so this leaves out the long columns, such as the description.
+     */
+    @Query(
+        """
+        SELECT e.id, e.title, e.imageUrl, e.pubDate, e.duration,
+            COALESCE(p.state, 0) AS progress,
+            COALESCE(p.played, 0) AS played,
+            COALESCE(d.state, 0) AS downloadState
+        FROM podcastEpisode e
+        LEFT JOIN podcastEpisodePlayState p ON p.episodeId = e.id
+        LEFT JOIN podcastEpisodeDownload d ON d.episodeId = e.id
+        WHERE e.id IN (:ids)
+        """
+    )
+    fun observeQueueEpisodes(ids: List<String>): Flow<List<QueueEpisode>>
+
+    @Query("SELECT COUNT(*) FROM podcastEpisode WHERE origin=:origin")
+    fun observeCount(origin: String): Flow<Int>
 
     @Query("SELECT id FROM podcastEpisode WHERE origin=:origin")
     suspend fun getEpisodeIds(origin: String): List<String>

@@ -107,7 +107,7 @@ class AppActivity : ComponentActivity() {
             }
             startupDestination = parseStartupDestination(
                 raw = loaded?.first,
-                scannerEnabled = loaded?.second ?: true
+                scannerEnabled = loaded?.second ?: SCANNER_ENABLED_DEFAULT
             )
             oobeCompleted = loaded?.third ?: true
         }

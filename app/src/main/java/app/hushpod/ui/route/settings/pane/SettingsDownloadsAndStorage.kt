@@ -1,6 +1,8 @@
 package app.hushpod.ui.route.settings.pane
 
 import android.annotation.SuppressLint
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,6 +25,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,6 +34,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
+import app.hushpod.automute.engine.DownloadAnalysisMethod
+import app.hushpod.automute.engine.HushCastPrefs
+import app.hushpod.automute.engine.ModelManager
 import app.hushpod.ui.component.settings.SettingsListItem
 import app.hushpod.ui.component.settings.SettingsSliderListItem
 import app.hushpod.ui.component.settings.SettingsSwitchListItem
@@ -41,12 +48,23 @@ import app.hushpod.ui.route.settings.SettingsPaneKey
 import app.hushpod.ui.vm.DeleteDownloadsAfterValues
 import app.hushpod.ui.vm.RoamingWarningDialogState
 import app.hushpod.ui.vm.SettingsViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 @kotlinx.parcelize.Parcelize
 @Serializable
 class SettingsDownloadsAndStorageKey : SettingsPaneKey()
+
+@StringRes
+private fun autoDownloadDescription(context: Context): Int = when {
+    HushCastPrefs.getAutoDownloadMethod(context) == DownloadAnalysisMethod.SKIP_ANALYSIS ->
+        R.string.auto_download_all_podcasts_analysis_skipped
+    !HushCastPrefs.isWorkerActive(context) && !ModelManager(context).areWordMuteModelsReady() ->
+        R.string.auto_download_all_podcasts_models_missing
+    else -> R.string.auto_download_all_podcasts_description
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -160,6 +178,38 @@ fun SettingsDownloadsAndStoragePane(
                         },
                         label = stringResource(R.string.route_settings_downloads_and_storage_include_automatic_downloads),
                         description = stringResource(R.string.route_settings_downloads_and_storage_include_automatic_downloads_description),
+
+                        index = pos.index,
+                        count = pos.count
+                    )
+                }
+                row { pos ->
+                    val autoDownloadAll =
+                        vm.repository.behavior.autoDownloadAllPodcasts.collectAsState(false)
+                    // Says so when the downloads would not be scanned, instead of promising it.
+                    val description by produceState(
+                        R.string.auto_download_all_podcasts_description,
+                        autoDownloadAll.value
+                    ) {
+                        value = withContext(Dispatchers.IO) { autoDownloadDescription(context) }
+                    }
+
+                    SettingsSwitchListItem(
+                        checked = autoDownloadAll.value,
+                        onCheckedChange = {
+                            scope.launch {
+                                vm.repository.behavior.setAutoDownloadAllPodcasts(it)
+                            }
+                        },
+
+                        icon = {
+                            Icon(
+                                Icons.Rounded.FileDownload,
+                                stringResource(R.string.auto_download_all_podcasts)
+                            )
+                        },
+                        label = stringResource(R.string.auto_download_all_podcasts),
+                        description = stringResource(description),
 
                         index = pos.index,
                         count = pos.count

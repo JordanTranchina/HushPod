@@ -374,7 +374,7 @@ interface SwipeableItemActions {
             val db = LocalDatabase.current
             val settingsRepository = LocalSettingsRepository.current
             return@actionHandler inner@{
-                val scannerOn = runCatching { settingsRepository.scanner.scannerEnabled.first() }.getOrDefault(true)
+                val scannerOn = runCatching { settingsRepository.scanner.scannerEnabled.first() }.getOrDefault(app.hushpod.SCANNER_ENABLED_DEFAULT)
                 val activeSource = PlaybackStatePrefs.parseSource(PlaybackStatePrefs.activeSourceFlow.value)
                 val activeStationId = if (scannerOn) {
                     (activeSource as? ActivePlaybackSource.Station)?.stationId
@@ -764,7 +764,7 @@ private fun playNextOnAirLabel(activeSource: ActivePlaybackSource): String? {
         is ActivePlaybackSource.Playlist -> {
             // System lists (Favorites) have fixed ids and take the plain Up Next path.
             val isSystemList = app.hushpod.api.db.model.SystemLists.entries.any { it.id == activeSource.listId }
-            val scannerOn by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+            val scannerOn by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
             if (isSystemList || !scannerOn) {
                 null
             } else {

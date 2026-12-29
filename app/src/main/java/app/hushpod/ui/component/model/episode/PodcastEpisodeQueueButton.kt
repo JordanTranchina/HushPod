@@ -57,7 +57,7 @@ fun PodcastEpisodeQueueButton(
     val resources = LocalResources.current
     val snackbarHostState = app.hushpod.ui.scanner.LocalRootSnackbarHostState.current
 
-    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = true)
+    val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
     val activeSourceRaw by PlaybackStatePrefs.activeSourceFlow.collectAsState()
     val activeSource = remember(activeSourceRaw) { PlaybackStatePrefs.parseSource(activeSourceRaw) }
     val activeStation = app.hushpod.ui.scanner.LocalActiveScannerStation.current

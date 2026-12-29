@@ -1,22 +1,15 @@
 package app.hushpod.ui.view.model
 
-import app.hushpod.ui.theme.expressiveMenuShape
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.StringRes
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -29,75 +22,63 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DataUsage
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FileDownload
-import androidx.compose.material.icons.rounded.FileDownloadOff
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.QueuePlayNext
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RssFeed
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.SelectAll
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.QueuePlayNext
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -109,9 +90,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -119,41 +100,40 @@ import androidx.paging.compose.itemKey
 import app.hushpod.AppActivity
 import app.hushpod.R
 import app.hushpod.api.db.dao.PodcastEpisodesFilter
+import app.hushpod.api.db.dao.PodcastEpisodesOrder
+import app.hushpod.api.db.dao.PodcastEpisodesOrderBy
 import app.hushpod.api.db.model.PodcastEpisodeBundle
 import app.hushpod.api.db.model.PodcastEpisodeModel
 import app.hushpod.api.db.model.PodcastModel
-import app.hushpod.ui.vm.MediaPlayerViewModel
 import app.hushpod.ui.component.DetailsList
 import app.hushpod.ui.component.DetailsListItemModel
 import app.hushpod.ui.component.PodiumSnackbarHost
-import app.hushpod.ui.component.common.BackButton
-import app.hushpod.ui.component.common.BubbleButton
-import app.hushpod.ui.component.common.ButtonLabelWithIconInset
-import app.hushpod.ui.component.common.ExpandableText
 import app.hushpod.ui.component.common.swipeable.SwipeableItem
-import app.hushpod.ui.component.common.swipeable.SwipeableItemActionResult
-import app.hushpod.ui.component.common.swipeable.SwipeableItemActions
 import app.hushpod.ui.component.layout.InfoLayout
 import app.hushpod.ui.component.media.FloatingMediaPlayerBreakpoint
 import app.hushpod.ui.component.media.FloatingMediaPlayerSpacer
 import app.hushpod.ui.component.media.LocalFloatingMediaPlayerHeight
-import app.hushpod.ui.component.model.ContentFavoriteButton
-import app.hushpod.ui.component.model.ContentSaveToListButton
 import app.hushpod.ui.component.model.episode.PodcastEpisodeListItem
-import app.hushpod.ui.component.model.podcast.PodcastSearchFilterOrderBar
+import app.hushpod.ui.component.model.podcast.PodcastEpisodeSearchRow
+import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiIconButton
+import app.hushpod.ui.component.ui.UiIconButtonVariant
+import app.hushpod.ui.component.ui.UiMenuItem
+import app.hushpod.ui.component.ui.UiMenuSheet
+import app.hushpod.ui.component.ui.UiRadius
+import app.hushpod.ui.component.ui.UiSpacing
+import app.hushpod.ui.component.ui.UiTabs
+import app.hushpod.ui.component.ui.rememberArtworkTint
 import app.hushpod.ui.dialog.DeleteConfirmationDialog
 import app.hushpod.ui.dialog.ShimmerAsyncImage
 import app.hushpod.ui.dialog.bottomsheet.PodcastSettingsBottomSheet
+import app.hushpod.ui.dialog.bottomsheet.podcast.PodcastFilterBottomSheet
+import app.hushpod.ui.dialog.bottomsheet.podcast.PodcastOrderBottomSheet
 import app.hushpod.ui.formatFileSize
 import app.hushpod.ui.helper.LocalDatabase
-import app.hushpod.ui.theme.Typography
+import app.hushpod.ui.vm.MediaPlayerViewModel
 import app.hushpod.ui.vm.PodcastDetailViewModel
 import coil3.compose.AsyncImagePainter
-import com.materialkolor.ktx.harmonizeWithPrimary
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
-import androidx.compose.ui.graphics.blur.BlurStop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -274,7 +254,124 @@ fun PodcastDetailView(
         )
     }
 
-    val BACKDROP_SIZE = 200.dp
+    var showMoveToFolder by remember { mutableStateOf(false) }
+    var showSaveToList by remember { mutableStateOf(false) }
+    var showSortSheet by remember { mutableStateOf(false) }
+    var showFilterSheet by remember { mutableStateOf(false) }
+    var downloadAllIds by remember { mutableStateOf<List<String>?>(null) }
+    val folders by app.hushpod.PodcastGridOrganization.state.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            app.hushpod.PodcastGridOrganization.init(activity)
+        }
+    }
+
+    if (showOverflowMenu) {
+        val bar = vm.searchFilterOrderBarState
+        val nothingToDownload = stringResource(R.string.podcast_download_all_none)
+        val filters = bar.filter.size + bar.negativeFilter.size
+        UiMenuSheet(
+            onDismiss = { showOverflowMenu = false },
+            items = buildList {
+                add(UiMenuItem(Icons.Rounded.Refresh, stringResource(R.string.podcast_menu_refresh)) {
+                    vm.updatePodcast(activity, podcast)
+                })
+                add(UiMenuItem(
+                    icon = Icons.AutoMirrored.Rounded.Sort,
+                    label = stringResource(R.string.podcast_menu_sort),
+                    value = stringResource(
+                        when (bar.orderBy.value) {
+                            PodcastEpisodesOrderBy.TITLE -> R.string.orderby_title
+                            PodcastEpisodesOrderBy.DURATION -> R.string.orderby_duration
+                            PodcastEpisodesOrderBy.DATE ->
+                                if (bar.order.value == PodcastEpisodesOrder.DESCENDING) R.string.podcast_sort_newest
+                                else R.string.podcast_sort_oldest
+                        }
+                    )
+                ) { showSortSheet = true })
+                if (hasSeasons) add(UiMenuItem(
+                    icon = Icons.Rounded.ViewAgenda,
+                    label = stringResource(R.string.podcast_menu_group),
+                    value = stringResource(
+                        if (bar.groupBySeason.value) R.string.podcast_menu_group_season
+                        else R.string.podcast_menu_group_none
+                    ),
+                    closesSheet = false
+                ) { bar.setGroupBySeason(!bar.groupBySeason.value) })
+                add(UiMenuItem(
+                    icon = Icons.Rounded.FilterList,
+                    label = stringResource(R.string.podcast_menu_filter),
+                    value = if (filters > 0) filters.toString() else null
+                ) { showFilterSheet = true })
+                add(UiMenuItem(Icons.Rounded.FileDownload, stringResource(R.string.podcast_menu_download_all)) {
+                    scope.launch {
+                        val ids = vm.downloadableEpisodeIds()
+                        if (ids.isEmpty()) vm.snackbarHostState.showSnackbar(nothingToDownload)
+                        else downloadAllIds = ids
+                    }
+                })
+                add(UiMenuItem(Icons.Rounded.Done, stringResource(R.string.podcast_menu_mark_all_played)) {
+                    showMarkAllPlayedDialog = true
+                })
+                add(UiMenuItem(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.podcast_menu_add_to_playlist)) {
+                    showSaveToList = true
+                })
+                add(UiMenuItem(
+                    icon = Icons.Rounded.Delete,
+                    label = stringResource(R.string.podcast_menu_delete),
+                    destructive = true
+                ) { vm.showDeleteDialog.value = true })
+            }
+        )
+    }
+
+    if (showMoveToFolder) app.hushpod.ui.route.home.MoveToFolderDialog(
+        podcastOrigin = podcast.origin,
+        podcastTitle = podcast.fetchTitle(),
+        folders = folders.folders,
+        onDismiss = { showMoveToFolder = false }
+    )
+    if (showSaveToList) app.hushpod.ui.dialog.bottomsheet.SaveToListBottomSheet(
+        contentId = podcast.origin,
+        isPodcast = true
+    ) { showSaveToList = false }
+    if (showSortSheet) PodcastOrderBottomSheet(
+        state = vm.searchFilterOrderBarState,
+        onDismiss = { showSortSheet = false }
+    )
+    if (showFilterSheet) PodcastFilterBottomSheet(
+        state = vm.searchFilterOrderBarState,
+        onDismiss = { showFilterSheet = false }
+    )
+    downloadAllIds?.let { ids ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { downloadAllIds = null },
+            title = { Text(stringResource(R.string.podcast_menu_download_all)) },
+            text = { Text(stringResource(R.string.podcast_download_all_text, ids.size)) },
+            confirmButton = {
+                androidx.compose.material3.Button(
+                    onClick = {
+                        downloadAllIds = null
+                        // The activity's scope: starting many downloads must not stop with this page.
+                        // Not on the main thread: a show can have hundreds of episodes.
+                        activity.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            ids.forEach {
+                                app.hushpod.manager.DownloadManager.downloadEpisode(activity, db, it)
+                            }
+                        }
+                    }
+                ) { Text(stringResource(R.string.common_action_download)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { downloadAllIds = null }) {
+                    Text(stringResource(R.string.common_action_cancel))
+                }
+            }
+        )
+    }
+
+    val BACKDROP_SIZE = 124.dp
+    val episodeTint = rememberArtworkTint(podcast.imageSeedColor)
 
     val isAtTop by remember {
         derivedStateOf { vm.lazyListState.firstVisibleItemIndex == 0 }
@@ -288,7 +385,7 @@ fun PodcastDetailView(
 
     // M7: the bar's colour animates as the header collapses, instead of snapping.
     val collapsedBarColor by androidx.compose.animation.animateColorAsState(
-        targetValue = if (isCollapsed) MaterialTheme.colorScheme.surfaceContainer else Color.Transparent,
+        targetValue = if (isCollapsed) UiColors.background else Color.Transparent,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "podcastHeaderBar"
     )
@@ -361,14 +458,17 @@ fun PodcastDetailView(
                         TopAppBar(
                             navigationIcon = {
                                 if (showBackButton) {
-                                    BackButton {
-                                        onBack()
-                                    }
+                                    UiIconButton(
+                                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = stringResource(R.string.common_action_back),
+                                        onClick = onBack,
+                                        variant = UiIconButtonVariant.Overlay
+                                    )
                                 }
                             },
                             colors = TopAppBarDefaults.topAppBarColors(
                                 containerColor = collapsedBarColor,
-                                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
+                                scrolledContainerColor = collapsedBarColor
                             ),
                             title = {
                                 // M7: the title fades in as the header scrolls away.
@@ -385,58 +485,19 @@ fun PodcastDetailView(
                                 }
                             },
                             actions = {
-                                BubbleButton(
-                                    icon = Icons.Rounded.Settings,
-                                    contentDescription = stringResource(R.string.route_podcast_settings),
+                                val shareLabel = stringResource(R.string.common_action_share)
+                                UiIconButton(
+                                    icon = Icons.Rounded.Share,
+                                    contentDescription = shareLabel,
                                     onClick = {
-                                        vm.showSettingsBottomSheet.value = true
-                                    }
+                                        val link = podcast.link.ifBlank { podcast.fetchFeedUrl() }
+                                        val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                                            .setType("text/plain")
+                                            .putExtra(android.content.Intent.EXTRA_TEXT, "${podcast.fetchTitle()}\n$link")
+                                        context.startActivity(android.content.Intent.createChooser(send, shareLabel))
+                                    },
+                                    variant = UiIconButtonVariant.Overlay
                                 )
-                                Box {
-                                    BubbleButton(
-                                        icon = androidx.compose.material.icons.Icons.Rounded.MoreVert,
-                                        contentDescription = "More options",
-                                        onClick = { showOverflowMenu = true }
-                                    )
-                                    androidx.compose.material3.DropdownMenu(
-                                        shape = expressiveMenuShape,
-                                        expanded = showOverflowMenu,
-                                        onDismissRequest = { showOverflowMenu = false }
-                                    ) {
-                                            androidx.compose.material3.DropdownMenuItem(
-                                                text = { Text("Mark all as played") },
-                                                leadingIcon = {
-                                                    Icon(Icons.Rounded.Done, contentDescription = null)
-                                                },
-                                                onClick = {
-                                                    showOverflowMenu = false
-                                                    showMarkAllPlayedDialog = true
-                                                }
-                                            )
-                                            if (isSubscribed) {
-                                            androidx.compose.material3.DropdownMenuItem(
-                                                text = { Text(stringResource(R.string.common_action_unsubscribe)) },
-                                                leadingIcon = {
-                                                    Icon(Icons.Rounded.FavoriteBorder, contentDescription = null)
-                                                },
-                                                onClick = {
-                                                    showOverflowMenu = false
-                                                    vm.showUnsubscribeDialog.value = true
-                                                }
-                                            )
-                                        }
-                                        androidx.compose.material3.DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.common_action_delete)) },
-                                            leadingIcon = {
-                                                Icon(Icons.Rounded.Delete, contentDescription = null)
-                                            },
-                                            onClick = {
-                                                showOverflowMenu = false
-                                                vm.showDeleteDialog.value = true
-                                            }
-                                        )
-                                    }
-                                }
                             }
                         )
                     }
@@ -561,7 +622,7 @@ fun PodcastDetailView(
                         }
                     }
                 },
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                containerColor = UiColors.page
             ) { inset ->
                 Box {
                     if(isAtTop) {
@@ -580,21 +641,14 @@ fun PodcastDetailView(
                                     } else backdropHeightPx
                                     alpha = (1f - offset / backdropHeightPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
                                 }
-                                .blur(
-                                    blurRadiusSpec = BlurRadiusSpec.verticalGradient(
-                                        listOf(
-                                            BlurStop(fraction = 0f, radius = 0.dp),
-                                            BlurStop(fraction = 0.35f, radius = 4.dp),
-                                            BlurStop(fraction = 1f, radius = 24.dp),
-                                        )
-                                    ),
-                                    edgeTreatment = BlurredEdgeTreatment.Rectangle
-                                ),
+                                .blur(40.dp, BlurredEdgeTreatment.Rectangle),
 
                             model = podcast.imageUrl,
                             contentDescription = null,
 
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Crop,
+                            // The blur hides the detail, so a small image is enough.
+                            targetSizePx = 192
                         )
                     }
 
@@ -618,7 +672,7 @@ fun PodcastDetailView(
                                         Brush.verticalGradient(
                                             listOf(
                                                 Color.Transparent,
-                                                MaterialTheme.colorScheme.surfaceContainer
+                                                UiColors.page
                                             )
                                         )
                                     )
@@ -627,10 +681,10 @@ fun PodcastDetailView(
                                     modifier = Modifier
                                         .align(Alignment.BottomCenter)
                                         .padding(bottom = 8.dp)
-                                        .size(192.dp)
+                                        .size(108.dp)
                                         .shadow(
                                             elevation = 8.dp,
-                                            shape = RoundedCornerShape(16.dp),
+                                            shape = UiRadius.control,
                                             clip = true
                                         ),
 
@@ -651,179 +705,33 @@ fun PodcastDetailView(
                             }
                         }
 
-                        item(
-                            key = "HEADING"
-                        ) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.surfaceContainer
-                            ) {
-                                Column {
-                                    Spacer(Modifier.height(8.dp))
-
-                                    Column(
-                                        Modifier
-                                            .padding(start = 16.dp, end = 16.dp)
-                                    ) {
-                                        SelectionContainer {
-                                            ExpandableText(
-                                                text = podcast.fetchTitle(),
-                                                modifier = Modifier.semantics { heading() },
-                                                autoSize = TextAutoSize.StepBased(
-                                                    minFontSize = 24.sp,
-                                                    maxFontSize = 40.sp
-                                                ),
-                                                minAutoSize = 24.sp,
-                                                maxLines = 3,
-                                                style = Typography.displayMediumEmphasized.copy(
-                                                    lineHeight = TextUnit.Unspecified
-                                                )
-                                            )
-                                        }
-
-                                        Spacer(Modifier.height(4.dp))
-
-                                        // Author, explicit badge and, when the feed has one, the trailer at the
-                                        // end of the same line: the action row below is already wider than a phone.
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.weight(1f, fill = false),
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                SelectionContainer(Modifier.weight(1f, fill = false)) {
-                                                    Text(
-                                                        text = podcast.author,
-                                                        style = Typography.labelLarge,
-                                                        maxLines = 2,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                }
-                                                if (podcast.explicit) {
-                                                    Spacer(Modifier.width(8.dp))
-                                                    app.hushpod.ui.component.model.podcast.ExplicitBadge()
-                                                }
-                                            }
-
-                                            app.hushpod.ui.component.model.podcast.PodcastTrailerButton(
-                                                podcast = podcast,
-                                                modifier = Modifier.padding(start = 8.dp)
-                                            )
-                                        }
-                                    }
-
-                                    Spacer(Modifier.height(16.dp))
-                                }
-                            }
+                        item(key = "HEADING") {
+                            PodcastTitleBlock(podcast)
                         }
 
-                        item(
-                            key = "BUTTON_ROW"
-                        ) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.surfaceContainer
-                            ) {
-                                Row(
-                                    Modifier.horizontalScroll(rememberScrollState()),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Spacer(Modifier.width(16.dp))
-
-                                    ToggleButton(
-                                        checked = isSubscribed,
-                                        onCheckedChange = {
-                                            if(!isSubscribed) {
-                                                vm.subscribe()
-                                            } else {
-                                                vm.showUnsubscribeDialog.value = true
-                                            }
-                                        },
-
-                                        colors = ToggleButtonDefaults.colors(
-                                            containerColor = MaterialTheme.colorScheme.surface
-                                        )
-                                    ) {
-                                        AnimatedContent(isSubscribed, transitionSpec = app.hushpod.ui.theme.AppMotion.contentSwap()) { subscribed ->
-                                            ButtonLabelWithIconInset(
-                                                icon = when(subscribed) {
-                                                    true -> Icons.Rounded.Done
-                                                    false -> Icons.Rounded.FavoriteBorder
-                                                },
-                                                label = when(subscribed) {
-                                                    true -> "Subscribed"
-                                                    false -> stringResource(R.string.common_action_subscribe)
-                                                }
-                                            )
-                                        }
-                                    }
-
-                                    Spacer(Modifier.width(8.dp))
-
-                                    VerticalDivider(
-                                        Modifier.height(24.dp)
-                                    )
-
-                                    Spacer(Modifier.width(8.dp))
-
-                                    ContentSaveToListButton(
-                                        contentId = podcast.origin,
-                                        isPodcast = true
-                                    )
-
-                                    Spacer(Modifier.width(8.dp))
-
-                                    ContentFavoriteButton(
-                                        contentId = podcast.origin,
-                                        isPodcast = true
-                                    )
-
-                                    Spacer(Modifier.width(16.dp))
-                                }
-                            }
+                        item(key = "BUTTON_ROW") {
+                            PodcastActionRow(
+                                podcast = podcast,
+                                subscription = subscription.value,
+                                onSubscribe = { vm.subscribe() },
+                                onUnsubscribe = { vm.showUnsubscribeDialog.value = true },
+                                onMoveToFolder = { showMoveToFolder = true },
+                                onToggleNotifications = { enable ->
+                                    if (enable) vm.enableNotifications() else vm.disableNotifications()
+                                },
+                                onOpenSettings = { vm.showSettingsBottomSheet.value = true }
+                            )
                         }
 
-                        item(
-                            key = "SPACER_TAB_ROW"
-                        ) {
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.surfaceContainer
-                            ) {
-                                Spacer(Modifier.height(16.dp))
-                            }
-                        }
-
-                        item(
-                            key = "TAB_ROW"
-                        ) {
-                            PrimaryTabRow(
-                                selectedTabIndex = vm.selectedDestination.index,
-                                containerColor = MaterialTheme.colorScheme.surfaceContainer
-                            ) {
-                                Destinations.entries.forEach {
-                                    Tab(
-                                        selected = vm.selectedDestination == it,
-                                        onClick = { vm.selectedDestination = it },
-                                        text = {
-                                            Text(
-                                                text = stringResource(it.label),
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        },
-                                        icon = {
-                                            Icon(
-                                                imageVector = it.icon,
-                                                contentDescription = stringResource(it.label)
-                                            )
-                                        }
-                                    )
-                                }
-                            }
+                        item(key = "TAB_ROW") {
+                            UiTabs(
+                                modifier = Modifier
+                                    .background(UiColors.page)
+                                    .padding(vertical = 4.dp),
+                                labels = Destinations.entries.map { stringResource(it.label) },
+                                selectedIndex = vm.selectedDestination.index,
+                                onSelect = { vm.selectedDestination = Destinations.entries[it] }
+                            )
                         }
 
                         if(vm.selectedDestination == Destinations.INFO) {
@@ -839,10 +747,12 @@ fun PodcastDetailView(
                                 selectedEpisodeIds = selectedEpisodeIds,
                                 playerVm = playerVm,
                                 queueEpisodeIds = queueEpisodeIds,
+                                tint = episodeTint,
                                 itemSwipeRightAction = itemSwipeRightAction,
                                 secondaryRightType = secondaryRightType,
                                 itemSwipeLeftAction = itemSwipeLeftAction,
                                 secondaryLeftType = secondaryLeftType,
+                                onOpenOptions = { showOverflowMenu = true },
                                 onToggleSelection = toggleSelection,
                                 onClickEpisode = onClickEpisode
                             )
@@ -918,119 +828,48 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
     selectedEpisodeIds: MutableList<String>,
     playerVm: MediaPlayerViewModel,
     queueEpisodeIds: Set<String>,
+    /** The show's own color, for the play buttons and links. */
+    tint: Color,
     itemSwipeRightAction: app.hushpod.EpisodeSwipeAction,
     secondaryRightType: app.hushpod.EpisodeSwipeAction,
     itemSwipeLeftAction: app.hushpod.EpisodeSwipeAction,
     secondaryLeftType: app.hushpod.EpisodeSwipeAction,
+    onOpenOptions: () -> Unit,
     onToggleSelection: (episodeId: String) -> Unit = { id ->
         if (id in selectedEpisodeIds) selectedEpisodeIds.remove(id) else selectedEpisodeIds.add(id)
     },
     onClickEpisode: (episode: PodcastEpisodeModel) -> Unit
 ) {
-    item(
-        key = "SPACER_EPISODES:1"
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surfaceContainer
-        ) {
-            Spacer(Modifier.height(8.dp))
-        }
-    }
+    item(key = "BAR") {
+        val episodeCount by remember(vm) { vm.db.podcastEpisodes().observeCount(vm.podcast.origin) }
+            .collectAsStateWithLifecycle(initialValue = null)
+        val state = vm.searchFilterOrderBarState
+        val playedHidden = PodcastEpisodesFilter.PLAYED in state.negativeFilter
 
-    item(
-        key = "BAR"
-    ) {
         Column(
             modifier = Modifier
-                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .background(UiColors.page)
                 .fillMaxWidth()
-                .animateItem(
-    fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-    fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
-)
         ) {
-            PodcastSearchFilterOrderBar(
-                Modifier
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .fillMaxWidth(),
-                state = vm.searchFilterOrderBarState
+            PodcastEpisodeSearchRow(
+                modifier = Modifier.padding(vertical = 4.dp),
+                state = state,
+                onOpenOptions = onOpenOptions
             )
-
-            Row(
-                modifier = Modifier
-                    .graphicsLayer(
-                        compositingStrategy = CompositingStrategy.Offscreen
-                    )
-                    .drawWithContent {
-                        drawContent()
-                        val fadePx = 24.dp.toPx()
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(Color.Black, Color.Transparent),
-                                startX = size.width - fadePx,
-                                endX = size.width
-                            ),
-                            blendMode = BlendMode.DstIn
-                        )
+            Spacer(Modifier.height(8.dp))
+            PodcastEpisodeInfoBar(
+                episodeCount = episodeCount,
+                playedHidden = playedHidden,
+                tint = tint,
+                onTogglePlayed = {
+                    if (playedHidden) {
+                        state.negativeFilter.remove(PodcastEpisodesFilter.PLAYED)
+                    } else {
+                        state.filter.remove(PodcastEpisodesFilter.PLAYED)
+                        state.negativeFilter.add(PodcastEpisodesFilter.PLAYED)
                     }
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                // First when the show has seasons: the 4th chip sat off the right edge.
-                if (hasSeasons) {
-                    val groupBySeason = vm.searchFilterOrderBarState.groupBySeason.value
-                    FilterChip(
-                        selected = groupBySeason,
-                        onClick = { vm.searchFilterOrderBarState.setGroupBySeason(!groupBySeason) },
-                        label = { Text(stringResource(R.string.podcast_group_by_season)) }
-                    )
                 }
-
-                val hidePlayed = PodcastEpisodesFilter.PLAYED in vm.searchFilterOrderBarState.negativeFilter
-                FilterChip(
-                    selected = hidePlayed,
-                    onClick = {
-                        if(hidePlayed) {
-                            vm.searchFilterOrderBarState.negativeFilter.remove(PodcastEpisodesFilter.PLAYED)
-                        } else {
-                            vm.searchFilterOrderBarState.filter.remove(PodcastEpisodesFilter.PLAYED)
-                            vm.searchFilterOrderBarState.negativeFilter.add(PodcastEpisodesFilter.PLAYED)
-                        }
-                    },
-                    label = { Text("Exclude played") }
-                )
-
-                val onlyDownloaded = PodcastEpisodesFilter.DOWNLOADED in vm.searchFilterOrderBarState.filter
-                FilterChip(
-                    selected = onlyDownloaded,
-                    onClick = {
-                        if(onlyDownloaded) {
-                            vm.searchFilterOrderBarState.filter.remove(PodcastEpisodesFilter.DOWNLOADED)
-                        } else {
-                            vm.searchFilterOrderBarState.negativeFilter.remove(PodcastEpisodesFilter.DOWNLOADED)
-                            vm.searchFilterOrderBarState.filter.add(PodcastEpisodesFilter.DOWNLOADED)
-                        }
-                    },
-                    label = { Text("Downloaded") }
-                )
-
-                val inProgress = PodcastEpisodesFilter.PAUSED in vm.searchFilterOrderBarState.filter
-                FilterChip(
-                    selected = inProgress,
-                    onClick = {
-                        if(inProgress) {
-                            vm.searchFilterOrderBarState.filter.remove(PodcastEpisodesFilter.PAUSED)
-                        } else {
-                            vm.searchFilterOrderBarState.negativeFilter.remove(PodcastEpisodesFilter.PAUSED)
-                            vm.searchFilterOrderBarState.filter.add(PodcastEpisodesFilter.PAUSED)
-                        }
-                    },
-                    label = { Text("In progress") }
-                )
-            }
+            )
         }
     }
 
@@ -1079,7 +918,7 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
     placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
     fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
 ),
-            color = MaterialTheme.colorScheme.surfaceContainer
+            color = UiColors.page
         ) {
             episodePager[it]?.let { episodeBundle ->
                 val isSelected = episodeBundle.episode.id in selectedEpisodeIds
@@ -1118,8 +957,8 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
                             color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .padding(
-                                    start = 20.dp,
-                                    end = 20.dp,
+                                    start = UiSpacing.screen,
+                                    end = UiSpacing.screen,
                                     top = if (it == 0) 8.dp else 16.dp,
                                     bottom = 6.dp
                                 )
@@ -1128,12 +967,7 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
                     }
 
                 Box(
-                    Modifier.padding(
-                        top = 2.dp,
-
-                        start = 16.dp,
-                        end = 16.dp
-                    )
+                    Modifier
                 ) {
                     val markedAsPlayed = stringResource(R.string.snackbar_marked_as_played)
                     val markedAsUnplayed = stringResource(R.string.snackbar_marked_as_unplayed)
@@ -1207,6 +1041,11 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
                                 count = rowCount,
                                 isSelected = isSelected,
                                 showArtwork = false,
+                                horizontalPadding = UiSpacing.screen,
+                                tint = tint,
+                                colors = androidx.compose.material3.ListItemDefaults.colors(
+                                    containerColor = UiColors.page
+                                ),
                                 inQueue = inQueue,
                                 playerVm = playerVm,
                                 onLongClick = {
@@ -1231,7 +1070,7 @@ fun LazyListScope.podcastDetailViewEpisodesDestination(
     item {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surfaceContainer
+            color = UiColors.page
         ) {
             Spacer(Modifier.height(16.dp))
         }
@@ -1255,7 +1094,7 @@ fun LazyListScope.podcastDetailViewInfoDestination(
     placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
     fadeOutSpec = MaterialTheme.motionScheme.defaultEffectsSpec()
 ),
-            color = MaterialTheme.colorScheme.surfaceContainer
+            color = UiColors.page
         ) {
             Column(
                 Modifier.padding(16.dp)
