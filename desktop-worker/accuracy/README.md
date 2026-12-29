@@ -28,6 +28,13 @@ Limits of this baseline:
 - It ran on a CPU with the int8 Parakeet 0.6B v3 model, no forced word alignment, and no matching of repeated audio
   between episodes. The cloud worker has all of these. The smaller on-phone speech model was not measured.
 
+## BLAB cross-check
+
+19 podcasts (21.4 hours) from the public BLAB set gave 85 s/h of ads missed and 9.9 s/h of content lost. Do not compare
+this with the baseline. BLAB has no audio files, and its text has no punctuation, so the ad finder had no sound
+features and poor sentence splits. BLAB also counts self-promotion as ads. Many of the misses were casual sponsor reads
+by the host, which the 9 shows here rarely have. BLAB's card permits evaluation only, so do not train on it.
+
 ## Labels
 
 `labels.json` has the class, start and end of each part. `basis` tells how the time was found:
