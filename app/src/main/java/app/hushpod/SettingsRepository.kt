@@ -281,6 +281,8 @@ object SettingsKeys {
         booleanPreferencesKey("behavior_volume_boost")
     val BEHAVIOR_REMAINING_TIME_DISPLAY =
         stringPreferencesKey("behavior_remaining_time_display")
+    val BEHAVIOR_KEEP_SCREEN_AWAKE =
+        booleanPreferencesKey("behavior_keep_screen_awake")
     val BEHAVIOR_TAP_UP_NEXT_TO_PLAY =
         booleanPreferencesKey("behavior_tap_up_next_to_play")
     val BEHAVIOR_INTELLIGENT_PLAYBACK_RESUMPTION =
@@ -1001,6 +1003,16 @@ class SettingsRepository(val context: Context) {
 
         suspend fun setVolumeBoost(enabled: Boolean) = dataStore.edit { preferences ->
             preferences[SettingsKeys.BEHAVIOR_VOLUME_BOOST] = enabled
+        }
+
+        /** Keep the screen on while the full player is open and an episode plays. */
+        val keepScreenAwake: Flow<Boolean> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_KEEP_SCREEN_AWAKE] ?: true
+            }
+
+        suspend fun setKeepScreenAwake(enabled: Boolean) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.BEHAVIOR_KEEP_SCREEN_AWAKE] = enabled
         }
 
         val remainingTimeDisplay: Flow<RemainingTimeDisplayMode> = dataStore.data
