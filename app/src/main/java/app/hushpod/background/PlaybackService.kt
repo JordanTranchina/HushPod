@@ -28,6 +28,7 @@ import androidx.media3.session.SessionCommand
 import androidx.room.withTransaction
 import app.hushpod.automute.dsp.AdPolicyMode
 import app.hushpod.automute.dsp.HushCastAudioProcessorChain
+import app.hushpod.automute.dsp.TrimSilenceLevel
 import app.hushpod.automute.storage.AutoMuteDatabase
 import app.hushpod.automute.storage.loadResolvedMuteWindows
 import app.hushpod.automute.storage.loadResolvedMuteWindowsByEpisode
@@ -222,6 +223,7 @@ class PlaybackService : MediaLibraryService() {
                 }
         )
 
+        val audioProcessorChain = HushCastAudioProcessorChain(HushCastEngineBridge.autoMuteProcessor)
         val renderersFactory = object : DefaultRenderersFactory(this) {
             override fun buildAudioSink(
                 context: android.content.Context,
@@ -231,9 +233,7 @@ class PlaybackService : MediaLibraryService() {
                 return DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                    .setAudioProcessorChain(
-                        HushCastAudioProcessorChain(HushCastEngineBridge.autoMuteProcessor)
-                    )
+                    .setAudioProcessorChain(audioProcessorChain)
                     .build()
             }
         }
@@ -320,13 +320,11 @@ class PlaybackService : MediaLibraryService() {
             HushCastEngineBridge.loadFromSettings(settingsRepository, this@PlaybackService)
             val backInc = settingsRepository.behavior.playerSeekBackIncrement.first()
             val fwdInc = settingsRepository.behavior.playerSeekForwardIncrement.first()
-            val trimSilence = settingsRepository.behavior.trimSilence.first()
             currentSeekBackIncrementMs = backInc
             currentSeekForwardIncrementMs = fwdInc
             exoPlayer.setSeekBackIncrementMs(backInc)
             exoPlayer.setSeekForwardIncrementMs(fwdInc)
             // Speed is applied by the per-item speed observer below (I7).
-            exoPlayer.skipSilenceEnabled = trimSilence
             publishMediaButtons()
         }
 
@@ -459,7 +457,12 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         scope.launch {
-            settingsRepository.behavior.trimSilence.distinctUntilChanged().collect { exoPlayer.skipSilenceEnabled = it }
+            settingsRepository.behavior.trimSilenceLevel.distinctUntilChanged().collect { level ->
+                audioProcessorChain.trimSilenceLevel = level
+                // The player ignores a value that it already has, so a change between two levels goes through off.
+                exoPlayer.skipSilenceEnabled = false
+                exoPlayer.skipSilenceEnabled = level != TrimSilenceLevel.OFF
+            }
         }
         scope.launch {
             settingsRepository.behavior.volumeBoost.distinctUntilChanged().collect { HushCastEngineBridge.volumeBoostEnabled = it }

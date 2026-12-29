@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -56,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
 import app.hushpod.SettingsRepository
+import app.hushpod.automute.dsp.TrimSilenceLevel
 import app.hushpod.ui.theme.Typography
 import app.hushpod.ui.vm.MediaPlayerViewModel
 import kotlinx.coroutines.launch
@@ -81,7 +84,7 @@ fun MediaPlayerSpeedBottomSheet(
     val settingsRepository = remember(context) { SettingsRepository(context) }
     val scope = rememberCoroutineScope()
 
-    val trimSilence by settingsRepository.behavior.trimSilence.collectAsStateWithLifecycle(initialValue = false)
+    val trimSilenceLevel by settingsRepository.behavior.trimSilenceLevel.collectAsStateWithLifecycle(initialValue = TrimSilenceLevel.OFF)
     val volumeBoost by settingsRepository.behavior.volumeBoost.collectAsStateWithLifecycle(initialValue = false)
     val speedPresets by settingsRepository.behavior.speedPresets.collectAsStateWithLifecycle(
         initialValue = listOf(0.8f, 1.0f, 1.2f, 1.5f, 1.8f, 2.0f)
@@ -213,6 +216,7 @@ fun MediaPlayerSpeedBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
             Text(
@@ -356,48 +360,13 @@ fun MediaPlayerSpeedBottomSheet(
             HorizontalDivider()
             Spacer(Modifier.height(8.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = trimSilence,
-                        role = Role.Switch,
-                        onValueChange = { enabled ->
-                            haptic.performHapticFeedback(if (enabled) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
-                            scope.launch { settingsRepository.behavior.setTrimSilence(enabled) }
-                        }
-                    )
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.GraphicEq,
-                        contentDescription = null,
-                        tint = if (trimSilence) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Trim silence",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Text(
-                            text = "Skip silent gaps in speech",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+            TrimSilenceSection(
+                level = trimSilenceLevel,
+                onLevelChange = { level ->
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                    scope.launch { settingsRepository.behavior.setTrimSilenceLevel(level) }
                 }
-                Switch(
-                    checked = trimSilence,
-                    onCheckedChange = null
-                )
-            }
+            )
 
             Row(
                 modifier = Modifier
@@ -443,6 +412,55 @@ fun MediaPlayerSpeedBottomSheet(
             }
 
             Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+/** The trim silence levels. The level applies to all podcasts, unlike the speed above it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TrimSilenceSection(
+    level: TrimSilenceLevel,
+    onLevelChange: (TrimSilenceLevel) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Rounded.GraphicEq,
+                contentDescription = null,
+                tint = if (level != TrimSilenceLevel.OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(
+                    text = "Trim silence",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "${level.description}, in all podcasts",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        FlowRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            TrimSilenceLevel.entries.forEach { option ->
+                FilterChip(
+                    selected = option == level,
+                    onClick = { onLevelChange(option) },
+                    label = { Text(option.label) }
+                )
+            }
         }
     }
 }
