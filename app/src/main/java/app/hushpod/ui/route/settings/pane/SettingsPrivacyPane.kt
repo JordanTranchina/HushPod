@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Description
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.automute.engine.HushCastPrefs
 import app.hushpod.automute.engine.WorkerMode
+import app.hushpod.CrashReports
 import app.hushpod.DATA_SAFETY_URL
 import app.hushpod.PRIVACY_POLICY_URL
 import app.hushpod.R
@@ -81,6 +83,7 @@ fun SettingsPrivacyPane(
     val vm = viewModel { SettingsViewModel(db, settingsRepository) }
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var isDeletingAccount by remember { mutableStateOf(false) }
+    var sendCrashReports by remember { mutableStateOf(CrashReports.isEnabled(context)) }
 
     if (showDeleteConfirmDialog) {
         AlertDialog(
@@ -181,6 +184,22 @@ fun SettingsPrivacyPane(
             }
 
             settingsGroup(header = resources.getString(R.string.privacy_section_data)) {
+                if (CrashReports.available) row { pos ->
+                    SettingsSwitchListItem(
+                        checked = sendCrashReports,
+                        onCheckedChange = {
+                            sendCrashReports = it
+                            CrashReports.setEnabled(context, it)
+                        },
+                        icon = {
+                            Icon(Icons.Rounded.BugReport, contentDescription = null)
+                        },
+                        label = stringResource(R.string.privacy_crash_reports),
+                        description = stringResource(R.string.privacy_crash_reports_body),
+                        index = pos.index,
+                        count = pos.count
+                    )
+                }
                 row { pos ->
                     SettingsListItem(
                         icon = {

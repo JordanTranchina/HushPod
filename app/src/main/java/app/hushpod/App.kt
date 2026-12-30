@@ -23,6 +23,9 @@ class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
 
+        // First, so that a crash in the rest of the start is reported.
+        CrashReports.start(this)
+
         val settingsRepository = SettingsRepository(this)
 
         app.hushpod.background.PlaybackStatePrefs.loadActiveSource(this)

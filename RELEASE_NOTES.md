@@ -1,3 +1,12 @@
+# HushPod v1.3.2
+
+Sends a report when the app crashes, so that crashes can be found and corrected without a manual report.
+
+## New
+- **Crash reports**: When HushPod crashes or stops responding, it sends the error, the app version and the phone model to this fork's Sentry project. Web addresses, such as private feed links, are removed first. The switch is in Settings > Privacy.
+
+---
+
 # HushPod v1.3.1
 
 Fixes a crash that closed 1.3.0 soon after it opened.
