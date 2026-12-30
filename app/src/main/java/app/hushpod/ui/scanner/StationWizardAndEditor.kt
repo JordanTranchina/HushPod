@@ -1689,13 +1689,14 @@ fun NewStationWizardSheet(
                 recencyFilter = recencyFilter,
                 dayStartHour = dayStartHour,
                 downloadedOnly = downloadedOnly,
-                keepOfflineCount = keepOfflineCount,
                 onDurationFilter = { durationFilter = it },
                 onRecencyFilter = { recencyFilter = it },
                 onDayStartHour = { dayStartHour = it },
-                onDownloadedOnly = { downloadedOnly = it },
-                onKeepOfflineCount = { keepOfflineCount = it }
+                onDownloadedOnly = { downloadedOnly = it }
             )
+        }
+        item(key = "step3_auto_download") {
+            StationAutoDownloadSection(keepOfflineCount) { keepOfflineCount = it }
         }
         item(key = "step3_sound") {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -3238,6 +3239,10 @@ fun StationEditorSheet(
                             }
                         }
 
+                        item(key = "ed_auto_download") {
+                            StationAutoDownloadSection(keepOfflineCount) { keepOfflineCount = it }
+                        }
+
                         item(key = "ed_advanced_rules") {
                             val activeAdvancedSummary = buildList {
                                 if (durationFilter != StationDurationFilter.ANY) add(stringResource(durationFilter.labelRes()))
@@ -3261,12 +3266,6 @@ fun StationEditorSheet(
                                         )
                                     }
                                     StationFallback.STOP -> add(stringResource(R.string.station_editor_then_stop))
-                                }
-                                if (keepOfflineCount != null && keepOfflineCount != 5) {
-                                    add(
-                                        if ((keepOfflineCount ?: 0) == 0) stringResource(R.string.station_editor_offline_off)
-                                        else stringResource(R.string.station_editor_offline_next_n, keepOfflineCount ?: 0)
-                                    )
                                 }
                             }.joinToString(" · ")
                             Surface(
@@ -3326,12 +3325,10 @@ fun StationEditorSheet(
                                                     recencyFilter = recencyFilter,
                                                     dayStartHour = dayStartHour,
                                                     downloadedOnly = downloadedOnly,
-                                                    keepOfflineCount = keepOfflineCount,
                                                     onDurationFilter = { durationFilter = it },
                                                     onRecencyFilter = { recencyFilter = it },
                                                     onDayStartHour = { dayStartHour = it },
-                                                    onDownloadedOnly = { downloadedOnly = it },
-                                                    onKeepOfflineCount = { keepOfflineCount = it }
+                                                    onDownloadedOnly = { downloadedOnly = it }
                                                 )
                                             }
                                         }
@@ -3759,12 +3756,10 @@ private fun EpisodesSection(
     recencyFilter: StationRecencyFilter,
     dayStartHour: Int,
     downloadedOnly: Boolean,
-    keepOfflineCount: Int?,
     onDurationFilter: (StationDurationFilter) -> Unit,
     onRecencyFilter: (StationRecencyFilter) -> Unit,
     onDayStartHour: (Int) -> Unit,
-    onDownloadedOnly: (Boolean) -> Unit,
-    onKeepOfflineCount: (Int?) -> Unit
+    onDownloadedOnly: (Boolean) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.station_editor_episode_length), style = MaterialTheme.typography.labelLarge)
@@ -3803,7 +3798,16 @@ private fun EpisodesSection(
             checked = downloadedOnly,
             onCheckedChange = onDownloadedOnly
         )
+    }
+}
 
+/** How many of the next episodes the station downloads and scans by itself. */
+@Composable
+private fun StationAutoDownloadSection(
+    keepOfflineCount: Int?,
+    onKeepOfflineCount: (Int?) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.station_editor_keep_ready_offline_wifi), style = MaterialTheme.typography.labelLarge)
             Text(

@@ -8,8 +8,28 @@ import app.hushpod.api.db.model.ListItemModel
 import app.hushpod.api.db.model.ListItemModelBundle
 import kotlinx.coroutines.flow.Flow
 
+/** An unplayed episode of a playlist, and whether it has a download (finished, running or failed). */
+data class PlaylistDownloadCandidate(
+    val listId: Int,
+    val episodeId: String,
+    val hasDownload: Boolean
+)
+
 @Dao
 interface ListItemDao {
+
+    @Query(
+        """
+        SELECT li.listId AS listId, e.id AS episodeId, d.episodeId IS NOT NULL AS hasDownload
+        FROM listItem li
+        INNER JOIN podcastEpisode e ON e.id = li.contentId
+        LEFT JOIN podcastEpisodePlayState ps ON ps.episodeId = e.id
+        LEFT JOIN podcastEpisodeDownload d ON d.episodeId = e.id
+        WHERE li.isPodcast = 0 AND li.listId IN (:listIds) AND COALESCE(ps.played, 0) = 0
+        ORDER BY li.listId, li.position
+        """
+    )
+    fun observeUnplayedEpisodes(listIds: List<Int>): Flow<List<PlaylistDownloadCandidate>>
 
     @Transaction
     @Query("SELECT * FROM listItem WHERE listId = :listId ORDER BY position ASC")

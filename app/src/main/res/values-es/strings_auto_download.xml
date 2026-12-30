@@ -2,6 +2,26 @@
 <resources>
     <string name="auto_download_all_podcasts">Descargar automáticamente los episodios nuevos</string>
     <string name="auto_download_all_podcasts_description">Descarga y analiza los episodios nuevos de todos los podcasts que sigues. Puedes desactivarlo para un podcast en sus ajustes</string>
-    <string name="auto_download_all_podcasts_models_missing">Los episodios nuevos se descargarán, pero todavía no se pueden analizar. Descarga los modelos del dispositivo en Ajustes → HushPod</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Los episodios nuevos se descargarán, pero no se analizarán. El análisis de las descargas automáticas está en Omitir en Ajustes → HushPod</string>
+    <string name="auto_download_all_podcasts_models_missing">Los episodios se descargan, pero aún no se pueden analizar. Descarga los modelos en Ajustes → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Los episodios se descargan sin analizar. El análisis está en Omitir en Ajustes → HushPod</string>
+    <string name="auto_download_title">Descarga automática</string>
+    <string name="auto_download_podcast_on">Los episodios nuevos se descargan y analizan solos</string>
+    <string name="auto_download_podcast_off">Los episodios nuevos no se descargan hasta que toques descargar</string>
+    <string name="auto_download_playlist_on">Los próximos episodios sin escuchar se descargan y analizan solos</string>
+    <string name="auto_download_playlist_off">Elige cuántos de los próximos episodios descargar y analizar</string>
+    <string name="auto_download_playlist_has_podcasts">Los podcasts de esta lista usan el interruptor de su propia página</string>
+    <string name="auto_download_choose">Elegir podcasts y listas</string>
+    <string name="auto_download_choose_description">Consulta y cambia la descarga automática de cada uno</string>
+    <string name="auto_download_section_podcasts">Podcasts</string>
+    <string name="auto_download_section_podcasts_description">Activa los podcasts cuyos episodios nuevos quieres descargar y analizar</string>
+    <string name="auto_download_no_podcasts">Aún no sigues ningún podcast</string>
+    <string name="auto_download_section_playlists_description">Elige cuántos de los próximos episodios sin escuchar se mantienen descargados</string>
+    <string name="auto_download_section_stations">Emisoras</string>
+    <string name="auto_download_section_stations_description">Elige cuántos de los próximos episodios se mantienen descargados</string>
+    <string name="auto_download_off">Desactivada</string>
+    <plurals name="auto_download_next_episodes">
+        <item quantity="one">Próximo %1$d episodio</item>
+        <item quantity="many">Próximos %1$d episodios</item>
+        <item quantity="other">Próximos %1$d episodios</item>
+    </plurals>
 </resources>

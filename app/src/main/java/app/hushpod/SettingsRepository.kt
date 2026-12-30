@@ -331,6 +331,10 @@ object SettingsKeys {
         booleanPreferencesKey("behavior_auto_download_all_podcasts")
     val BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS =
         stringSetPreferencesKey("behavior_auto_download_excluded_podcasts")
+    val BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS =
+        stringSetPreferencesKey("behavior_auto_download_playlists")
+    val BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS_HANDLED =
+        stringSetPreferencesKey("behavior_auto_download_playlists_handled")
     val BEHAVIOR_DELETE_PLAYED_DOWNLOADS = booleanPreferencesKey("behavior_delete_played_downloads")
     val BEHAVIOR_DELETE_DOWNLOADS_AFTER_SECONDS =
         intPreferencesKey("behavior_delete_downloads_after_seconds")
@@ -882,6 +886,46 @@ class SettingsRepository(val context: Context) {
                     preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] ?: emptySet()
                 preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_EXCLUDED_PODCASTS] =
                     if (excluded) current + origin else current - origin
+            }
+
+        /** The playlists with auto-download on: list id to the number of episodes to keep ready. */
+        val autoDownloadPlaylists: Flow<Map<Int, Int>> = dataStore.data
+            .map { preferences ->
+                parsePlaylistLimits(preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS])
+            }
+
+        /** @param count how many of the next unplayed episodes to download, or 0 for off. */
+        suspend fun setAutoDownloadPlaylist(listId: Int, count: Int) =
+            dataStore.edit { preferences ->
+                val limits =
+                    parsePlaylistLimits(preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS])
+                val next = if (count > 0) limits + (listId to count) else limits - listId
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS] =
+                    next.mapTo(HashSet()) { (id, limit) -> "$id:$limit" }
+                // Off and on again is a fresh start: deleted downloads may come back then.
+                if (count <= 0) {
+                    val handled = SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS_HANDLED
+                    preferences[handled] =
+                        preferences[handled].orEmpty().filterTo(HashSet()) { !it.startsWith("$listId:") }
+                }
+            }
+
+        private fun parsePlaylistLimits(raw: Set<String>?): Map<Int, Int> =
+            raw.orEmpty().mapNotNull { entry ->
+                val id = entry.substringBefore(':').toIntOrNull()
+                val limit = entry.substringAfter(':').toIntOrNull()
+                if (id == null || limit == null || limit <= 0) null else id to limit
+            }.toMap()
+
+        /** Episodes a playlist already asked for, so a deleted download doesn't come back. */
+        val autoDownloadPlaylistsHandled: Flow<Set<String>> = dataStore.data
+            .map { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS_HANDLED] ?: emptySet()
+            }
+
+        suspend fun setAutoDownloadPlaylistsHandled(keys: Set<String>) =
+            dataStore.edit { preferences ->
+                preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS_HANDLED] = keys
             }
 
         val deletePlayedDownloads: Flow<Boolean> = dataStore.data
