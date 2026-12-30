@@ -50,7 +50,8 @@ object HushCastAnalyze {
                     badge = ReadinessBadge.ANALYZING.name,
                     progressPercent = 0,
                     stageLabel = "Queued…",
-                    errorMessage = null
+                    errorMessage = null,
+                    updatedAt = System.currentTimeMillis()
                 )
             )
             DownloadManager.downloadEpisode(
@@ -81,7 +82,8 @@ object HushCastAnalyze {
                     badge = ReadinessBadge.ANALYZING.name,
                     progressPercent = 0,
                     stageLabel = "Starting analysis…",
-                    errorMessage = null
+                    errorMessage = null,
+                    updatedAt = System.currentTimeMillis()
                 )
             )
         }

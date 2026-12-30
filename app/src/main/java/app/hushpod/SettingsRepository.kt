@@ -265,6 +265,8 @@ object SettingsKeys {
     val APPEARANCE_SUBSCRIPTIONS_BADGE_MODE = stringPreferencesKey("appearance_subscriptions_badge_mode")
     val APPEARANCE_SHOW_GRID_TITLES = booleanPreferencesKey("appearance_show_grid_titles")
     val APPEARANCE_BOTTOM_BAR_ITEMS = stringPreferencesKey("appearance_bottom_bar_items")
+    /** True when the bar was saved after the Processing tab existed, so a bar without it is a choice. */
+    val APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING = booleanPreferencesKey("appearance_bottom_bar_knows_processing")
     val CAR_TAB_ORDER = stringPreferencesKey("car_tab_order")
     val CAR_HIDE_PLAYED_IN_PODCASTS = booleanPreferencesKey("car_hide_played_in_podcasts")
     val CAR_SKIP_BUTTON_MODE = stringPreferencesKey("car_skip_button_mode")
@@ -581,8 +583,10 @@ class SettingsRepository(val context: Context) {
         val bottomBarItemsRaw: Flow<String> = dataStore.data
             .map { preferences ->
                 val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
-                val raw = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS]
+                val saved = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS]
                     ?: return@map NavBarItems.DEFAULT_RAW
+                val raw = if (preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING] == true) saved
+                else NavBarItems.withProcessingTab(saved)
                 if (scannerOn) return@map raw
                 raw.split(",")
                     .map { it.trim() }
@@ -593,6 +597,7 @@ class SettingsRepository(val context: Context) {
 
         suspend fun setBottomBarItemsRaw(raw: String) = dataStore.edit { preferences ->
             preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS] = raw
+            preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING] = true
         }
 
         val startupDestination: Flow<String> = dataStore.data

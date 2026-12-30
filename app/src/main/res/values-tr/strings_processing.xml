@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_processing">Tarama</string>
+    <string name="processing_section_now">Şimdi taranıyor</string>
+    <string name="processing_section_waiting">Bekliyor</string>
+    <string name="processing_section_failed">Taranamadı</string>
+    <string name="processing_section_done">Tarandı</string>
+    <string name="processing_stage_words">Sözcükler bulunuyor · %%%1$d</string>
+    <string name="processing_stage_ads">Reklamlar bulunuyor · %%%1$d</string>
+    <string name="processing_stage_worker">Worker · %%%1$d</string>
+    <string name="processing_in_line">Sırada</string>
+    <string name="processing_waits_for_charger">Şarj aleti bekleniyor</string>
+    <string name="processing_stopped">Tarama bitmeden durdu</string>
+    <string name="processing_no_ads">Reklam bulunamadı</string>
+    <string name="processing_words_only">Yalnızca sözcükler denetlendi, reklamlar değil</string>
+    <string name="processing_cancel">%1$s taramasını iptal et</string>
+    <string name="processing_retry">%1$s için yeniden dene</string>
+    <string name="processing_empty_title">Henüz taranan bir şey yok</string>
+    <string name="processing_empty_text">HushPod, indirmeden sonra bölümdeki reklamları arar. Bölümler daha sonra burada görünür.</string>
+    <string name="processing_show_episodes">Bölümleri göster</string>
+    <string name="processing_hide_episodes">Bölümleri gizle</string>
+    <plurals name="processing_ads">
+        <item quantity="one">%1$d reklam</item>
+        <item quantity="other">%1$d reklam</item>
+    </plurals>
+</resources>
