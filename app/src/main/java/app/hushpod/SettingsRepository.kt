@@ -902,6 +902,12 @@ class SettingsRepository(val context: Context) {
                 val next = if (count > 0) limits + (listId to count) else limits - listId
                 preferences[SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS] =
                     next.mapTo(HashSet()) { (id, limit) -> "$id:$limit" }
+                // Off and on again is a fresh start: deleted downloads may come back then.
+                if (count <= 0) {
+                    val handled = SettingsKeys.BEHAVIOR_AUTO_DOWNLOAD_PLAYLISTS_HANDLED
+                    preferences[handled] =
+                        preferences[handled].orEmpty().filterTo(HashSet()) { !it.startsWith("$listId:") }
+                }
             }
 
         private fun parsePlaylistLimits(raw: Set<String>?): Map<Int, Int> =
