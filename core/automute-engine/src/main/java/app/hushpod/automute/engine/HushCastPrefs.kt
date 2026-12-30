@@ -37,6 +37,7 @@ object HushCastPrefs {
     private const val KEY_DESKTOP_TOKEN_LEGACY = "desktop_worker_token"
     private const val KEY_DESKTOP_FINGERPRINT = "desktop_worker_cert_fp"
     private const val KEY_AUTO_DOWNLOAD_METHOD = "auto_download_analysis_method"
+    private const val KEY_AUTO_PROCESS_METHOD_WHEN_ON = "auto_process_method_when_on"
     private const val KEY_MUTE_TIMING_PRECISION = "mute_timing_precision"
 
     private const val KEY_WORKER_MODE = "worker_mode_v1"
@@ -424,6 +425,29 @@ object HushCastPrefs {
         prefs(context).edit().putString(KEY_AUTO_DOWNLOAD_METHOD, method.name).apply()
     }
 
+    fun autoDownloadMethodFlow(context: Context): Flow<DownloadAnalysisMethod> =
+        prefsFlow(context) { getAutoDownloadMethod(context) }
+
+    /**
+     * The "Auto-process downloaded episodes" switch. Off is stored as [DownloadAnalysisMethod.SKIP_ANALYSIS];
+     * on again brings back the method that was used before.
+     */
+    fun setAutoProcessDownloads(context: Context, enabled: Boolean) {
+        val current = getAutoDownloadMethod(context)
+        if (enabled == (current != DownloadAnalysisMethod.SKIP_ANALYSIS)) return
+        val editor = prefs(context).edit()
+        if (enabled) {
+            val previous = DownloadAnalysisMethod.entries.firstOrNull {
+                it.name == prefs(context).getString(KEY_AUTO_PROCESS_METHOD_WHEN_ON, null)
+            } ?: DownloadAnalysisMethod.AUTO
+            editor.putString(KEY_AUTO_DOWNLOAD_METHOD, previous.name)
+        } else {
+            editor.putString(KEY_AUTO_PROCESS_METHOD_WHEN_ON, current.name)
+            editor.putString(KEY_AUTO_DOWNLOAD_METHOD, DownloadAnalysisMethod.SKIP_ANALYSIS.name)
+        }
+        editor.apply()
+    }
+
     fun getMuteTimingPrecision(context: Context): MuteTimingPrecision {
         val raw = prefs(context).getString(KEY_MUTE_TIMING_PRECISION, null)
         return MuteTimingPrecision.entries.firstOrNull { it.name == raw } ?: MuteTimingPrecision.BALANCED
@@ -487,7 +511,26 @@ enum class DownloadAnalysisMethod {
     AUTO,
     DESKTOP,
     ON_DEVICE,
-    SKIP_ANALYSIS
+    SKIP_ANALYSIS;
+
+    companion object {
+        /**
+         * The method for one download. [requested] is an explicit choice in a menu and always wins.
+         * Without one, the "Auto-process downloaded episodes" setting decides, also for a download
+         * that the person started by hand.
+         */
+        fun forDownload(
+            requested: DownloadAnalysisMethod?,
+            setting: DownloadAnalysisMethod,
+            auto: Boolean,
+            reprocess: Boolean
+        ): DownloadAnalysisMethod = when {
+            requested != null -> requested
+            reprocess -> AUTO
+            auto || setting == SKIP_ANALYSIS -> setting
+            else -> AUTO
+        }
+    }
 }
 
 enum class MuteTimingPrecision(

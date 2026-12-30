@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material3.DropdownMenu
@@ -57,6 +58,7 @@ import app.hushpod.automute.engine.HushCastPrefs
 import app.hushpod.automute.engine.ModelManager
 import app.hushpod.background.work.AutoDownloadPolicy
 import app.hushpod.scanner.StationPrewarmScheduler
+import app.hushpod.ui.component.settings.SettingsSwitchListItem
 import app.hushpod.ui.component.ui.UiColors
 import app.hushpod.ui.component.ui.UiSpacing
 import app.hushpod.ui.component.ui.UiText
@@ -71,9 +73,8 @@ private val STATION_COUNTS = listOf(0, 3, 5, 10)
 
 /** Why automatic downloads would not be scanned, or null when they are. */
 @StringRes
-private fun scanProblem(context: Context): Int? = when {
-    HushCastPrefs.getAutoDownloadMethod(context) == DownloadAnalysisMethod.SKIP_ANALYSIS ->
-        R.string.auto_download_all_podcasts_analysis_skipped
+private fun scanProblem(context: Context, method: DownloadAnalysisMethod): Int? = when {
+    method == DownloadAnalysisMethod.SKIP_ANALYSIS -> R.string.auto_download_all_podcasts_analysis_skipped
     !HushCastPrefs.isWorkerActive(context) && !ModelManager(context).areWordMuteModelsReady() ->
         R.string.auto_download_all_podcasts_models_missing
     else -> null
@@ -83,10 +84,41 @@ private fun scanProblem(context: Context): Int? = when {
 @Composable
 fun autoDownloadDescription(on: Boolean, @StringRes whenOn: Int, @StringRes whenOff: Int): String {
     val context = LocalContext.current
-    val problem by produceState<Int?>(null, on) {
-        value = if (on) withContext(Dispatchers.IO) { scanProblem(context) } else null
+    val method by remember(context) { HushCastPrefs.autoDownloadMethodFlow(context) }
+        .collectAsStateWithLifecycle(HushCastPrefs.getAutoDownloadMethod(context))
+    val problem by produceState<Int?>(null, on, method) {
+        value = if (on) withContext(Dispatchers.IO) { scanProblem(context, method) } else null
     }
     return stringResource(if (on) problem ?: whenOn else whenOff)
+}
+
+/** The one switch that says if episodes are processed (scanned for ads) after they download. */
+@Composable
+fun AutoProcessDownloadsSwitch(index: Int, count: Int) {
+    val context = LocalContext.current
+    val method by remember(context) { HushCastPrefs.autoDownloadMethodFlow(context) }
+        .collectAsStateWithLifecycle(HushCastPrefs.getAutoDownloadMethod(context))
+    val on = method != DownloadAnalysisMethod.SKIP_ANALYSIS
+    val modelsMissing by produceState(false, on) {
+        value = on && withContext(Dispatchers.IO) {
+            scanProblem(context, method) == R.string.auto_download_all_podcasts_models_missing
+        }
+    }
+    SettingsSwitchListItem(
+        checked = on,
+        onCheckedChange = { HushCastPrefs.setAutoProcessDownloads(context, it) },
+        icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
+        label = stringResource(R.string.auto_process_downloads),
+        description = stringResource(
+            when {
+                !on -> R.string.auto_process_downloads_off
+                modelsMissing -> R.string.auto_download_all_podcasts_models_missing
+                else -> R.string.auto_process_downloads_on
+            }
+        ),
+        index = index,
+        count = count
+    )
 }
 
 private suspend fun setPodcastAutoDownload(

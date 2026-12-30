@@ -460,17 +460,17 @@ fun PodcastSettingsView(
                     }.collectAsState(initial = false)
 
                     SettingsSwitchListItem(
-                        checked = disableAutoProcess,
-                        onCheckedChange = { disabled ->
+                        checked = !disableAutoProcess,
+                        onCheckedChange = { enabled ->
                             scope.launch {
-                                settingsRepository.hushCast.setPodcastDisableAutoProcess(podcast.origin, disabled)
+                                settingsRepository.hushCast.setPodcastDisableAutoProcess(podcast.origin, !enabled)
                             }
                         },
                         icon = {
                             Icon(Icons.Rounded.FileDownload, contentDescription = null)
                         },
-                        label = "Download direct (skip auto-processing)",
-                        description = "Download episodes directly without queuing HushPod processing automatically",
+                        label = stringResource(R.string.auto_process_downloads),
+                        description = stringResource(R.string.auto_process_downloads_podcast),
                         index = pos.index,
                         count = pos.count
                     )
