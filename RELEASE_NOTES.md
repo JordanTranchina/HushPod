@@ -1,3 +1,12 @@
+# HushPod v1.3.4
+
+Removes scan notifications that stayed on the screen after the scan stopped.
+
+## Fixes
+- **Stuck scan notifications**: When Android stops a scan, for example because the phone is no longer on the charger, its notification now goes away and does not come back until the scan continues. Before, a late progress update could put it back, and it then stayed at the same percentage.
+
+---
+
 # HushPod v1.3.3
 
 Makes automatic download easy to find, and adds it to playlists.
