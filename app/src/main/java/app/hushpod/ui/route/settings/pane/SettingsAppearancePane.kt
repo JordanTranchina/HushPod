@@ -1159,14 +1159,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bottomNavigationGroup
     }
     settingsGroup(
         header = "Bottom navigation bar",
-        description = "Show 2–5 tabs and reorder them",
+        description = "Show 2–${NavBarItems.MAX_ITEMS} tabs and reorder them",
         key = "bottom_bar"
     ) {
         ordered.forEach { item ->
             row(key = item.name) { pos ->
                 val enabledIdx = enabledItems.indexOf(item)
                 val isEnabled = enabledIdx >= 0
-                val canToggle = if (isEnabled) enabledItems.size > 2 else enabledItems.size < 5
+                val canToggle = if (isEnabled) enabledItems.size > 2 else enabledItems.size < NavBarItems.MAX_ITEMS
 
                 SettingsListItem(
                     modifier = Modifier.animateItem(
@@ -1213,7 +1213,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.bottomNavigationGroup
                     count = pos.count,
                     onClick = {
                         if (!canToggle) return@SettingsListItem
-                        onChange(if (isEnabled) enabledItems - item else (enabledItems + item).take(5))
+                        onChange(if (isEnabled) enabledItems - item else (enabledItems + item).take(NavBarItems.MAX_ITEMS))
                     }
                 )
             }

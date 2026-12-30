@@ -45,6 +45,7 @@ import app.hushpod.ui.route.library.LibraryRoute
 import app.hushpod.ui.route.licenses.LicensesRoute
 import app.hushpod.ui.route.list.ListRoute
 import app.hushpod.ui.route.oobe.OobeRoute
+import app.hushpod.ui.route.processing.ProcessingRoute
 import app.hushpod.ui.route.profile.ProfileRoute
 import app.hushpod.ui.route.restore.RestoreRoute
 import app.hushpod.ui.route.settings.SettingsRoute
@@ -72,6 +73,8 @@ data object Library : PodiumNavKey()
 data object UpNext : PodiumNavKey()
 @Serializable
 data object Profile : PodiumNavKey()
+@Serializable
+data object Processing : PodiumNavKey()
 
 @Serializable
 data object History : PodiumNavKey(showNavBar = false)
@@ -266,7 +269,17 @@ fun Navigation(
                         onClickSettings = { backStack.add(Settings) },
                         onClickDownloads = { backStack.add(Downloads) },
                         onClickHistory = { backStack.add(History) },
+                        onClickProcessing = { backStack.add(Processing) },
                         onClickFavorites = { backStack.add(List(SystemLists.FAVORITES.id)) }
+                    )
+                }
+
+                is Processing -> NavEntry(key) {
+                    ProcessingRoute(
+                        onClickEpisode = onClickEpisode,
+                        onClickPodcast = onClickPodcast,
+                        // Opened from Profile, not as a tab.
+                        onBack = if (backStack.size > 1) popOrHome else null
                     )
                 }
 

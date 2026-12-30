@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_processing">Processing</string>
+    <string name="processing_section_now">Processing now</string>
+    <string name="processing_section_waiting">Waiting</string>
+    <string name="processing_section_failed">Could not process</string>
+    <string name="processing_section_done">Processed</string>
+    <string name="processing_stage_words">Finding words · %1$d%%</string>
+    <string name="processing_stage_ads">Finding ads · %1$d%%</string>
+    <string name="processing_stage_worker">Your worker · %1$d%%</string>
+    <string name="processing_in_line">In line</string>
+    <string name="processing_waits_for_charger">Waiting for the charger</string>
+    <string name="processing_stopped">The scan stopped before it was complete</string>
+    <string name="processing_no_ads">No ads found</string>
+    <string name="processing_words_only">Only words are checked, not ads</string>
+    <string name="processing_cancel">Cancel processing of %1$s</string>
+    <string name="processing_retry">Try %1$s again</string>
+    <string name="processing_empty_title">Nothing is processed yet</string>
+    <string name="processing_empty_text">HushPod looks for ads in an episode after the download. The episodes then show here.</string>
+    <string name="processing_show_episodes">Show the episodes</string>
+    <string name="processing_hide_episodes">Hide the episodes</string>
+    <plurals name="processing_ads">
+        <item quantity="one">%1$d ad</item>
+        <item quantity="other">%1$d ads</item>
+    </plurals>
+</resources>

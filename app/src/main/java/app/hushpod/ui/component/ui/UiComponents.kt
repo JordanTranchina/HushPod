@@ -48,6 +48,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,8 +65,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.hushpod.R
@@ -266,6 +271,83 @@ fun UiListRow(
             Spacer(Modifier.width(12.dp))
             trailing()
         }
+    }
+}
+
+/** The three lines of an episode in a list: a small line in capitals, the title, and the details. */
+@Composable
+fun UiEpisodeText(
+    overline: String,
+    title: String,
+    details: String,
+    modifier: Modifier = Modifier,
+    muted: Color = UiColors.mutedForeground,
+    detailsColor: Color = muted,
+    detailsMaxLines: Int = 1,
+    /** Shows before the details, for example the downloaded mark. */
+    detailsIcon: (@Composable () -> Unit)? = null
+) {
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = remember(overline, locale) { overline.uppercase(locale) },
+            style = UiText.overline,
+            color = muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = title,
+            style = UiText.rowTitle,
+            color = UiColors.foreground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            detailsIcon?.invoke()
+            Text(
+                text = details,
+                style = UiText.rowSubtitle.copy(fontSize = 14.sp, lineHeight = 18.sp),
+                color = detailsColor,
+                maxLines = detailsMaxLines,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** A card whose lighter part, from the start, shows the progress (0 to 1). */
+@Composable
+fun Modifier.uiProgressCard(progress: () -> Float): Modifier {
+    val done = UiColors.foreground.copy(alpha = 0.2f)
+    val rest = UiColors.foreground.copy(alpha = 0.1f)
+    return this
+        .clip(UiRadius.control)
+        .drawBehind {
+            drawRect(rest)
+            val width = size.width * progress().coerceIn(0f, 1f)
+            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+            drawRect(done, topLeft = Offset(left, 0f), size = Size(width, size.height))
+        }
+}
+
+/** What a list screen shows when it has no rows. */
+@Composable
+fun UiEmptyState(icon: ImageVector, title: String, text: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp, vertical = 64.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(40.dp), tint = UiColors.icon)
+        Spacer(Modifier.height(16.dp))
+        Text(title, style = UiText.menu, color = UiColors.foreground, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(6.dp))
+        Text(text, style = UiText.rowSubtitle, color = UiColors.mutedForeground, textAlign = TextAlign.Center)
     }
 }
 

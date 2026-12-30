@@ -422,6 +422,9 @@ class PodcastEpisodeDownloadWorker(
             }
         }
 
+        /** The tag that names the episode of a download request. */
+        const val EPISODE_TAG_PREFIX = "download:"
+
         fun generateUniqueWorkName(episodeId: String): String {
             return "app.hushpod.background.worker.PodcastEpisodeDownloadWorker:$episodeId"
         }
@@ -464,6 +467,7 @@ class PodcastEpisodeDownloadWorker(
             }
 
             val downloadRequest = OneTimeWorkRequestBuilder<PodcastEpisodeDownloadWorker>()
+                .addTag(EPISODE_TAG_PREFIX + episodeId)
                 .setInputData(podcastData)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
                 .setConstraints(

@@ -2,14 +2,12 @@ package app.hushpod.ui.dialog.bottomsheet.media
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,16 +45,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
@@ -66,13 +59,15 @@ import app.hushpod.ui.component.model.episode.formatHoursMinutes
 import app.hushpod.ui.component.model.episode.formatPocketCastsDuration
 import app.hushpod.ui.component.ui.UiArtwork
 import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiEmptyState
+import app.hushpod.ui.component.ui.UiEpisodeText
 import app.hushpod.ui.component.ui.UiIconButton
 import app.hushpod.ui.component.ui.UiIcons
-import app.hushpod.ui.component.ui.UiRadius
 import app.hushpod.ui.component.ui.UiSeparator
 import app.hushpod.ui.component.ui.UiSpacing
 import app.hushpod.ui.component.ui.UiText
 import app.hushpod.ui.component.ui.UiTopBar
+import app.hushpod.ui.component.ui.uiProgressCard
 import app.hushpod.ui.formatEpisodeDay
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.helper.LocalSettingsRepository
@@ -288,32 +283,11 @@ internal fun UpNextQueueList(
 
             if (localQueue.isEmpty()) {
                 item(key = "EMPTY") {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 32.dp, vertical = 64.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Icon(
-                            imageVector = UiIcons.UpNext,
-                            contentDescription = null,
-                            modifier = Modifier.size(40.dp),
-                            tint = UiColors.icon
-                        )
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            text = "Nothing up next",
-                            style = UiText.menu,
-                            color = UiColors.foreground
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = "Add episodes from any podcast or listing to build your queue.",
-                            style = UiText.rowSubtitle,
-                            color = UiColors.mutedForeground,
-                            textAlign = TextAlign.Center
-                        )
-                    }
+                    UiEmptyState(
+                        icon = UiIcons.UpNext,
+                        title = "Nothing up next",
+                        text = "Add episodes from any podcast or listing to build your queue."
+                    )
                 }
             } else {
                 items(
@@ -460,8 +434,6 @@ internal fun UpNextQueueList(
 private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
     val position = vm.rememberLivePositionMsState(1000L)
     val duration = vm.currentDuration
-    val played = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-    val rest = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
     val db = LocalDatabase.current
     val episodeId = vm.metadataEpisodeId
     val episode by remember(db, episodeId) {
@@ -472,18 +444,7 @@ private fun NowPlayingCard(vm: MediaPlayerViewModel, onClick: () -> Unit) {
         modifier = Modifier
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .fillMaxWidth()
-            .clip(UiRadius.control)
-            .drawBehind {
-                drawRect(rest)
-                val fraction = if (duration > 1L) (position.value.toFloat() / duration).coerceIn(0f, 1f) else 0f
-                val width = size.width * fraction
-                val left = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - width else 0f
-                drawRect(
-                    played,
-                    topLeft = androidx.compose.ui.geometry.Offset(left, 0f),
-                    size = androidx.compose.ui.geometry.Size(width, size.height)
-                )
-            }
+            .uiProgressCard { if (duration > 1L) position.value.toFloat() / duration else 0f }
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(R.string.up_next_open_player),
@@ -594,41 +555,24 @@ private fun UpNextText(
     muted: Color = UiColors.mutedForeground
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
-    val overline = remember(pubDate, fallbackOverline, locale) {
-        (pubDate?.let { formatEpisodeDay(context, it) } ?: fallbackOverline.orEmpty()).uppercase(locale)
+    val overline = remember(pubDate, fallbackOverline, context) {
+        pubDate?.let { formatEpisodeDay(context, it) } ?: fallbackOverline.orEmpty()
     }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            text = overline,
-            style = UiText.overline,
-            color = muted,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            text = title,
-            style = UiText.rowTitle,
-            color = UiColors.foreground,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            if (downloaded) Icon(
-                UiIcons.Downloaded,
-                contentDescription = "Downloaded",
-                tint = UiColors.success,
-                modifier = Modifier.size(15.dp)
-            )
-            Text(
-                text = details,
-                style = UiText.rowSubtitle.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                color = muted,
-                maxLines = 1
-            )
-        }
-    }
+    UiEpisodeText(
+        overline = overline,
+        title = title,
+        details = details,
+        modifier = modifier,
+        muted = muted,
+        detailsIcon = if (downloaded) {
+            {
+                Icon(
+                    UiIcons.Downloaded,
+                    contentDescription = "Downloaded",
+                    tint = UiColors.success,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+        } else null
+    )
 }
