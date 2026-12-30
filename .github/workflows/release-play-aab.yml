@@ -62,6 +62,20 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version and the notes come from the tags and the history
+
+      # A manual run on code that is already released uses the version of that release.
+      - name: Set the version
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="$(./scripts/plan-release.sh)"
+            TAG="${TAG:-$(git describe --tags --abbrev=0 --match 'v*')}"
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_hushpodVersion=${TAG#v}" >> "$GITHUB_ENV"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -176,18 +190,8 @@ jobs:
           HAS_PLAY_SA: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
         run: |
           mkdir -p whatsnew
-          VERSION="${GITHUB_REF_NAME#v}"
-          if [ -f RELEASE_NOTES.md ]; then
-            awk -v ver="$VERSION" '
-              $0 ~ "^# .*v" ver "([^0-9]|$)" || $0 ~ "^## \\[?" ver "\\]?" { found=1; next }
-              found && (/^---/ || /^# /) { exit }
-              found && NF {
-                gsub(/\*\*/, "")
-                gsub(/^## /, "")
-                print
-              }
-            ' RELEASE_NOTES.md | LC_ALL=C awk '{ n += length($0) + 1; if (n > 490) exit; print }' > whatsnew/whatsnew-en-US || true
-          fi
+          ./scripts/release-notes.sh "$RELEASE_TAG" | sed -e 1d -e '/^$/d' -e 's/\*\*//g' \
+            | LC_ALL=C awk '{ n += length($0) + 1; if (n > 490) exit; print }' > whatsnew/whatsnew-en-US || true
           if [ ! -s whatsnew/whatsnew-en-US ]; then
             echo "Bug fixes and improvements." > whatsnew/whatsnew-en-US
           fi

@@ -1,0 +1,1 @@
+- **Version numbers**: GitHub now sets the version number of each release. The app itself works as before.

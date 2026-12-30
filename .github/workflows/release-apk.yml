@@ -13,7 +13,6 @@ on:
       - 'settings.gradle.kts'
       - '.github/workflows/release-apk.yml'
       - 'scripts/**'
-      - 'RELEASE_NOTES.md'
     tags:
       - 'v*'
   pull_request:
@@ -28,7 +27,6 @@ on:
       - 'settings.gradle.kts'
       - '.github/workflows/release-apk.yml'
       - 'scripts/**'
-      - 'RELEASE_NOTES.md'
   workflow_dispatch:
 
 permissions:
@@ -36,7 +34,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Merges to main wait for each other, so each run sees the release of the run before it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-and-test:
@@ -47,13 +46,12 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version and the notes come from the tags and the history
 
-      # A new versionName on main is released without a manual tag. A pull request runs the same
-      # checks, so a missing release note or an old versionCode shows before the merge.
+      # GitHub sets the version after the merge, so pull requests contain no version number.
       - name: Plan the release
         id: plan
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             TAG="$GITHUB_REF_NAME"
@@ -62,6 +60,12 @@ jobs:
           fi
           if [[ "$GITHUB_REF" == refs/tags/v* || "$GITHUB_REF" == refs/heads/main ]]; then
             echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          fi
+          # The planned tag sets and checks the APK version, also on a pull request; only release_tag publishes.
+          echo "planned_tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [[ -n "$TAG" ]]; then
+            echo "ORG_GRADLE_PROJECT_hushpodVersion=${TAG#v}" >> "$GITHUB_ENV"
+            ./scripts/release-notes.sh "$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Set up JDK 17
@@ -120,11 +124,11 @@ jobs:
 
       - name: Verify Publish APK packaging & R8 rules
         env:
-          RELEASE_TAG: ${{ steps.plan.outputs.release_tag }}
+          PLANNED_TAG: ${{ steps.plan.outputs.planned_tag }}
         run: |
           TAG_ARG=""
-          if [[ -n "$RELEASE_TAG" ]]; then
-            TAG_ARG="--tag $RELEASE_TAG"
+          if [[ -n "$PLANNED_TAG" ]]; then
+            TAG_ARG="--tag $PLANNED_TAG"
           fi
           ./scripts/verify-release-artifact.sh \
             --artifact app/build/outputs/apk/foss/publish/app-foss-publish.apk \
@@ -161,6 +165,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Download APKs
         uses: actions/download-artifact@v4
@@ -181,17 +187,7 @@ jobs:
               exit 0
             fi
           fi
-          if [ -f RELEASE_NOTES.md ]; then
-            awk '/^---$/{exit} {print}' RELEASE_NOTES.md > /tmp/release_notes.md
-          else
-            cat <<'EOF' > /tmp/release_notes.md
-          HushPod Android APK (`arm64-v8a`, Android 14+ / API 34+).
-
-          ### First-Time Setup
-          1. Download `HushPod-${RELEASE_TAG}-publish.apk` on your Android phone and install it.
-          2. Follow the setup wizard (or open **Settings → HushPod**) to download the on-device AI models over Wi-Fi.
-          EOF
-          fi
+          ./scripts/release-notes.sh "$RELEASE_TAG" > /tmp/release_notes.md
           # Production or prerelease: hushpod.releaseChannel in gradle.properties, and any tag with a suffix
           # is a prerelease (scripts/release-channel.sh).
           CHANNEL="$(./scripts/release-channel.sh "${RELEASE_TAG}")"
