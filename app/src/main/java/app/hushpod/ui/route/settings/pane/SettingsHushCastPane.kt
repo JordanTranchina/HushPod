@@ -1218,7 +1218,8 @@ fun SettingsHushCastPane(
                 var desktopBusy by remember { mutableStateOf(false) }
                 var cloudStatus by remember { mutableStateOf<String?>(null) }
                 var cloudBusy by remember { mutableStateOf(false) }
-                var autoDownloadMethod by remember { mutableStateOf(HushCastPrefs.getAutoDownloadMethod(context)) }
+                val autoDownloadMethod by remember(context) { HushCastPrefs.autoDownloadMethodFlow(context) }
+                    .collectAsStateWithLifecycle(initialValue = HushCastPrefs.getAutoDownloadMethod(context))
                 val desktopActive = workerMode == WorkerMode.HUSHCAST_CLOUD ||
                     (workerMode == WorkerMode.SELF_HOSTED && desktopUrl.isNotBlank())
                 var showLocalModels by remember { mutableStateOf(!desktopActive) }
@@ -1492,22 +1493,22 @@ fun SettingsHushCastPane(
                     }
 
                     settingsGroup(
-                        header = "Auto-download analysis",
-                        description = "How newly auto-downloaded episodes are processed",
+                        header = "Downloaded episodes",
                         key = "auto_download"
                     ) {
                         row { pos ->
+                            app.hushpod.ui.component.autodownload.AutoProcessDownloadsSwitch(pos.index, pos.count)
+                        }
+                        if (autoDownloadMethod != DownloadAnalysisMethod.SKIP_ANALYSIS) row { pos ->
                             SettingsGroupSurface(position = pos) {
                                 val autoOptions = listOf(
                                     DownloadAnalysisMethod.AUTO to "Auto",
-                                    DownloadAnalysisMethod.ON_DEVICE to "On-device",
-                                    DownloadAnalysisMethod.SKIP_ANALYSIS to "Skip"
+                                    DownloadAnalysisMethod.ON_DEVICE to "On-device"
                                 )
                                 app.hushpod.ui.component.common.ConnectedSingleChoiceGroup(
                                     options = autoOptions,
                                     selected = autoOptions.firstOrNull { it.first == autoDownloadMethod } ?: autoOptions.first(),
                                     onSelect = { (method, _) ->
-                                        autoDownloadMethod = method
                                         HushCastPrefs.setAutoDownloadMethod(context, method)
                                     }
                                 ) { (_, label) ->

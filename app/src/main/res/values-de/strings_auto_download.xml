@@ -3,7 +3,7 @@
     <string name="auto_download_all_podcasts">Neue Folgen automatisch herunterladen</string>
     <string name="auto_download_all_podcasts_description">Neue Folgen aller abonnierten Podcasts herunterladen und scannen. In den Einstellungen eines Podcasts kannst du dies für ihn ausschalten</string>
     <string name="auto_download_all_podcasts_models_missing">Folgen werden heruntergeladen, aber noch nicht gescannt. Lade die Modelle unter Einstellungen → HushPod</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Folgen werden ohne Scan heruntergeladen. Die Analyse steht unter Einstellungen → HushPod auf Überspringen</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Folgen werden ohne Scan heruntergeladen. Schalte „Heruntergeladene Folgen automatisch verarbeiten“ unter Einstellungen → Downloads und Speicherplatz ein</string>
     <string name="auto_download_title">Automatischer Download</string>
     <string name="auto_download_podcast_on">Neue Folgen werden automatisch heruntergeladen und gescannt</string>
     <string name="auto_download_podcast_off">Neue Folgen werden erst heruntergeladen, wenn du auf Herunterladen tippst</string>
@@ -23,4 +23,8 @@
         <item quantity="one">Nächste %1$d Folge</item>
         <item quantity="other">Nächste %1$d Folgen</item>
     </plurals>
+    <string name="auto_process_downloads">Heruntergeladene Folgen automatisch verarbeiten</string>
+    <string name="auto_process_downloads_on">HushPod sucht nach dem Download jeder Folge die Werbung</string>
+    <string name="auto_process_downloads_off">Folgen werden ohne Verarbeitung heruntergeladen, Werbung wird nicht erkannt</string>
+    <string name="auto_process_downloads_podcast">Ausschalten, um diesen Podcast ohne Verarbeitung herunterzuladen. Die Einstellung für alle Podcasts ist unter Einstellungen → Downloads und Speicherplatz</string>
 </resources>

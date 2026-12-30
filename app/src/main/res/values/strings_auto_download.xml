@@ -3,7 +3,7 @@
     <string name="auto_download_all_podcasts">Auto-download new episodes</string>
     <string name="auto_download_all_podcasts_description">Download and scan new episodes of every podcast you follow. You can turn it off for one podcast in that podcast\'s settings</string>
     <string name="auto_download_all_podcasts_models_missing">Episodes download, but they can\'t be scanned yet. Get the on-device models in Settings → HushPod</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Episodes download without a scan. Analysis is set to Skip in Settings → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Episodes download without a scan. Turn on “Auto-process downloaded episodes” in Settings → Downloads and storage</string>
     <string name="auto_download_title">Auto-download</string>
     <string name="auto_download_podcast_on">New episodes download and get scanned by themselves</string>
     <string name="auto_download_podcast_off">New episodes don\'t download until you tap download</string>
@@ -24,4 +24,8 @@
         <item quantity="many">Next %1$d episodes</item>
         <item quantity="other">Next %1$d episodes</item>
     </plurals>
+    <string name="auto_process_downloads">Auto-process downloaded episodes</string>
+    <string name="auto_process_downloads_on">HushPod finds the ads in each episode after it downloads</string>
+    <string name="auto_process_downloads_off">Episodes download without processing, so ads aren\'t found</string>
+    <string name="auto_process_downloads_podcast">Turn off to download this podcast without processing. The setting for all podcasts is in Settings → Downloads and storage</string>
 </resources>

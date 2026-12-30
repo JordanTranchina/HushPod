@@ -3,7 +3,7 @@
     <string name="auto_download_all_podcasts">Télécharger automatiquement les nouveaux épisodes</string>
     <string name="auto_download_all_podcasts_description">Télécharge et analyse les nouveaux épisodes de tous les podcasts que vous suivez. Vous pouvez désactiver cette option pour un podcast dans ses paramètres</string>
     <string name="auto_download_all_podcasts_models_missing">Les épisodes sont téléchargés, mais pas encore analysés. Téléchargez les modèles dans Paramètres → HushPod</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Les épisodes sont téléchargés sans analyse. L\'analyse est réglée sur Ignorer dans Paramètres → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Les épisodes sont téléchargés sans analyse. Activez « Traiter automatiquement les épisodes téléchargés » dans Paramètres → Téléchargements et stockage</string>
     <string name="auto_download_title">Téléchargement automatique</string>
     <string name="auto_download_podcast_on">Les nouveaux épisodes sont téléchargés et analysés automatiquement</string>
     <string name="auto_download_podcast_off">Les nouveaux épisodes ne sont téléchargés que si vous appuyez sur télécharger</string>
@@ -24,4 +24,8 @@
         <item quantity="many">%1$d prochains épisodes</item>
         <item quantity="other">%1$d prochains épisodes</item>
     </plurals>
+    <string name="auto_process_downloads">Traiter automatiquement les épisodes téléchargés</string>
+    <string name="auto_process_downloads_on">HushPod repère les publicités de chaque épisode après son téléchargement</string>
+    <string name="auto_process_downloads_off">Les épisodes sont téléchargés sans traitement, les publicités ne sont donc pas repérées</string>
+    <string name="auto_process_downloads_podcast">Désactivez pour télécharger ce podcast sans traitement. Le réglage pour tous les podcasts se trouve dans Paramètres → Téléchargements et stockage</string>
 </resources>

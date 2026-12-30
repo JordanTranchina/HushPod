@@ -1,3 +1,14 @@
+# HushPod v1.3.4
+
+Makes it clear how to process each episode that you download.
+
+## Changes
+- **Auto-process downloaded episodes**: This switch is now the first item in Settings > Downloads and storage. When it is on, HushPod finds the ads in each episode after the download. Before, it was the "Skip" choice of "Auto-download analysis" in Settings > HushPod > Processing.
+- **All downloads**: The switch now also applies to the episodes that you download by hand. Before, it applied only to automatic downloads.
+- **One podcast**: The podcast settings have a switch with the same name. It replaces "Download direct (skip auto-processing)".
+
+---
+
 # HushPod v1.3.3
 
 Makes automatic download easy to find, and adds it to playlists.
