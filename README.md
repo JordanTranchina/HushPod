@@ -135,7 +135,11 @@ Requires **JDK 17+** and **Android SDK 37** (`platforms;android-37.0`, `build-to
    The APK will be generated at `app/build/outputs/apk/foss/debug/app-foss-debug.apk` (or use `:app:assemblePlayDebug` for the Google Play flavor).
 
 ### Releases
-Pushing a `vX.Y.Z` tag builds the APK and publishes a GitHub release with the notes from the top section of [`RELEASE_NOTES.md`](RELEASE_NOTES.md); `versionName` in `app/build.gradle.kts` must match the tag. `hushpod.releaseChannel` in `gradle.properties` decides what kind of release it is:
+To release, merge a change to `main` that sets a new `versionName` and a higher `versionCode` in `app/build.gradle.kts` and adds a section for that version at the top of [`RELEASE_NOTES.md`](RELEASE_NOTES.md). When the tests pass, GitHub Actions makes the `vX.Y.Z` tag and publishes the release with the APK and those notes. A merge that keeps the same `versionName` publishes nothing.
+
+You can also push a `vX.Y.Z` tag by hand; it must match `versionName`. Google Play builds start only from a tag that is pushed by hand or from a manual run, not from the automatic release.
+
+`hushpod.releaseChannel` in `gradle.properties` decides what kind of release it is:
 - `production`: a normal GitHub release, plus a **draft** on Google Play (alpha track) for review in the Play Console.
 - `prerelease`: a GitHub **Pre-release** only; nothing is sent to Google Play.
 
