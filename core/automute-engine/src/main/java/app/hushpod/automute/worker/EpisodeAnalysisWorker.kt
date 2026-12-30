@@ -27,6 +27,7 @@ import app.hushpod.automute.pipeline.AutoMuteAnalyzer
 import app.hushpod.automute.storage.AutoMuteDatabase
 import app.hushpod.automute.storage.EpisodeAnalysisStatusEntity
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -91,7 +92,11 @@ class EpisodeAnalysisWorker(
 
         return analysisSemaphore.withPermit {
             queuedBehind = countQueuedBehind()
-            runCatching {
+            val notificationGate = AnalysisNotificationGate(
+                isStopped = { isStopped },
+                clock = android.os.SystemClock::uptimeMillis
+            )
+            notificationGate.post {
                 setForeground(createForegroundInfo(notificationId, displayTitle, "Analyzing episode…", 0))
             }
 
@@ -114,7 +119,9 @@ class EpisodeAnalysisWorker(
                     defaultActionMode = actionMode,
                     onProgress = { p ->
                         currentRun.update { run ->
-                            AnalysisRun(episodeId, maxOf(run?.percent ?: 0, p.percent.coerceIn(0, 100)))
+                            // A late update must not bring a stopped scan back.
+                            if (run?.episodeId != episodeId) run
+                            else AnalysisRun(episodeId, maxOf(run.percent, p.percent.coerceIn(0, 100)))
                         }
                         // F2: progress arrived several times a second (7 posts in one second as
                         // analysis started) and the system sheds posts past 5/s. Post only when
@@ -132,7 +139,7 @@ class EpisodeAnalysisWorker(
                                 lastQueueCountMs = now
                                 queuedBehind = countQueuedBehind()
                             }
-                            runCatching {
+                            notificationGate.post {
                                 setForegroundAsync(createForegroundInfo(notificationId, displayTitle, p.stage, clampedPct))
                             }
                         }
@@ -199,6 +206,13 @@ class EpisodeAnalysisWorker(
                 Result.failure()
             } finally {
                 currentRun.value = null
+                withContext(NonCancellable) {
+                    // Let the last post arrive before WorkManager removes the notification.
+                    delay(notificationGate.settleDelayMs())
+                    if (isStopped) {
+                        notificationManager(applicationContext).cancel(notificationId)
+                    }
+                }
             }
         }
     }
@@ -349,11 +363,27 @@ class EpisodeAnalysisWorker(
         @Volatile
         private var channelCreated = false
 
+        private fun notificationManager(context: Context) =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        /**
+         * Call at process start, before a scan can run: a scan notification that is still there
+         * belongs to a process that died, so nothing else will update or remove it.
+         */
+        fun clearLeftoverNotifications(context: Context) {
+            runCatching {
+                val manager = notificationManager(context)
+                manager.activeNotifications
+                    .filter { it.notification.channelId == CHANNEL_ID }
+                    .forEach { manager.cancel(it.tag, it.id) }
+            }
+        }
+
         private fun ensureNotificationChannel(context: Context) {
             if (channelCreated) return
             synchronized(this) {
                 if (channelCreated) return
-                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val manager = notificationManager(context)
                 // Delete legacy IMPORTANCE_LOW channel so users don't see duplicates in settings.
                 runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_ID) }
                 val channel = NotificationChannel(

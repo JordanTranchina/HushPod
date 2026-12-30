@@ -1,9 +1,18 @@
-# HushPod v1.3.4
+# HushPod v1.3.6
 
 Adds a tab that shows the progress and the results of the ad scan.
 
 ## New
 - **Processing tab**: See which episodes are in the ad scan, wait, failed, or are processed, by podcast. You can cancel a scan or try it again. The tab is before Profile, and you can remove it in Settings > Appearance > Navigation.
+
+---
+
+# HushPod v1.3.4
+
+Removes scan notifications that stayed on the screen after the scan stopped.
+
+## Fixes
+- **Stuck scan notifications**: When Android stops a scan, for example because the phone is no longer on the charger, its notification now goes away and does not come back until the scan continues. Before, a late progress update could put it back, and it then stayed at the same percentage.
 
 ---
 

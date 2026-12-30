@@ -26,6 +26,8 @@ class App : Application(), SingletonImageLoader.Factory {
         // First, so that a crash in the rest of the start is reported.
         CrashReports.start(this)
 
+        app.hushpod.automute.worker.EpisodeAnalysisWorker.clearLeftoverNotifications(this)
+
         val settingsRepository = SettingsRepository(this)
 
         app.hushpod.background.PlaybackStatePrefs.loadActiveSource(this)
