@@ -38,6 +38,7 @@ paging = "3.4.1"
 reorderable = "3.0.0"
 room = "2.8.4"
 rssparser = "6.1.4"
+sentry = "8.69.1"
 workRuntimeKtx = "2.11.1"
 
 [libraries]
@@ -105,6 +106,9 @@ room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 rssparser = { module = "com.prof18.rssparser:rssparser", version.ref = "rssparser" }
+
+# Crash reports
+sentry-android-core = { module = "io.sentry:sentry-android-core", version.ref = "sentry" }
 
 # XML
 xmlutil-core = { module = "io.github.pdvrieze.xmlutil:core-android", version.ref = "xmlutil" }

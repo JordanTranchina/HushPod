@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_crash_reports">Envoyer les rapports de plantage</string>
+    <string name="privacy_crash_reports_body">Si HushPod plante, il envoie l\'erreur, la version de l\'application et le modèle de votre téléphone. Les adresses des podcasts et des flux sont d\'abord supprimées.</string>
+</resources>
