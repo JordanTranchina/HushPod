@@ -903,7 +903,9 @@ object PlaybackOrchestrator {
                     context = context,
                     db = db,
                     episodeId = bundle.episode.id,
-                    auto = false
+                    auto = false,
+                    // Clean audio is the purpose here, so the auto-process setting doesn't apply.
+                    downloadMethod = app.hushpod.automute.engine.DownloadAnalysisMethod.AUTO
                 )
             }
             return

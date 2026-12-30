@@ -3,7 +3,7 @@
     <string name="auto_download_all_podcasts">Descargar automáticamente los episodios nuevos</string>
     <string name="auto_download_all_podcasts_description">Descarga y analiza los episodios nuevos de todos los podcasts que sigues. Puedes desactivarlo para un podcast en sus ajustes</string>
     <string name="auto_download_all_podcasts_models_missing">Los episodios se descargan, pero aún no se pueden analizar. Descarga los modelos en Ajustes → HushPod</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Los episodios se descargan sin analizar. El análisis está en Omitir en Ajustes → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Los episodios se descargan sin analizar. Activa «Procesar automáticamente los episodios descargados» en Ajustes → Descargas y almacenamiento</string>
     <string name="auto_download_title">Descarga automática</string>
     <string name="auto_download_podcast_on">Los episodios nuevos se descargan y analizan solos</string>
     <string name="auto_download_podcast_off">Los episodios nuevos no se descargan hasta que toques descargar</string>
@@ -24,4 +24,8 @@
         <item quantity="many">Próximos %1$d episodios</item>
         <item quantity="other">Próximos %1$d episodios</item>
     </plurals>
+    <string name="auto_process_downloads">Procesar automáticamente los episodios descargados</string>
+    <string name="auto_process_downloads_on">HushPod busca los anuncios de cada episodio después de descargarlo</string>
+    <string name="auto_process_downloads_off">Los episodios se descargan sin procesar, así que no se detectan los anuncios</string>
+    <string name="auto_process_downloads_podcast">Desactívalo para descargar este podcast sin procesarlo. El ajuste para todos los podcasts está en Ajustes → Descargas y almacenamiento</string>
 </resources>

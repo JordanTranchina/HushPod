@@ -3,7 +3,7 @@
     <string name="auto_download_all_podcasts">Scarica automaticamente i nuovi episodi</string>
     <string name="auto_download_all_podcasts_description">Scarica e analizza i nuovi episodi di tutti i podcast che segui. Puoi disattivare l\'opzione per un podcast nelle sue impostazioni</string>
     <string name="auto_download_all_podcasts_models_missing">Gli episodi vengono scaricati, ma non ancora analizzati. Scarica i modelli in Impostazioni → HushPod</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Gli episodi vengono scaricati senza analisi. L\'analisi è impostata su Salta in Impostazioni → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Gli episodi vengono scaricati senza analisi. Attiva «Elabora automaticamente gli episodi scaricati» in Impostazioni → Download e spazio</string>
     <string name="auto_download_title">Download automatico</string>
     <string name="auto_download_podcast_on">I nuovi episodi vengono scaricati e analizzati da soli</string>
     <string name="auto_download_podcast_off">I nuovi episodi non vengono scaricati finché non tocchi scarica</string>
@@ -24,4 +24,8 @@
         <item quantity="many">Prossimi %1$d episodi</item>
         <item quantity="other">Prossimi %1$d episodi</item>
     </plurals>
+    <string name="auto_process_downloads">Elabora automaticamente gli episodi scaricati</string>
+    <string name="auto_process_downloads_on">HushPod trova le pubblicità in ogni episodio dopo il download</string>
+    <string name="auto_process_downloads_off">Gli episodi vengono scaricati senza elaborazione, quindi le pubblicità non vengono trovate</string>
+    <string name="auto_process_downloads_podcast">Disattiva per scaricare questo podcast senza elaborarlo. L\'impostazione per tutti i podcast è in Impostazioni → Download e spazio</string>
 </resources>

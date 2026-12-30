@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
 import app.hushpod.ui.component.autodownload.AutoDownloadSheet
+import app.hushpod.ui.component.autodownload.AutoProcessDownloadsSwitch
 import app.hushpod.ui.component.autodownload.autoDownloadDescription
 import app.hushpod.ui.component.settings.SettingsListItem
 import app.hushpod.ui.component.settings.SettingsSliderListItem
@@ -93,6 +94,7 @@ fun SettingsDownloadsAndStoragePane(
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
             settingsGroup(key = "downloads", spaceAbove = 0.dp) {
+                row { pos -> AutoProcessDownloadsSwitch(index = pos.index, count = pos.count) }
                 row { pos ->
                     SettingsSwitchListItem(
                         checked = downloadMetered.value,
