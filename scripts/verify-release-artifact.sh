@@ -179,21 +179,21 @@ else
   echo "  SKIP: not an APK or ANDROID_HOME unset."
 fi
 
-# 5. Tag <-> versionName <-> RELEASE_NOTES.md consistency
-echo "[5/5] Checking tag / versionName / RELEASE_NOTES.md consistency..."
-if [[ "$TAG" == v* ]]; then
-  VERSION="${TAG#v}"
-  if ! grep -qE "versionName\s*=\s*\"${VERSION}\"" app/build.gradle.kts; then
-    echo "ERROR: Tag is $TAG, but app/build.gradle.kts does not have versionName = \"$VERSION\"" >&2
+# 5. The version inside the APK is the release tag
+echo "[5/5] Checking that the APK version matches the tag..."
+if [[ "$TAG" == v* && "$ARTIFACT" == *.apk ]]; then
+  if [[ -z "${AAPT2:-}" ]]; then
+    echo "ERROR: aapt2 is necessary to check the version of a release" >&2
     exit 1
   fi
-  if [[ ! -f RELEASE_NOTES.md ]] || ! grep -qE "^# .*v${VERSION}([^0-9]|$)|^## \[?${VERSION}\]?" RELEASE_NOTES.md; then
-    echo "ERROR: RELEASE_NOTES.md is missing a heading for v${VERSION}" >&2
+  BADGING="$("$AAPT2" dump badging "$ARTIFACT")"
+  if ! grep -qF " versionName='${TAG#v}'" <<< "$BADGING"; then
+    echo "ERROR: Tag is $TAG, but the APK is: $(head -n 1 <<< "$BADGING")" >&2
     exit 1
   fi
-  echo "  OK: Tag $TAG matches versionName and RELEASE_NOTES.md."
+  echo "  OK: $(head -n 1 <<< "$BADGING")"
 else
-  echo "  SKIP: non-tag build."
+  echo "  SKIP: non-tag build or not an APK."
 fi
 
 echo "=== All release artifact checks passed! ==="

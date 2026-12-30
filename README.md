@@ -135,9 +135,13 @@ Requires **JDK 17+** and **Android SDK 37** (`platforms;android-37.0`, `build-to
    The APK will be generated at `app/build/outputs/apk/foss/debug/app-foss-debug.apk` (or use `:app:assemblePlayDebug` for the Google Play flavor).
 
 ### Releases
-To release, merge a change to `main` that sets a new `versionName` and a higher `versionCode` in `app/build.gradle.kts` and adds a section for that version at the top of [`RELEASE_NOTES.md`](RELEASE_NOTES.md). When the tests pass, GitHub Actions makes the `vX.Y.Z` tag and publishes the release with the APK and those notes. A merge that keeps the same `versionName` publishes nothing.
+Each merge to `main` that changes the app is released. Pull requests contain no version number: when the merge build starts, GitHub Actions takes the highest `vX.Y.Z` tag and adds one to the last part. When the tests pass, it makes the tag and publishes the release with the APK. To start a new series, change `hushpod.versionSeries` in `gradle.properties`.
 
-You can also push a `vX.Y.Z` tag by hand; it must match `versionName`. Google Play builds start only from a tag that is pushed by hand or from a manual run, not from the automatic release.
+For the release notes, add a file to [`changes/`](changes/README.md) in the pull request. Without one, the notes show the pull request title.
+
+You can also push a `vX.Y.Z` tag by hand. Google Play builds start only from a tag that is pushed by hand or from a manual run, not from the automatic release.
+
+A local build has the version `X.Y.0-dev`. To install one over a release, build it with `-PhushpodVersion=X.Y.Z`.
 
 `hushpod.releaseChannel` in `gradle.properties` decides what kind of release it is:
 - `production`: a normal GitHub release, plus a **draft** on Google Play (alpha track) for review in the Play Console.

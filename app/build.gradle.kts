@@ -26,8 +26,15 @@ android {
         applicationId = "app.hushpod"
         minSdk = 34
         targetSdk = 36
-        versionCode = 36
-        versionName = "1.3.6"
+        // CI gives the version of the release (scripts/plan-release.sh). A local build is X.Y.0-dev, which
+        // Android does not install over a release; build with -PhushpodVersion=X.Y.Z for that.
+        val hushpodVersion = (project.findProperty("hushpodVersion") as String?)?.ifBlank { null }
+            ?: "${project.property("hushpod.versionSeries")}.0-dev"
+        val (major, minor, patch) = Regex("""(\d+)\.(\d{1,3})\.(\d{1,3})(-[0-9A-Za-z.]+)?""")
+            .matchEntire(hushpodVersion)?.destructured
+            ?: error("hushpodVersion must be X.Y.Z, but it is '$hushpodVersion'")
+        versionCode = major.toInt() * 1_000_000 + minor.toInt() * 1_000 + patch.toInt()
+        versionName = hushpodVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
