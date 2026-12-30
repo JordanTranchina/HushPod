@@ -1,8 +1,7 @@
 package app.hushpod.ui.route.processing
 
-import android.text.format.DateUtils
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,19 +10,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,24 +36,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastEpisodeModel
 import app.hushpod.ui.component.common.BackButton
-import app.hushpod.ui.component.layout.InfoLayout
 import app.hushpod.ui.component.media.FloatingMediaPlayerSpacer
+import app.hushpod.ui.component.model.episode.formatHoursMinutes
 import app.hushpod.ui.component.ui.UiArtwork
 import app.hushpod.ui.component.ui.UiColors
+import app.hushpod.ui.component.ui.UiEmptyState
+import app.hushpod.ui.component.ui.UiEpisodeText
 import app.hushpod.ui.component.ui.UiIconButton
 import app.hushpod.ui.component.ui.UiIconButtonVariant
 import app.hushpod.ui.component.ui.UiListRow
@@ -61,6 +60,8 @@ import app.hushpod.ui.component.ui.UiSeparator
 import app.hushpod.ui.component.ui.UiSpacing
 import app.hushpod.ui.component.ui.UiText
 import app.hushpod.ui.component.ui.UiTopBar
+import app.hushpod.ui.component.ui.uiProgressCard
+import app.hushpod.ui.formatEpisodeDay
 import app.hushpod.ui.helper.LocalDatabase
 import app.hushpod.ui.vm.ProcessingViewModel
 import kotlinx.coroutines.Dispatchers
@@ -122,13 +123,12 @@ internal fun ProcessingScreen(
     ) { inset ->
         when {
             sections == null -> Unit
-            sections.isEmpty -> InfoLayout(
+            sections.isEmpty -> UiEmptyState(
                 modifier = Modifier.padding(inset),
                 icon = Icons.Rounded.GraphicEq,
-                title = { stringResource(R.string.processing_empty_title) }
-            ) {
-                Text(stringResource(R.string.processing_empty_text), textAlign = TextAlign.Center)
-            }
+                title = stringResource(R.string.processing_empty_title),
+                text = stringResource(R.string.processing_empty_text)
+            )
             else -> LazyColumn(
                 modifier = Modifier
                     .padding(inset)
@@ -139,7 +139,7 @@ internal fun ProcessingScreen(
                 // list at its top stays at the top when a new section comes in.
                 item(key = "TOP") { Spacer(Modifier.height(1.dp)) }
                 episodeSection("NOW", R.string.processing_section_now, sections.running) { item ->
-                    ProcessingEpisodeRow(item, onClickEpisode, onCancel, onRetry)
+                    RunningEpisodeCard(item, onClickEpisode, onCancel)
                 }
                 episodeSection("WAITING", R.string.processing_section_waiting, sections.waiting) { item ->
                     ProcessingEpisodeRow(item, onClickEpisode, onCancel, onRetry)
@@ -170,15 +170,7 @@ internal fun ProcessingScreen(
                     }
                     if (expanded) {
                         items(podcast.episodes, key = { "DONE:${it.episode.id}" }, contentType = { "done" }) { item ->
-                            UiListRow(
-                                title = item.episode.title,
-                                subtitle = resultText(item),
-                                titleStyle = UiText.rowSubtitle,
-                                minHeight = 60.dp,
-                                onClick = { onClickEpisode(item.episode.id) },
-                                // In line with the podcast's name.
-                                leading = { Spacer(Modifier.width(56.dp)) }
-                            )
+                            ProcessedEpisodeRow(item, onClick = { onClickEpisode(item.episode.id) })
                         }
                     }
                 }
@@ -199,20 +191,54 @@ private fun LazyListScope.episodeSection(
     items(episodes, key = { "EPISODE:${it.episode.id}" }, contentType = { "episode" }) { row(it) }
 }
 
+/** The same line as the total above the queue in Up Next. */
 @Composable
 private fun SectionHeader(title: String, count: Int) {
     Text(
-        text = "$title · $count".uppercase(LocalLocale.current.platformLocale),
-        style = UiText.overline,
+        text = "$title · $count",
+        style = UiText.rowSubtitle,
         color = UiColors.mutedForeground,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = UiSpacing.screen, end = UiSpacing.screen, top = 24.dp, bottom = 8.dp)
+            .padding(horizontal = UiSpacing.screen, vertical = 14.dp)
             .semantics { heading() }
     )
 }
 
-/** An episode that isn't processed yet. */
+/** The episode in the scan: the card fills up, as the current episode does in Up Next. */
+@Composable
+private fun RunningEpisodeCard(
+    item: ProcessingItem,
+    onClick: (episodeId: String) -> Unit,
+    onCancel: (episodeId: String) -> Unit
+) {
+    val episode = item.episode
+    val percent = (item.state as? ProcessingState.Running)?.percent ?: 0
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .fillMaxWidth()
+            .uiProgressCard { percent / 100f }
+            .clickable(role = Role.Button) { onClick(episode.id) }
+            .heightIn(min = 72.dp)
+            .padding(start = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        UiArtwork(model = episode.imageUrl, size = 56.dp)
+        Spacer(Modifier.width(16.dp))
+        UiEpisodeText(
+            modifier = Modifier.weight(1f),
+            overline = episode.podcastTitle,
+            title = episode.title,
+            details = stateText(item.state),
+            // Lighter than in the rows: the card is lighter than the page.
+            muted = UiColors.foreground.copy(alpha = 0.75f)
+        )
+        CancelButton(episode.title) { onCancel(episode.id) }
+    }
+}
+
+/** An episode that waits or failed. */
 @Composable
 private fun ProcessingEpisodeRow(
     item: ProcessingItem,
@@ -220,71 +246,52 @@ private fun ProcessingEpisodeRow(
     onCancel: (episodeId: String) -> Unit,
     onRetry: (episodeId: String) -> Unit
 ) {
-    val state = item.state
     val episode = item.episode
-    val failed = state is ProcessingState.Failed
+    val failed = item.state is ProcessingState.Failed
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(role = Role.Button) { onClick(episode.id) }
-                .heightIn(min = 80.dp)
-                .padding(start = UiSpacing.screen, end = 4.dp, top = 12.dp, bottom = 12.dp),
+                .heightIn(min = 79.dp)
+                .padding(start = UiSpacing.screen, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             UiArtwork(model = episode.imageUrl, size = 56.dp)
             Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = episode.title,
-                    style = UiText.rowTitle,
-                    color = UiColors.foreground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = episode.podcastTitle,
-                    style = UiText.rowSubtitle,
-                    color = UiColors.mutedForeground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (state is ProcessingState.Running) {
-                    LinearProgressIndicator(
-                        progress = { state.percent / 100f },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        color = UiColors.accent,
-                        trackColor = UiColors.border
-                    )
-                }
-                Text(
-                    text = stateText(state),
-                    style = UiText.rowSubtitle,
-                    color = when (state) {
-                        is ProcessingState.Failed -> MaterialTheme.colorScheme.error
-                        is ProcessingState.Running -> UiColors.accent
-                        else -> UiColors.mutedForeground
-                    },
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            UiIconButton(
-                icon = if (failed) Icons.Rounded.Refresh else Icons.Rounded.Close,
-                contentDescription = stringResource(
-                    if (failed) R.string.processing_retry else R.string.processing_cancel,
-                    episode.title
-                ),
-                onClick = { if (failed) onRetry(episode.id) else onCancel(episode.id) },
-                variant = if (failed) UiIconButtonVariant.Accent else UiIconButtonVariant.Muted
+            UiEpisodeText(
+                modifier = Modifier.weight(1f),
+                overline = episode.podcastTitle,
+                title = episode.title,
+                details = stateText(item.state),
+                detailsColor = if (failed) MaterialTheme.colorScheme.error else UiColors.mutedForeground,
+                detailsMaxLines = 2
             )
+            if (failed) {
+                UiIconButton(
+                    icon = Icons.Rounded.Refresh,
+                    contentDescription = stringResource(R.string.processing_retry, episode.title),
+                    onClick = { onRetry(episode.id) }
+                )
+            } else {
+                CancelButton(episode.title) { onCancel(episode.id) }
+            }
         }
-        UiSeparator()
+        UiSeparator(Modifier.padding(horizontal = UiSpacing.screen))
     }
 }
 
+@Composable
+private fun CancelButton(episodeTitle: String, onClick: () -> Unit) {
+    UiIconButton(
+        icon = Icons.Rounded.Close,
+        contentDescription = stringResource(R.string.processing_cancel, episodeTitle),
+        onClick = onClick,
+        variant = UiIconButtonVariant.Muted
+    )
+}
+
+/** A podcast with processed episodes, as a row of Playlists. */
 @Composable
 private fun ProcessedPodcastRow(
     podcast: ProcessedPodcast,
@@ -292,17 +299,15 @@ private fun ProcessedPodcastRow(
     onClickArtwork: () -> Unit,
     onToggle: () -> Unit
 ) {
-    val episodeCount = pluralStringResource(R.plurals.episode_count, podcast.episodes.size, podcast.episodes.size)
-    val result = when {
-        podcast.adCount > 0 -> pluralStringResource(R.plurals.processing_ads, podcast.adCount, podcast.adCount)
-        podcast.anyAdsChecked -> stringResource(R.string.processing_no_ads)
-        else -> stringResource(R.string.processing_words_only)
-    }
     Column {
-        UiSeparator()
         UiListRow(
             title = podcast.title,
-            subtitle = "$episodeCount · $result",
+            subtitle = when {
+                podcast.adCount > 0 ->
+                    pluralStringResource(R.plurals.processing_ads, podcast.adCount, podcast.adCount)
+                podcast.anyAdsChecked -> stringResource(R.string.processing_no_ads)
+                else -> stringResource(R.string.processing_words_only)
+            },
             onClick = onToggle,
             leading = {
                 UiArtwork(
@@ -313,6 +318,8 @@ private fun ProcessedPodcastRow(
                 )
             },
             trailing = {
+                Text(podcast.episodes.size.toString(), style = UiText.rowTitle, color = UiColors.mutedForeground)
+                Spacer(Modifier.width(6.dp))
                 Icon(
                     imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                     contentDescription = stringResource(
@@ -322,6 +329,42 @@ private fun ProcessedPodcastRow(
                 )
             }
         )
+        UiSeparator(Modifier.padding(horizontal = UiSpacing.screen))
+    }
+}
+
+/** A processed episode, as a row of the podcast page, on the same deeper page color. */
+@Composable
+private fun ProcessedEpisodeRow(item: ProcessingItem, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val adsChecked = (item.state as? ProcessingState.Done)?.adsChecked == true
+    Column(Modifier.background(UiColors.page)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .heightIn(min = 79.dp)
+                .padding(horizontal = UiSpacing.screen, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            UiEpisodeText(
+                modifier = Modifier.weight(1f),
+                overline = formatEpisodeDay(context, item.episode.pubDate),
+                title = item.episode.title,
+                details = resultText(item),
+                detailsIcon = if (adsChecked) {
+                    {
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = UiColors.success,
+                            modifier = Modifier.size(15.dp)
+                        )
+                    }
+                } else null
+            )
+        }
+        UiSeparator(Modifier.padding(horizontal = UiSpacing.screen))
     }
 }
 
@@ -345,7 +388,7 @@ private fun stateText(state: ProcessingState): String = when (state) {
 @Composable
 private fun resultText(item: ProcessingItem): String = when {
     item.adCount > 0 -> pluralStringResource(R.plurals.processing_ads, item.adCount, item.adCount) +
-        " · " + DateUtils.formatElapsedTime(item.adTotalMs / 1000L)
+        " · " + formatHoursMinutes((item.adTotalMs / 1000L).toInt())
     (item.state as? ProcessingState.Done)?.adsChecked == false -> stringResource(R.string.processing_words_only)
     else -> stringResource(R.string.processing_no_ads)
 }

@@ -6,5 +6,7 @@ data class ProcessingEpisode(
     val title: String,
     val origin: String,
     val podcastTitle: String,
-    val imageUrl: String?
+    val imageUrl: String?,
+    /** In seconds. */
+    val pubDate: Long
 )

@@ -95,7 +95,7 @@ class ProcessingSectionsTest {
 
     @Test
     fun `processed episodes are grouped by podcast, the newest result first`() {
-        fun episode(id: String, origin: String) = ProcessingEpisode(id, "Episode $id", origin, "Podcast $origin", null)
+        fun episode(id: String, origin: String) = ProcessingEpisode(id, "Episode $id", origin, "Podcast $origin", null, 0L)
         val sections = buildProcessingSections(
             episodes = listOf(episode("a", "p"), episode("b", "q"), episode("c", "p")),
             statuses = listOf(
