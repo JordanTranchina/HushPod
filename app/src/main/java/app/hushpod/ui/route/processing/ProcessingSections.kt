@@ -26,22 +26,12 @@ data class ProcessingItem(
     val updatedAt: Long = 0L
 )
 
-data class ProcessedPodcast(
-    val origin: String,
-    val title: String,
-    val imageUrl: String?,
-    /** Newest result first. */
-    val episodes: List<ProcessingItem>
-) {
-    val adCount: Int = episodes.sumOf { it.adCount }
-    val anyAdsChecked: Boolean = episodes.any { (it.state as? ProcessingState.Done)?.adsChecked == true }
-}
-
 data class ProcessingSections(
     val running: List<ProcessingItem> = emptyList(),
     val waiting: List<ProcessingItem> = emptyList(),
     val failed: List<ProcessingItem> = emptyList(),
-    val processed: List<ProcessedPodcast> = emptyList()
+    /** Newest result first. */
+    val processed: List<ProcessingItem> = emptyList()
 ) {
     val isEmpty: Boolean
         get() = running.isEmpty() && waiting.isEmpty() && failed.isEmpty() && processed.isEmpty()
@@ -57,6 +47,9 @@ data class ProcessingJobs(
 
 /** A new job writes its status a moment before WorkManager knows the job. */
 internal const val NEW_JOB_GRACE_MS = 30_000L
+
+/** The analyzer writes "[stage] ExceptionName: message". */
+private val TECHNICAL_PREFIX = Regex("^\\[[^]]*] \\w+: ")
 
 /** Null for an episode that has nothing to show, such as one that the user cancelled. */
 internal fun processingState(
@@ -74,7 +67,7 @@ internal fun processingState(
 
     jobs.analysis[episodeId]?.let { return ProcessingState.Waiting(forCharger = it) }
 
-    val error = status?.errorMessage?.takeIf { it.isNotBlank() }
+    val error = status?.errorMessage?.replace(TECHNICAL_PREFIX, "")?.takeIf { it.isNotBlank() }
     return when (badge) {
         ReadinessBadge.ANALYZING.name -> {
             val downloadRuns = jobs.downloads[episodeId]
@@ -120,14 +113,17 @@ internal fun buildProcessingSections(
             .sortedWith(compareBy({ it.episode.podcastTitle }, { it.episode.title })),
         failed = items.filter { it.state is ProcessingState.Failed },
         processed = items.filter { it.state is ProcessingState.Done }
-            .groupBy { it.episode.origin }
-            .map { (origin, done) ->
-                ProcessedPodcast(
-                    origin = origin,
-                    title = done.first().episode.podcastTitle,
-                    imageUrl = done.first().episode.imageUrl,
-                    episodes = done
-                )
-            }
     )
+}
+
+/** Ads are short, so the seconds show too, unless the total is an hour or more. */
+internal fun formatAdTime(totalMs: Long): String {
+    val seconds = (totalMs + 500L) / 1000L
+    val minutes = seconds / 60
+    return when {
+        minutes >= 60 -> "${minutes / 60}h ${minutes % 60}m"
+        minutes == 0L -> "${seconds}s"
+        seconds % 60 == 0L -> "${minutes}m"
+        else -> "${minutes}m ${seconds % 60}s"
+    }
 }

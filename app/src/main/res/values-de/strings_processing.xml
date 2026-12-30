@@ -17,8 +17,10 @@
     <string name="processing_retry">%1$s erneut versuchen</string>
     <string name="processing_empty_title">Noch nichts analysiert</string>
     <string name="processing_empty_text">HushPod sucht nach dem Download in einer Folge nach Werbung. Die Folgen erscheinen dann hier.</string>
-    <string name="processing_show_episodes">Folgen anzeigen</string>
-    <string name="processing_hide_episodes">Folgen ausblenden</string>
+    <string name="processing_scan_label">Werbeanalyse</string>
+    <string name="processing_ads_label">Werbung</string>
+    <string name="processing_scan_done">Analysiert</string>
+    <string name="processing_scan_not_done">Nicht analysiert</string>
     <plurals name="processing_ads">
         <item quantity="one">%1$d Werbung</item>
         <item quantity="other">%1$d Werbungen</item>

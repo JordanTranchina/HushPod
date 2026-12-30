@@ -18,9 +18,15 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
@@ -56,6 +62,8 @@ fun NavBarScaffold(
         unselectedTextColor = UiColors.icon
     )
 
+    val barLabelSize = bottomBarLabelSize(enabledItems.map { stringResource(it.label) })
+
     NavigationSuiteScaffold(
         navigationSuiteType = layoutType,
         state = state,
@@ -79,6 +87,9 @@ fun NavBarScaffold(
                     label = {
                         Text(
                             text = stringResource(it.label),
+                            fontSize = if (layoutType.isBottomBar()) barLabelSize else TextUnit.Unspecified,
+                            maxLines = 1,
+                            softWrap = false,
                             fontWeight = if (selected) FontWeight.Bold else null
                         )
                     },
@@ -131,4 +142,18 @@ fun isNavBarItemShown(item: NavBarItems): Boolean {
     val raw = LocalSettingsRepository.current.appearance.bottomBarItemsRaw
         .collectAsStateWithLifecycle(NavBarItems.DEFAULT_RAW)
     return item in NavBarItems.parseList(raw.value)
+}
+
+/** Six tabs leave little space. All labels get the size at which the longest one stays on one line. */
+@Composable
+private fun bottomBarLabelSize(labels: Collection<String>): TextUnit {
+    val style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val barWidth = LocalWindowInfo.current.containerSize.width
+    return remember(labels, style, measurer, density, barWidth) {
+        val widest = labels.maxOfOrNull { measurer.measure(it, style, softWrap = false).size.width } ?: 0
+        val space = barWidth.toFloat() / labels.size.coerceAtLeast(1) - with(density) { 4.dp.toPx() }
+        if (widest > space && space > 0f) style.fontSize * (space / widest) else style.fontSize
+    }
 }

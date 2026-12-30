@@ -323,6 +323,17 @@ interface AutoMuteDao {
     )
     fun observeAdTotals(): Flow<List<EpisodeAdTotal>>
 
+    /** Null when the episode has no sure ads. */
+    @Query(
+        """
+        SELECT episodeId, COUNT(*) AS adCount, SUM(endMs - startMs) AS totalMs
+        FROM ad_segments
+        WHERE isHighConfidence = 1 AND episodeId = :episodeId
+        GROUP BY episodeId
+        """
+    )
+    fun observeAdTotal(episodeId: String): Flow<EpisodeAdTotal?>
+
     @Query("SELECT * FROM ad_segments WHERE episodeId IN (:episodeIds) AND isHighConfidence = 1 ORDER BY startMs ASC")
     suspend fun getHighConfidenceAdSegmentsForEpisodes(episodeIds: List<String>): List<AdSegmentEntity>
 

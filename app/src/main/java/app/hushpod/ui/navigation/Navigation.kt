@@ -277,7 +277,6 @@ fun Navigation(
                 is Processing -> NavEntry(key) {
                     ProcessingRoute(
                         onClickEpisode = onClickEpisode,
-                        onClickPodcast = onClickPodcast,
                         // Opened from Profile, not as a tab.
                         onBack = if (backStack.size > 1) popOrHome else null
                     )
