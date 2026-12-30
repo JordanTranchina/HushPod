@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
@@ -37,6 +38,8 @@ import app.hushpod.ui.component.ui.UiStat
 import app.hushpod.ui.component.ui.UiText
 import app.hushpod.ui.component.ui.UiTopBar
 import app.hushpod.ui.helper.LocalDatabase
+import app.hushpod.ui.navigation.NavBarItems
+import app.hushpod.ui.navigation.isNavBarItemShown
 
 /** The Profile tab: totals and the listener's own lists, with Settings in the top bar. */
 @Composable
@@ -44,6 +47,7 @@ fun ProfileRoute(
     onClickSettings: () -> Unit,
     onClickDownloads: () -> Unit,
     onClickHistory: () -> Unit,
+    onClickProcessing: () -> Unit,
     onClickFavorites: () -> Unit
 ) {
     val db = LocalDatabase.current
@@ -59,10 +63,12 @@ fun ProfileRoute(
         played to R.string.profile_stat_played,
         inProgress to R.string.profile_stat_in_progress
     )
-    val rows = listOf(
+    val processingTabShown = isNavBarItemShown(NavBarItems.PROCESSING)
+    val rows = listOfNotNull(
         Triple(R.string.route_downloads, Icons.Rounded.Download, onClickDownloads),
         Triple(R.string.system_lists_favorites_label, Icons.Rounded.StarBorder, onClickFavorites),
-        Triple(R.string.route_history, Icons.Rounded.History, onClickHistory)
+        Triple(R.string.route_history, Icons.Rounded.History, onClickHistory),
+        Triple(R.string.route_processing, Icons.Rounded.GraphicEq, onClickProcessing).takeUnless { processingTabShown }
     )
 
     Scaffold(

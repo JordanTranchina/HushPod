@@ -217,6 +217,13 @@ data class ReclaimedTimeEntity(
     val createdAt: Long = System.currentTimeMillis()
 )
 
+/** How many ads an episode has, and their total length. */
+data class EpisodeAdTotal(
+    val episodeId: String,
+    val adCount: Int,
+    val totalMs: Long
+)
+
 data class ReclaimedCategorySummary(
     val category: String,
     val totalMs: Long,
@@ -304,6 +311,17 @@ interface AutoMuteDao {
 
     @Query("SELECT * FROM ad_segments WHERE episodeId = :episodeId ORDER BY startMs ASC")
     fun observeAdSegmentsByEpisode(episodeId: String): Flow<List<AdSegmentEntity>>
+
+    /** Only sure ads, which are the ones that the player skips by default. */
+    @Query(
+        """
+        SELECT episodeId, COUNT(*) AS adCount, SUM(endMs - startMs) AS totalMs
+        FROM ad_segments
+        WHERE isHighConfidence = 1
+        GROUP BY episodeId
+        """
+    )
+    fun observeAdTotals(): Flow<List<EpisodeAdTotal>>
 
     @Query("SELECT * FROM ad_segments WHERE episodeId IN (:episodeIds) AND isHighConfidence = 1 ORDER BY startMs ASC")
     suspend fun getHighConfidenceAdSegmentsForEpisodes(episodeIds: List<String>): List<AdSegmentEntity>

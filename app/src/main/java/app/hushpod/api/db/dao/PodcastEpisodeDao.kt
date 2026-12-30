@@ -14,6 +14,7 @@ import app.hushpod.api.db.model.PodcastEpisodeDownloadModel
 import app.hushpod.api.db.model.PodcastEpisodeDownloadState
 import app.hushpod.api.db.model.PodcastEpisodeModel
 import app.hushpod.api.db.model.PodcastEpisodePlayStateModel
+import app.hushpod.api.db.model.ProcessingEpisode
 import app.hushpod.api.db.model.QueueEpisode
 import kotlinx.coroutines.flow.Flow
 
@@ -431,6 +432,18 @@ interface PodcastEpisodeDao {
         """
     )
     fun observeQueueEpisodes(ids: List<String>): Flow<List<QueueEpisode>>
+
+    @Query(
+        """
+        SELECT e.id, e.title, e.origin, e.pubDate,
+            COALESCE(NULLIF(p.overrideTitle, ''), p.title) AS podcastTitle,
+            COALESCE(NULLIF(p.imageUrl, ''), e.imageUrl) AS imageUrl
+        FROM podcastEpisode e
+        INNER JOIN podcast p ON p.origin = e.origin
+        WHERE e.id IN (:ids)
+        """
+    )
+    fun observeProcessingEpisodes(ids: List<String>): Flow<List<ProcessingEpisode>>
 
     @Query("SELECT COUNT(*) FROM podcastEpisode WHERE origin=:origin")
     fun observeCount(origin: String): Flow<Int>

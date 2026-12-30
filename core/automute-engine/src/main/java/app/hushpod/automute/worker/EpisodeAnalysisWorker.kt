@@ -29,6 +29,8 @@ import app.hushpod.automute.storage.EpisodeAnalysisStatusEntity
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -37,6 +39,9 @@ import java.io.File
 import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+
+/** The episode under analysis on this phone, and how far the analysis is (0 to 100). */
+data class AnalysisRun(val episodeId: String, val percent: Int = 0)
 
 /**
  * WorkManager worker for on-device episode analysis.
@@ -98,6 +103,7 @@ class EpisodeAnalysisWorker(
             val analyzer = AutoMuteAnalyzer(applicationContext, db)
             android.util.Log.i("HushCastPerf", "Worker start: ep=$episodeId quick=$quickMode bytes=${audioFile.length()}")
 
+            currentRun.value = AnalysisRun(episodeId)
             var lastNotifPct = 0
             var lastNotifStage = ""
             var lastNotifMs = 0L
@@ -112,6 +118,11 @@ class EpisodeAnalysisWorker(
                     feedTranscriptMime = feedTranscriptMime,
                     defaultActionMode = actionMode,
                     onProgress = { p ->
+                        currentRun.update { run ->
+                            // A late update must not bring a stopped scan back.
+                            if (run?.episodeId != episodeId) run
+                            else AnalysisRun(episodeId, maxOf(run.percent, p.percent.coerceIn(0, 100)))
+                        }
                         // F2: progress arrived several times a second (7 posts in one second as
                         // analysis started) and the system sheds posts past 5/s. Post only when
                         // something visible changed: progress at most once a second, a new stage
@@ -194,6 +205,7 @@ class EpisodeAnalysisWorker(
                 deleteStagedTranscriptFile(inputData)
                 Result.failure()
             } finally {
+                currentRun.value = null
                 withContext(NonCancellable) {
                     // Let the last post arrive before WorkManager removes the notification.
                     delay(notificationGate.settleDelayMs())
@@ -708,6 +720,12 @@ class EpisodeAnalysisWorker(
                 request
             )
         }
+
+        /**
+         * The analysis that has the semaphore now, or null. WorkManager reports every started worker
+         * as running, also the ones that wait for the semaphore, so its state can't tell them apart.
+         */
+        val currentRun = MutableStateFlow<AnalysisRun?>(null)
 
         val analysisCompletedEvents = MutableSharedFlow<String>(
             extraBufferCapacity = 16

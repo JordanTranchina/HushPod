@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_processing">Análisis</string>
+    <string name="processing_section_now">Analizando ahora</string>
+    <string name="processing_section_waiting">En espera</string>
+    <string name="processing_section_failed">No se pudo analizar</string>
+    <string name="processing_section_done">Analizados</string>
+    <string name="processing_stage_words">Reconociendo palabras · %1$d%%</string>
+    <string name="processing_stage_ads">Buscando anuncios · %1$d%%</string>
+    <string name="processing_stage_worker">Tu worker · %1$d%%</string>
+    <string name="processing_in_line">En cola</string>
+    <string name="processing_waits_for_charger">Esperando el cargador</string>
+    <string name="processing_stopped">El análisis se detuvo antes de terminar</string>
+    <string name="processing_no_ads">No se encontraron anuncios</string>
+    <string name="processing_words_only">Solo se revisaron palabras, no anuncios</string>
+    <string name="processing_cancel">Cancelar el análisis de %1$s</string>
+    <string name="processing_retry">Reintentar %1$s</string>
+    <string name="processing_empty_title">Todavía no hay nada analizado</string>
+    <string name="processing_empty_text">HushPod busca anuncios en un episodio después de la descarga. Los episodios aparecen aquí.</string>
+    <string name="processing_show_episodes">Mostrar los episodios</string>
+    <string name="processing_hide_episodes">Ocultar los episodios</string>
+    <plurals name="processing_ads">
+        <item quantity="one">%1$d anuncio</item>
+        <item quantity="many">%1$d anuncios</item>
+        <item quantity="other">%1$d anuncios</item>
+    </plurals>
+</resources>
