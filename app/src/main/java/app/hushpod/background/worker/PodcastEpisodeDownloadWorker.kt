@@ -87,6 +87,8 @@ class PodcastEpisodeDownloadWorker(
                     }
                 }
             ) { title, sourceLabel, pct ->
+                // A post after the system stopped this work would put its notification back for good.
+                if (isStopped) return@doWork
                 val clampedPct = synchronized(notifLock) {
                     if (title.isNotBlank()) lastTitle = title
                     val nextPct = maxOf(lastNotifPct, pct.coerceIn(0, 100))
