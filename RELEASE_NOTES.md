@@ -1,3 +1,12 @@
+# HushPod v1.3.1
+
+Fixes a crash that closed 1.3.0 soon after it opened.
+
+## Fixes
+- **Crash at start**: HushPod no longer closes when it loads the last episode or the Up Next queue. This correction comes from the original HushPod 1.2.5.
+
+---
+
 # HushPod v1.3.0
 
 Jordan's fork. It has the main screens in the Pocket Casts style, automatic download and scan for all podcasts, trim silence levels, and a screen that stays on in the player. It is based on HushPod 1.2.4.

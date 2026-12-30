@@ -1860,7 +1860,9 @@ class PlaybackService : MediaLibraryService() {
                 }
             }
 
-            if (player?.isPlaying == true) {
+            // The player throws when another thread than main reads it.
+            val isPlaying = withContext(Dispatchers.Main) { player?.isPlaying == true }
+            if (isPlaying) {
                 recordEpisodeHistory(origin, episodeId)
             }
         }
