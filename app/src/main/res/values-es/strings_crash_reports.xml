@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_crash_reports">Enviar informes de fallos</string>
+    <string name="privacy_crash_reports_body">Si HushPod falla, envía el error, la versión de la app y el modelo de tu teléfono. Antes se eliminan las direcciones de podcasts y feeds.</string>
+</resources>

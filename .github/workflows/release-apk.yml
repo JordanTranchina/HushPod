@@ -141,13 +141,15 @@ jobs:
           TAG_NAME="${TAG_NAME//\//-}"
           mkdir -p dist
           cp app/build/outputs/apk/foss/publish/app-foss-publish.apk "dist/HushPod-${TAG_NAME}-publish.apk"
+          # R8 shortens the names in crash reports; this file turns them back into source names.
+          gzip -c app/build/outputs/mapping/fossPublish/mapping.txt > "dist/HushPod-${TAG_NAME}-mapping.txt.gz"
 
       - name: Upload APKs as workflow artifact
         if: steps.plan.outputs.release_tag != '' || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: hushpod-apks
-          path: dist/*.apk
+          path: dist/*
 
   publish-release:
     name: Publish GitHub Release
@@ -200,13 +202,13 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            gh release upload "${RELEASE_TAG}" dist/*.apk --clobber
+            gh release upload "${RELEASE_TAG}" dist/* --clobber
             gh release edit "${RELEASE_TAG}" \
               --title "HushPod ${RELEASE_TAG}" \
               --notes-file /tmp/release_notes.md \
               ${PRERELEASE_FLAG}
           else
-            gh release create "${RELEASE_TAG}" dist/*.apk \
+            gh release create "${RELEASE_TAG}" dist/* \
               --target "$GITHUB_SHA" \
               --title "HushPod ${RELEASE_TAG}" \
               --notes-file /tmp/release_notes.md \

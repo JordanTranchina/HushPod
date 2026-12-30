@@ -26,8 +26,8 @@ android {
         applicationId = "app.hushpod"
         minSdk = 34
         targetSdk = 36
-        versionCode = 31
-        versionName = "1.3.1"
+        versionCode = 33
+        versionName = "1.3.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
@@ -56,6 +56,9 @@ android {
         val hushcastCloudEnabled = (project.findProperty("hushcastCloudEnabled") as String?)
             ?.toBooleanStrictOrNull() ?: false
         buildConfigField("boolean", "HUSHCAST_CLOUD_ENABLED", hushcastCloudEnabled.toString())
+        // Crash reports go to the Sentry project of this fork, so only its own CI builds get the
+        // address (publish build type below). All other builds report nothing.
+        buildConfigField("String", "SENTRY_DSN", "\"\"")
         androidResources {
             localeFilters += listOf("en", "de", "es", "fr", "it", "tr")
             noCompress += listOf("ttf")
@@ -120,6 +123,11 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             isDebuggable = false
             buildConfigField("boolean", "DEV_TOOLS", "false")
+            // -PsentryDsn=... tests a local build.
+            val sentryDsn = (project.findProperty("sentryDsn") as String?)
+                ?: (project.findProperty("hushpod.sentryDsn") as String?)
+                    ?.takeIf { System.getenv("GITHUB_REPOSITORY").equals("JordanTranchina/HushPod", ignoreCase = true) }
+            buildConfigField("String", "SENTRY_DSN", "\"${sentryDsn.orEmpty()}\"")
         }
     }
     compileOptions {
@@ -243,6 +251,9 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.androidx.datastore.preferences)
+
+    // Crash reports (no NDK or replay modules: Android itself records native crashes)
+    implementation(libs.sentry.android.core)
 
     // Background tasks
     implementation(libs.androidx.work.runtime.ktx)

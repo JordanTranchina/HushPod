@@ -145,6 +145,11 @@ You can also push a `vX.Y.Z` tag by hand; it must match `versionName`. Google Pl
 
 A tag with a suffix (`v1.3.0-beta.1`) is always a prerelease. The Play Store build can also be run by hand from the Actions tab with a chosen track.
 
+Each release also has a `mapping.txt.gz` file, which turns the short names in a crash report back into source names.
+
+### Crash reports
+Builds made by this fork's own GitHub Actions send crashes to the fork's Sentry project (`hushpod.sentryDsn` in `gradle.properties`). Web addresses are removed from each report before it leaves the phone, and **Settings → Privacy** has a switch to turn reports off. Local builds and other forks send nothing.
+
 ---
 
 ## 🙏 Attribution & License

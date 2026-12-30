@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_crash_reports">Invia segnalazioni di arresto anomalo</string>
+    <string name="privacy_crash_reports_body">Se HushPod si arresta, invia l\'errore, la versione dell\'app e il modello del telefono. Gli indirizzi di podcast e feed vengono prima rimossi.</string>
+</resources>

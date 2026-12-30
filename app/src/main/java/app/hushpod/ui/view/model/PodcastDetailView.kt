@@ -115,6 +115,7 @@ import app.hushpod.ui.component.media.FloatingMediaPlayerSpacer
 import app.hushpod.ui.component.media.LocalFloatingMediaPlayerHeight
 import app.hushpod.ui.component.model.episode.PodcastEpisodeListItem
 import app.hushpod.ui.component.model.podcast.PodcastEpisodeSearchRow
+import app.hushpod.ui.component.autodownload.PodcastAutoDownloadRow
 import app.hushpod.ui.component.ui.UiColors
 import app.hushpod.ui.component.ui.UiIconButton
 import app.hushpod.ui.component.ui.UiIconButtonVariant
@@ -721,6 +722,15 @@ fun PodcastDetailView(
                                 },
                                 onOpenSettings = { vm.showSettingsBottomSheet.value = true }
                             )
+                        }
+
+                        subscription.value?.let {
+                            item(key = "AUTO_DOWNLOAD") {
+                                PodcastAutoDownloadRow(
+                                    subscription = it,
+                                    modifier = Modifier.background(UiColors.page)
+                                )
+                            }
                         }
 
                         item(key = "TAB_ROW") {

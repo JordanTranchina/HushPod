@@ -1,3 +1,24 @@
+# HushPod v1.3.3
+
+Makes automatic download easy to find, and adds it to playlists.
+
+## New
+- **Podcasts**: Each followed podcast has an **Auto-download new episodes** switch on its page.
+- **Playlists**: At the top of a playlist, choose how many of the next unplayed episodes HushPod downloads and scans (5, 10, 20 or 50). When you play one, the next one downloads. A download that you delete does not come back.
+- **One list for all**: Settings > Downloads and storage > **Choose podcasts and playlists** shows the choice for each podcast and playlist, and for each station when Scanner is on.
+- **Stations**: The station editor shows **Auto-download the next episodes** as its own section. Before, it was in Advanced rules with the name "Keep ready offline on Wi-Fi".
+
+---
+
+# HushPod v1.3.2
+
+Sends a report when the app crashes, so that crashes can be found and corrected without a manual report.
+
+## New
+- **Crash reports**: When HushPod crashes or stops responding, it sends the error, the app version and the phone model to this fork's Sentry project. Web addresses, such as private feed links, are removed first. The switch is in Settings > Privacy.
+
+---
+
 # HushPod v1.3.1
 
 Fixes a crash that closed 1.3.0 soon after it opened.

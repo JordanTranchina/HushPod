@@ -23,6 +23,9 @@ class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
 
+        // First, so that a crash in the rest of the start is reported.
+        CrashReports.start(this)
+
         val settingsRepository = SettingsRepository(this)
 
         app.hushpod.background.PlaybackStatePrefs.loadActiveSource(this)
@@ -91,6 +94,14 @@ class App : Application(), SingletonImageLoader.Factory {
         })
 
         NightlyWorker.scheduleNightlyWork(this)
+
+        app.hushpod.background.work.PlaylistAutoDownload.start(
+            context = this,
+            settingsRepository = settingsRepository,
+            scope = kotlinx.coroutines.CoroutineScope(
+                kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+            )
+        )
     }
 
     override fun newImageLoader(context: Context): ImageLoader {
