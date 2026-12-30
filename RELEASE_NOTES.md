@@ -1,3 +1,12 @@
+# HushPod v1.3.4
+
+Adds a tab that shows the progress and the results of the ad scan.
+
+## New
+- **Processing tab**: See which episodes are in the ad scan, wait, failed, or are processed, by podcast. You can cancel a scan or try it again. The tab is before Profile, and you can remove it in Settings > Appearance > Navigation.
+
+---
+
 # HushPod v1.3.3
 
 Makes automatic download easy to find, and adds it to playlists.
