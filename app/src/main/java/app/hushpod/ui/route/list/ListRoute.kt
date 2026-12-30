@@ -55,6 +55,7 @@ import androidx.paging.compose.itemKey
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastEpisodeModel
 import app.hushpod.ui.component.PodiumSnackbarHost
+import app.hushpod.ui.component.autodownload.PlaylistAutoDownloadRow
 import app.hushpod.ui.component.common.BackButton
 import app.hushpod.ui.component.common.BubbleButton
 import app.hushpod.ui.component.common.swipeable.SwipeableItem
@@ -285,7 +286,13 @@ fun ListRoute(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
             ) {
+                // One item for all of this: a drag counts the items above the first row.
                 item {
+                    PlaylistAutoDownloadRow(
+                        listId = listId,
+                        hasPodcasts = items.itemSnapshotList.items.any { it.listItem.isPodcast }
+                    )
+                    Spacer(Modifier.height(8.dp))
                     if(systemList == null) {
                         if((list.value?.description ?: "").isNotBlank()) Column {
                             Text(

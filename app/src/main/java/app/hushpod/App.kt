@@ -94,6 +94,14 @@ class App : Application(), SingletonImageLoader.Factory {
         })
 
         NightlyWorker.scheduleNightlyWork(this)
+
+        app.hushpod.background.work.PlaylistAutoDownload.start(
+            context = this,
+            settingsRepository = settingsRepository,
+            scope = kotlinx.coroutines.CoroutineScope(
+                kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO
+            )
+        )
     }
 
     override fun newImageLoader(context: Context): ImageLoader {

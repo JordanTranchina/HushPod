@@ -2,6 +2,25 @@
 <resources>
     <string name="auto_download_all_podcasts">Neue Folgen automatisch herunterladen</string>
     <string name="auto_download_all_podcasts_description">Neue Folgen aller abonnierten Podcasts herunterladen und scannen. In den Einstellungen eines Podcasts kannst du dies für ihn ausschalten</string>
-    <string name="auto_download_all_podcasts_models_missing">Neue Folgen werden heruntergeladen, können aber noch nicht gescannt werden. Lade die Modelle für dieses Gerät unter Einstellungen → HushPod herunter</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Neue Folgen werden heruntergeladen, aber nicht gescannt. Die Analyse bei automatischen Downloads ist unter Einstellungen → HushPod auf Überspringen gesetzt</string>
+    <string name="auto_download_all_podcasts_models_missing">Folgen werden heruntergeladen, aber noch nicht gescannt. Lade die Modelle unter Einstellungen → HushPod</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Folgen werden ohne Scan heruntergeladen. Die Analyse steht unter Einstellungen → HushPod auf Überspringen</string>
+    <string name="auto_download_title">Automatischer Download</string>
+    <string name="auto_download_podcast_on">Neue Folgen werden automatisch heruntergeladen und gescannt</string>
+    <string name="auto_download_podcast_off">Neue Folgen werden erst heruntergeladen, wenn du auf Herunterladen tippst</string>
+    <string name="auto_download_playlist_on">Die nächsten ungehörten Folgen werden automatisch heruntergeladen und gescannt</string>
+    <string name="auto_download_playlist_off">Wähle, wie viele der nächsten Folgen heruntergeladen und gescannt werden</string>
+    <string name="auto_download_playlist_has_podcasts">Für Podcasts in dieser Playlist gilt der Schalter auf ihrer eigenen Seite</string>
+    <string name="auto_download_choose">Podcasts und Playlists wählen</string>
+    <string name="auto_download_choose_description">Automatischen Download einzeln ansehen und ändern</string>
+    <string name="auto_download_section_podcasts">Podcasts</string>
+    <string name="auto_download_section_podcasts_description">Schalte die Podcasts ein, deren neue Folgen heruntergeladen und gescannt werden sollen</string>
+    <string name="auto_download_no_podcasts">Du folgst noch keinen Podcasts</string>
+    <string name="auto_download_section_playlists_description">Wähle, wie viele der nächsten ungehörten Folgen heruntergeladen bleiben</string>
+    <string name="auto_download_section_stations">Sender</string>
+    <string name="auto_download_section_stations_description">Wähle, wie viele der nächsten Folgen heruntergeladen bleiben</string>
+    <string name="auto_download_off">Aus</string>
+    <plurals name="auto_download_next_episodes">
+        <item quantity="one">Nächste %1$d Folge</item>
+        <item quantity="other">Nächste %1$d Folgen</item>
+    </plurals>
 </resources>

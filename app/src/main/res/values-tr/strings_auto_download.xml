@@ -2,6 +2,25 @@
 <resources>
     <string name="auto_download_all_podcasts">Yeni bölümleri otomatik indir</string>
     <string name="auto_download_all_podcasts_description">Takip ettiğin tüm podcast\'lerin yeni bölümlerini indirir ve tarar. Bunu bir podcast için o podcast\'in ayarlarından kapatabilirsin</string>
-    <string name="auto_download_all_podcasts_models_missing">Yeni bölümler indirilecek, ancak henüz taranamaz. Cihaz içi modelleri Ayarlar → HushPod bölümünden indir</string>
-    <string name="auto_download_all_podcasts_analysis_skipped">Yeni bölümler indirilecek, ancak taranmayacak. Otomatik indirme analizi Ayarlar → HushPod bölümünde Atla olarak ayarlı</string>
+    <string name="auto_download_all_podcasts_models_missing">Bölümler indirilir ama henüz taranamaz. Modelleri Ayarlar → HushPod bölümünden indirin</string>
+    <string name="auto_download_all_podcasts_analysis_skipped">Bölümler taranmadan indirilir. Analiz, Ayarlar → HushPod bölümünde Atla olarak ayarlı</string>
+    <string name="auto_download_title">Otomatik indirme</string>
+    <string name="auto_download_podcast_on">Yeni bölümler kendiliğinden indirilir ve taranır</string>
+    <string name="auto_download_podcast_off">Yeni bölümler siz indir\'e dokunana kadar indirilmez</string>
+    <string name="auto_download_playlist_on">Sıradaki dinlenmemiş bölümler kendiliğinden indirilir ve taranır</string>
+    <string name="auto_download_playlist_off">Sıradaki kaç bölümün indirilip taranacağını seçin</string>
+    <string name="auto_download_playlist_has_podcasts">Bu listedeki podcast\'ler kendi sayfalarındaki anahtarı kullanır</string>
+    <string name="auto_download_choose">Podcast ve oynatma listesi seç</string>
+    <string name="auto_download_choose_description">Her biri için otomatik indirmeyi görün ve değiştirin</string>
+    <string name="auto_download_section_podcasts">Podcast\'ler</string>
+    <string name="auto_download_section_podcasts_description">Yeni bölümlerinin indirilip taranmasını istediğiniz podcast\'leri açın</string>
+    <string name="auto_download_no_podcasts">Henüz hiçbir podcast\'i takip etmiyorsunuz</string>
+    <string name="auto_download_section_playlists_description">Sıradaki kaç dinlenmemiş bölümün indirilmiş kalacağını seçin</string>
+    <string name="auto_download_section_stations">İstasyonlar</string>
+    <string name="auto_download_section_stations_description">Sıradaki kaç bölümün indirilmiş kalacağını seçin</string>
+    <string name="auto_download_off">Kapalı</string>
+    <plurals name="auto_download_next_episodes">
+        <item quantity="one">Sıradaki %1$d bölüm</item>
+        <item quantity="other">Sıradaki %1$d bölüm</item>
+    </plurals>
 </resources>

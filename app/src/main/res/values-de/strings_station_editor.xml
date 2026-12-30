@@ -66,7 +66,7 @@
     <string name="station_editor_imported_station_name">Importierter Sender</string>
     <string name="station_editor_keep_ready_next_count">Nächste %1$d</string>
     <string name="station_editor_keep_ready_offline_description">Lädt die nächsten Episoden über WLAN herunter und prüft sie</string>
-    <string name="station_editor_keep_ready_offline_wifi">Über WLAN offline bereithalten</string>
+    <string name="station_editor_keep_ready_offline_wifi">Nächste Folgen automatisch herunterladen</string>
     <string name="station_editor_length_20_to_45">20–45 Minuten</string>
     <string name="station_editor_length_any">Beliebige Länge</string>
     <string name="station_editor_length_over_45">Über 45 Minuten</string>

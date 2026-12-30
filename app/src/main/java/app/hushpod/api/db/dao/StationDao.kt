@@ -43,6 +43,9 @@ interface StationDao {
     @Update
     suspend fun updateStation(station: StationModel)
 
+    @Query("UPDATE station SET keep_offline_count = :count, updated_at = :now WHERE id = :stationId")
+    suspend fun setKeepOfflineCount(stationId: String, count: Int?, now: Long = System.currentTimeMillis())
+
     @Query("DELETE FROM station WHERE id = :stationId")
     suspend fun hardDeleteStation(stationId: String)
 

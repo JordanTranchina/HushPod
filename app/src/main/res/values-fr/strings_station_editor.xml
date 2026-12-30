@@ -66,7 +66,7 @@
     <string name="station_editor_imported_station_name">Station importée</string>
     <string name="station_editor_keep_ready_next_count">%1$d suivants</string>
     <string name="station_editor_keep_ready_offline_description">Télécharge et vérifie les prochains épisodes en Wi-Fi</string>
-    <string name="station_editor_keep_ready_offline_wifi">Garder prêt hors ligne en Wi-Fi</string>
+    <string name="station_editor_keep_ready_offline_wifi">Télécharger automatiquement les prochains épisodes</string>
     <string name="station_editor_length_20_to_45">20 à 45 minutes</string>
     <string name="station_editor_length_any">Toute durée</string>
     <string name="station_editor_length_over_45">Plus de 45 minutes</string>
