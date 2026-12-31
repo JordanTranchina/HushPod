@@ -178,6 +178,14 @@ fun formatEpisodeDay(
     }
 }
 
+/** The full date in the user's language, for example "December 30, 2026". */
+fun formatEpisodeDate(
+    pubDate: Long,
+    zone: ZoneId = ZoneId.systemDefault(),
+    locale: Locale = Locale.getDefault()
+): String = Instant.ofEpochSecond(pubDate).atZone(zone).toLocalDate()
+    .format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.LONG).withLocale(locale))
+
 fun formatPubDate(
     context: Context,
     pubDate: Long

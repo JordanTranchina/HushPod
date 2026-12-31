@@ -2,6 +2,7 @@ package app.hushpod.ui.component.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,10 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -99,13 +102,14 @@ fun UiIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     variant: UiIconButtonVariant = UiIconButtonVariant.Accent,
-    enabled: Boolean = true
-) {
-    val tint = when (variant) {
+    enabled: Boolean = true,
+    /** Replaces the color of the variant, for example with the color of the artwork. */
+    tint: Color = when (variant) {
         UiIconButtonVariant.Accent -> UiColors.accent
         UiIconButtonVariant.Muted -> UiColors.icon
         UiIconButtonVariant.Overlay -> Color.White
     }
+) {
     IconButton(modifier = modifier.size(48.dp), onClick = onClick, enabled = enabled) {
         Box(
             modifier = if (variant == UiIconButtonVariant.Overlay) {
@@ -122,6 +126,66 @@ fun UiIconButton(
                 modifier = Modifier.size(24.dp)
             )
         }
+    }
+}
+
+/** An icon with its name below it. [detail] is a smaller second line, for example a size. */
+@Composable
+fun UiLabeledAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = UiColors.accent,
+    labelColor: Color = UiColors.mutedForeground,
+    detail: String? = null,
+    /** 0 to 1 draws a ring around a smaller icon. */
+    progress: Float? = null,
+    /** With one line, a long label gets smaller letters. */
+    labelLines: Int = 1,
+    enabled: Boolean = true
+) {
+    val alpha = if (enabled) 1f else 0.4f
+    Column(
+        modifier = modifier
+            .clip(UiRadius.control)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            if (progress != null) CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(28.dp),
+                color = tint,
+                trackColor = tint.copy(alpha = 0.25f),
+                strokeWidth = 2.dp
+            )
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint.copy(alpha = alpha),
+                modifier = Modifier.size(if (progress != null) 16.dp else 26.dp)
+            )
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(
+            text = label,
+            style = UiText.rowSubtitle,
+            color = labelColor.copy(alpha = alpha),
+            textAlign = TextAlign.Center,
+            maxLines = labelLines,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = if (labelLines == 1) TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 15.sp, stepSize = 0.5.sp) else null
+        )
+        if (detail != null) Text(
+            text = detail,
+            style = UiText.rowSubtitle,
+            color = UiColors.mutedForeground.copy(alpha = alpha),
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 13.sp, stepSize = 0.5.sp)
+        )
     }
 }
 

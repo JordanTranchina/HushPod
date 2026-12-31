@@ -152,6 +152,19 @@ fun enterSpec(): androidx.compose.animation.EnterTransition {
         fadeIn(animationSpec = effects)
 }
 
+/** The episode page comes up from below, and its arrow closes it downward. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun episodeEnterSpec(): androidx.compose.animation.EnterTransition =
+    androidx.compose.animation.slideInVertically(androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()) { it / 6 } +
+        fadeIn(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec())
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun episodeExitSpec(): androidx.compose.animation.ExitTransition =
+    androidx.compose.animation.slideOutVertically(androidx.compose.material3.MaterialTheme.motionScheme.defaultSpatialSpec()) { it / 6 } +
+        fadeOut(androidx.compose.material3.MaterialTheme.motionScheme.defaultEffectsSpec())
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun listEnterSpec(): androidx.compose.animation.EnterTransition {
@@ -947,10 +960,7 @@ private fun ThreePaneScaffoldPaneScope.DetailPane(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         podcast.value?.let { podcast ->
-                            SwitchableDynamicMaterialExpressiveTheme(
-                                enable = enableArtworkColors.value,
-                                seedColor = Color(podcast.imageSeedColor)
-                            ) {
+                            Box {
                                 val displayBundle = remember { mutableStateOf(false) }
                                 val episodeId = remember { mutableStateOf<String?>(null) }
 
@@ -976,44 +986,61 @@ private fun ThreePaneScaffoldPaneScope.DetailPane(
                                     transitionSpec = {
                                         if (targetState) {
                                             androidx.compose.animation.ContentTransform(
-                                                targetContentEnter = androidx.compose.animation.slideInHorizontally(animationSpec = spatial) { it / 8 } + fadeIn(animationSpec = effects),
-                                                initialContentExit = androidx.compose.animation.slideOutHorizontally(animationSpec = spatial) { -it / 12 } + fadeOut(animationSpec = effects)
+                                                targetContentEnter = androidx.compose.animation.slideInVertically(animationSpec = spatial) { it / 6 } + fadeIn(animationSpec = effects),
+                                                initialContentExit = fadeOut(animationSpec = effects)
                                             )
                                         } else {
                                             androidx.compose.animation.ContentTransform(
-                                                targetContentEnter = androidx.compose.animation.slideInHorizontally(animationSpec = spatial) { -it / 12 } + fadeIn(animationSpec = effects),
-                                                initialContentExit = androidx.compose.animation.slideOutHorizontally(animationSpec = spatial) { it / 8 } + fadeOut(animationSpec = effects)
+                                                targetContentEnter = fadeIn(animationSpec = effects),
+                                                initialContentExit = androidx.compose.animation.slideOutVertically(animationSpec = spatial) { it / 6 } + fadeOut(animationSpec = effects),
+                                                // The episode page moves down in front of the podcast page.
+                                                targetContentZIndex = -1f
                                             )
                                         }
                                     }
                                 ) { isBundle ->
                                     when(isBundle) {
-                                        false -> PodcastDetailView(
-                                            podcast = podcast,
-                                            showBackButton = scaffoldNavigator.scaffoldValue.secondary == PaneAdaptedValue.Hidden,
-                                            onBack = {
+                                        false -> SwitchableDynamicMaterialExpressiveTheme(
+                                            enable = enableArtworkColors.value,
+                                            seedColor = Color(podcast.imageSeedColor)
+                                        ) {
+                                            PodcastDetailView(
+                                                podcast = podcast,
+                                                showBackButton = scaffoldNavigator.scaffoldValue.secondary == PaneAdaptedValue.Hidden,
+                                                onBack = {
+                                                    scope.launch {
+                                                        scaffoldNavigator.navigateBack(
+                                                            backNavigationBehavior = BackNavigationBehavior.PopLatest
+                                                        )
+                                                    }
+                                                },
+                                                onClickEpisode = { episode ->
+                                                    scope.launch {
+                                                        scaffoldNavigator.navigateTo(
+                                                            pane = ThreePaneScaffoldRole.Primary,
+                                                            contentKey = DetailPaneKey.PodcastEpisodeKey(
+                                                                episodeOrigin = podcast.origin,
+                                                                episodeId = episode.id
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            )
+                                        }
+
+                                        true -> PodcastEpisodeDetailView(
+                                            bundle = bundle!!.value!!,
+                                            parent = podcast,
+                                            tintSeed = bundle.value!!.episode.imageSeedColor
+                                                .takeIf { enableArtworkColors.value },
+                                            // The podcast page is below this page.
+                                            onShowParent = {
                                                 scope.launch {
                                                     scaffoldNavigator.navigateBack(
                                                         backNavigationBehavior = BackNavigationBehavior.PopLatest
                                                     )
                                                 }
                                             },
-                                            onClickEpisode = { episode ->
-                                                scope.launch {
-                                                    scaffoldNavigator.navigateTo(
-                                                        pane = ThreePaneScaffoldRole.Primary,
-                                                        contentKey = DetailPaneKey.PodcastEpisodeKey(
-                                                            episodeOrigin = podcast.origin,
-                                                            episodeId = episode.id
-                                                        )
-                                                    )
-                                                }
-                                            }
-                                        )
-
-                                        true -> PodcastEpisodeDetailView(
-                                            bundle = bundle!!.value!!,
-                                            parent = podcast,
                                             onBack = {
                                                 scope.launch {
                                                     scaffoldNavigator.navigateBack(
@@ -1038,41 +1065,36 @@ private fun ThreePaneScaffoldPaneScope.DetailPane(
                     .collectAsState(null)
 
                 AnimatedPane(
-                    enterTransition = enterSpec(),
-                    exitTransition = detailExitSpec()
+                    enterTransition = episodeEnterSpec(),
+                    exitTransition = episodeExitSpec()
                 ) {
                     Surface(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         bundle.value?.let { bundle ->
-                            SwitchableDynamicMaterialExpressiveTheme(
-                                enable = enableArtworkColors.value,
-                                seedColor = Color(bundle.episode.imageSeedColor)
-                            ) {
-                                PodcastEpisodeDetailView(
-                                    bundle = bundle,
-                                    parent = podcast.value,
-                                    showParentLink = true,
-                                    showBackButton = scaffoldNavigator.scaffoldValue.secondary == PaneAdaptedValue.Hidden,
-                                    onShowParent = {
-                                        scope.launch {
-                                            scaffoldNavigator.navigateTo(
-                                                pane = ThreePaneScaffoldRole.Primary,
-                                                contentKey = DetailPaneKey.PodcastKey(
-                                                    origin = contentKey.episodeOrigin
-                                                )
+                            PodcastEpisodeDetailView(
+                                bundle = bundle,
+                                parent = podcast.value,
+                                tintSeed = bundle.episode.imageSeedColor.takeIf { enableArtworkColors.value },
+                                showBackButton = scaffoldNavigator.scaffoldValue.secondary == PaneAdaptedValue.Hidden,
+                                onShowParent = {
+                                    scope.launch {
+                                        scaffoldNavigator.navigateTo(
+                                            pane = ThreePaneScaffoldRole.Primary,
+                                            contentKey = DetailPaneKey.PodcastKey(
+                                                origin = contentKey.episodeOrigin
                                             )
-                                        }
-                                    },
-                                    onBack = {
-                                        scope.launch {
-                                            scaffoldNavigator.navigateBack(
-                                                backNavigationBehavior = BackNavigationBehavior.PopLatest
-                                            )
-                                        }
+                                        )
                                     }
-                                )
-                            }
+                                },
+                                onBack = {
+                                    scope.launch {
+                                        scaffoldNavigator.navigateBack(
+                                            backNavigationBehavior = BackNavigationBehavior.PopLatest
+                                        )
+                                    }
+                                }
+                            )
                         }
                     }
                 }

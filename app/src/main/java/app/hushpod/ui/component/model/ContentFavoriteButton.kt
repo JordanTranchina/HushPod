@@ -12,11 +12,12 @@ import androidx.compose.material3.IconToggleButtonColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import app.hushpod.R
 import app.hushpod.api.db.model.SystemLists
+import app.hushpod.ui.component.ui.UiColors
 import app.hushpod.ui.component.ui.UiIconButton
-import app.hushpod.ui.component.ui.UiIconButtonVariant
 import app.hushpod.ui.helper.LocalDatabase
 import kotlinx.coroutines.launch
 
@@ -27,6 +28,8 @@ fun ContentFavoriteButton(
     isPodcast: Boolean,
     /** A plain icon, for a row of icons without backgrounds. */
     plain: Boolean = false,
+    /** The color of the plain icon. */
+    tint: Color? = null,
     colors: IconToggleButtonColors = IconButtonDefaults.filledTonalIconToggleButtonColors()
 ) {
     val scope = rememberCoroutineScope()
@@ -69,7 +72,7 @@ fun ContentFavoriteButton(
                 else R.string.common_action_add_to_favorites
             ),
             onClick = onToggle,
-            variant = if (isFavorite.value) UiIconButtonVariant.Accent else UiIconButtonVariant.Muted
+            tint = tint ?: if (isFavorite.value) UiColors.accent else UiColors.icon
         )
         return
     }

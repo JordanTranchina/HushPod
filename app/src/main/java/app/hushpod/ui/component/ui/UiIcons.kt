@@ -41,6 +41,11 @@ object UiIcons {
         icon("Downloaded") { stroke("M6.5,8.5l4.5,4.5l8,-8.5M4,19h16", width = 2.5f) }
     }
 
+    /** Processed: a sound wave on the same line as [Downloaded]. */
+    val Processed: ImageVector by lazy {
+        icon("Processed") { stroke("M4,8v3M8,5v9M12,3v13M16,6v7M20,8v3M4,20h16", width = 2.2f) }
+    }
+
     val DragHandle: ImageVector by lazy {
         icon("DragHandle") { stroke("M2,6.5h20M2,12h20M2,17.5h20", width = 1.8f) }
     }
