@@ -267,6 +267,9 @@ object SettingsKeys {
     val APPEARANCE_BOTTOM_BAR_ITEMS = stringPreferencesKey("appearance_bottom_bar_items")
     /** True when the bar was saved after the Processing tab existed, so a bar without it is a choice. */
     val APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING = booleanPreferencesKey("appearance_bottom_bar_knows_processing")
+
+    /** True when the bar was saved after Processing moved to the middle, so its order is the user's own. */
+    val APPEARANCE_BOTTOM_BAR_PROCESSING_MOVED = booleanPreferencesKey("appearance_bottom_bar_processing_moved")
     val CAR_TAB_ORDER = stringPreferencesKey("car_tab_order")
     val CAR_HIDE_PLAYED_IN_PODCASTS = booleanPreferencesKey("car_hide_played_in_podcasts")
     val CAR_SKIP_BUTTON_MODE = stringPreferencesKey("car_skip_button_mode")
@@ -592,17 +595,19 @@ class SettingsRepository(val context: Context) {
                     ?: return@map NavBarItems.DEFAULT_RAW
                 val raw = if (preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING] == true) saved
                 else NavBarItems.withProcessingTab(saved)
-                if (scannerOn) return@map raw
-                raw.split(",")
+                val shown = if (scannerOn) raw else raw.split(",")
                     .map { it.trim() }
                     .filter { it.isNotEmpty() && it != NavBarItems.SCANNER.name }
                     .joinToString(",")
                     .ifBlank { NavBarItems.DEFAULT_RAW }
+                if (preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_PROCESSING_MOVED] == true) shown
+                else NavBarItems.processingInMiddle(shown)
             }
 
         suspend fun setBottomBarItemsRaw(raw: String) = dataStore.edit { preferences ->
             preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS] = raw
             preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING] = true
+            preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_PROCESSING_MOVED] = true
         }
 
         val startupDestination: Flow<String> = dataStore.data
