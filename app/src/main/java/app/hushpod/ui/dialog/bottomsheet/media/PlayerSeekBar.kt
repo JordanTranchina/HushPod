@@ -68,14 +68,14 @@ fun PlayerSeekBar(
     positionMsState: androidx.compose.runtime.State<Long>,
     durationMs: Long,
     playbackSpeed: Float,
-    remainingTimeDisplay: app.hushpod.RemainingTimeDisplayMode = app.hushpod.RemainingTimeDisplayMode.BOTH,
+    remainingTimeDisplay: app.hushpod.RemainingTimeDisplayMode = app.hushpod.RemainingTimeDisplayMode.ADJUSTED,
     muteWindows: List<MuteWindow>,
     adWindows: List<AdWindow>,
     onSeekToMs: (Long) -> Unit,
     onSkipAd: ((AdWindow) -> Unit)? = null,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
-    /** Chapters, so the scrub card can name the chapter you'd land in (R8). */
+    /** Chapters: a gap in the track marks each start, and the scrub card names the one you'd land in (R8). */
     chapters: List<app.hushpod.api.chapters.ResolvedChapter> = emptyList()
 ) {
     val haptic = LocalHapticFeedback.current
@@ -131,7 +131,7 @@ fun PlayerSeekBar(
     }
 
     val trackHeight by animateDpAsState(
-        targetValue = if (isDragging) 8.dp else 4.dp,
+        targetValue = if (isDragging) 8.dp else 3.dp,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "seekTrackHeight"
     )
@@ -142,6 +142,8 @@ fun PlayerSeekBar(
     val activeTrackColor = MaterialTheme.colorScheme.primary
     val inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
     val thumbColor = if (activeAd != null) MaterialTheme.colorScheme.tertiary else activeTrackColor
+
+    val chapterStarts = remember(chapters) { chapters.map { it.startMs } }
 
     val posText = DateUtils.formatElapsedTime(displayPosMs / 1000L)
     val remainingAudioMs = (durationMs - displayPosMs).coerceAtLeast(0L)
@@ -456,7 +458,16 @@ fun PlayerSeekBar(
                 val handleX = (drawFraction * w).coerceIn(0f, w)
                 // R6: every mark is clipped to the track, so marks at the ends can't square off its caps.
                 val trackPath = Path().apply {
-                    addRoundRect(RoundRect(0f, 0f, w, h, CornerRadius(h / 2f, h / 2f)))
+                    val segments = chapterTrackSegments(
+                        chapterStartsMs = chapterStarts,
+                        durationMs = durationMs,
+                        width = w,
+                        gap = 3.dp.toPx(),
+                        minSegment = 6.dp.toPx()
+                    )
+                    for ((x0, x1) in segments) {
+                        addRoundRect(RoundRect(x0, 0f, x1, h, CornerRadius(h / 2f, h / 2f)))
+                    }
                 }
                 clipPath(trackPath) {
                     drawRect(color = inactiveTrackColor, topLeft = Offset.Zero, size = Size(w, h))
@@ -512,6 +523,33 @@ fun PlayerSeekBar(
             )
         }
     }
+}
+
+/**
+ * The visible parts of the track, as left and right edges in pixels: one part for each chapter, with
+ * [gap] between them.  A chapter that would leave a part narrower than [minSegment] gets no gap, so
+ * an episode with many short chapters keeps a readable track.
+ */
+internal fun chapterTrackSegments(
+    chapterStartsMs: List<Long>,
+    durationMs: Long,
+    width: Float,
+    gap: Float,
+    minSegment: Float
+): List<Pair<Float, Float>> {
+    if (durationMs <= 0L || width <= 0f) return listOf(0f to width)
+    val segments = mutableListOf<Pair<Float, Float>>()
+    var left = 0f
+    for (startMs in chapterStartsMs.sorted()) {
+        val x = startMs.toFloat() / durationMs * width
+        val right = x - gap / 2f
+        val nextLeft = x + gap / 2f
+        if (right - left < minSegment || width - nextLeft < minSegment) continue
+        segments += left to right
+        left = nextLeft
+    }
+    segments += left to width
+    return segments
 }
 
 fun formatAdDisplayLabel(ad: AdWindow): String {
