@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import app.hushpod.automute.dsp.AdPolicyMode
+import app.hushpod.automute.dsp.AdSkipPlaybackObserver
 import app.hushpod.automute.dsp.AdWindow
 
 /**
@@ -13,6 +14,19 @@ import app.hushpod.automute.dsp.AdWindow
  */
 internal fun activeAdAt(adWindows: List<AdWindow>, positionMs: Long): AdWindow? =
     adWindows.firstOrNull { positionMs >= it.startMs && positionMs < it.endMs }
+
+/**
+ * The ad at [positionMs] that only the listener can skip.  An ad that [observer] skips by itself is
+ * not offered: with playback paused inside it, pressing Play already jumps past it.  After Undo the
+ * observer leaves that ad alone, so it is offered again.
+ */
+internal fun manualSkipAdAt(
+    adWindows: List<AdWindow>,
+    positionMs: Long,
+    observer: AdSkipPlaybackObserver
+): AdWindow? = activeAdAt(adWindows, positionMs)?.takeUnless { ad ->
+    observer.willAutoSkip(ad) && observer.getAdWindows().any { it.startMs == ad.startMs }
+}
 
 /**
  * The ads the segment row offers to skip.  With sponsor skipping off for this podcast (its own

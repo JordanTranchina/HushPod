@@ -285,6 +285,7 @@ object SettingsKeys {
         stringPreferencesKey("behavior_trim_silence_level")
     val BEHAVIOR_VOLUME_BOOST =
         booleanPreferencesKey("behavior_volume_boost")
+    val BEHAVIOR_PLAYER_SHOWS_CHAPTER_NAME = booleanPreferencesKey("behavior_player_shows_chapter_name")
     val BEHAVIOR_REMAINING_TIME_DISPLAY =
         stringPreferencesKey("behavior_remaining_time_display")
     val BEHAVIOR_KEEP_SCREEN_AWAKE =
@@ -1104,8 +1105,16 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.BEHAVIOR_REMAINING_TIME_DISPLAY]
                 runCatching { raw?.let { RemainingTimeDisplayMode.valueOf(it) } }.getOrNull()
-                    ?: RemainingTimeDisplayMode.BOTH
+                    ?: RemainingTimeDisplayMode.ADJUSTED
             }
+
+        /** The player's line under the title: the current chapter (true) or the podcast name (false). */
+        val playerShowsChapterName: Flow<Boolean> = dataStore.data
+            .map { preferences -> preferences[SettingsKeys.BEHAVIOR_PLAYER_SHOWS_CHAPTER_NAME] ?: true }
+
+        suspend fun setPlayerShowsChapterName(enabled: Boolean) = dataStore.edit { preferences ->
+            preferences[SettingsKeys.BEHAVIOR_PLAYER_SHOWS_CHAPTER_NAME] = enabled
+        }
 
         suspend fun setRemainingTimeDisplay(mode: RemainingTimeDisplayMode) = dataStore.edit { preferences ->
             preferences[SettingsKeys.BEHAVIOR_REMAINING_TIME_DISPLAY] = mode.name

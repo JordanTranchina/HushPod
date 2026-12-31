@@ -1,0 +1,5 @@
+- The player looks more like Pocket Casts: a larger cover, no drag handle, a lighter title and a thinner timeline.
+- Small gaps in the timeline show where each chapter starts.
+- The line under the title shows the current chapter. Tap the cover to change it to the podcast name.
+- After HushPod skips an ad, that line says so for a few seconds and offers Undo. Skip shows only for ads that HushPod does not skip by itself.
+- The player shows one "time left" number, without ads. You can change this in Settings, Playback.
