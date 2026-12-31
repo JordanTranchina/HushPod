@@ -37,7 +37,8 @@ fun artworkTint(seed: Int, background: Color, minContrast: Float = 3f): Color {
 fun rememberArtworkTint(
     seed: Int?,
     background: Color = UiColors.page,
-    fallback: Color = UiColors.accent
-): Color = remember(seed, background, fallback) {
-    if (seed != null && hasArtworkColor(seed)) artworkTint(seed, background) else fallback
+    fallback: Color = UiColors.accent,
+    minContrast: Float = 3f
+): Color = remember(seed, background, fallback, minContrast) {
+    if (seed != null && hasArtworkColor(seed)) artworkTint(seed, background, minContrast) else fallback
 }

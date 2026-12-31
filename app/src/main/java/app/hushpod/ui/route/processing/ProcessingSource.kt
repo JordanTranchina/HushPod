@@ -12,7 +12,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 
 /** The scan of one episode. */
 data class EpisodeScan(
@@ -23,14 +26,20 @@ data class EpisodeScan(
 
 internal fun observeEpisodeScan(context: Context, episodeId: String): Flow<EpisodeScan> {
     val dao = AutoMuteDatabase.getInstance(context.applicationContext).dao()
+    // The jobs load slowly, and a processed episode does not need them.
+    val jobsOrNull: Flow<ProcessingJobs?> = observeProcessingJobs(context.applicationContext)
+        .map<ProcessingJobs, ProcessingJobs?> { it }
+        .onStart { emit(null) }
     return combine(
         dao.observeStatus(episodeId),
         EpisodeAnalysisWorker.currentRun,
-        observeProcessingJobs(context.applicationContext),
+        jobsOrNull,
         dao.observeAdTotal(episodeId)
     ) { status, run, jobs, ads ->
-        EpisodeScan(processingState(episodeId, status, run, jobs, System.currentTimeMillis()), ads)
-    }.distinctUntilChanged().flowOn(Dispatchers.Default)
+        val state = processingState(episodeId, status, run, jobs ?: ProcessingJobs(), System.currentTimeMillis())
+        val known = jobs != null || state is ProcessingState.Running || state == ProcessingState.Done(adsChecked = true)
+        if (known) EpisodeScan(state, ads) else null
+    }.filterNotNull().distinctUntilChanged().flowOn(Dispatchers.Default)
 }
 
 internal fun observeProcessingJobs(appContext: Context): Flow<ProcessingJobs> {

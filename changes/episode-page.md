@@ -1,0 +1,2 @@
+- **Episode page**: The page now has the Pocket Casts layout, with large artwork, a round play button, and the show notes on the page.
+- **Downloaded and processed**: The episode page now shows both without a tap. Green means done. Below it, you see the download size and the number of ads that the scan found.

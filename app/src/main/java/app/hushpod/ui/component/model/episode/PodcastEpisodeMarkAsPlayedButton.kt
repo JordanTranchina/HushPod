@@ -1,26 +1,24 @@
 package app.hushpod.ui.component.model.episode
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButtonColors
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastEpisodeBundle
+import app.hushpod.ui.component.ui.UiLabeledAction
 import app.hushpod.ui.helper.LocalDatabase
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PodcastEpisodeMarkAsPlayedButton(
     bundle: PodcastEpisodeBundle,
-    colors: IconToggleButtonColors = IconButtonDefaults.filledIconToggleButtonColors()
+    tint: Color,
+    modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
     val db = LocalDatabase.current
@@ -29,10 +27,16 @@ fun PodcastEpisodeMarkAsPlayedButton(
 
     val playState = bundle.playState
 
-    FilledIconToggleButton(
-        checked = playState?.played == true,
-        onCheckedChange = {
-            if(playState == null) return@FilledIconToggleButton
+    val played = playState?.played == true
+
+    UiLabeledAction(
+        icon = if (played) Icons.Rounded.CheckCircle else Icons.Rounded.CheckCircleOutline,
+        label = stringResource(if (played) R.string.episode_mark_unplayed else R.string.episode_mark_played),
+        labelLines = 2,
+        tint = tint,
+        modifier = modifier,
+        onClick = onClick@{
+            if(playState == null) return@onClick
 
             scope.launch {
                 if(!playState.played) {
@@ -74,13 +78,6 @@ fun PodcastEpisodeMarkAsPlayedButton(
                     mediaPlayerVm.removeEpisodeFromPlaybackAndQueue(bundle.episode.id)
                 }
             }
-        },
-
-        colors = colors
-    ) {
-        Icon(
-            imageVector = if (playState?.played == true) Icons.Rounded.DoneAll else Icons.Rounded.Check,
-            contentDescription = stringResource(R.string.common_action_mark_as_played)
-        )
-    }
+        }
+    )
 }

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="episode_mark_played">Marcar como oído</string>
+    <string name="episode_mark_unplayed">Marcar no oído</string>
+    <string name="episode_queue_remove">Quitar</string>
+    <string name="episode_process">Analizar</string>
+    <string name="episode_process_waiting">En espera de análisis</string>
+    <string name="episode_words_only">Solo palabras</string>
+    <string name="episode_download_failed">Descarga fallida</string>
+    <string name="episode_view_transcript">Ver transcripción</string>
+    <string name="episode_save_to_playlist">Guardar en lista</string>
+    <string name="episode_process_again">Analizar episodio</string>
+    <string name="episode_more_actions">Más acciones</string>
+</resources>

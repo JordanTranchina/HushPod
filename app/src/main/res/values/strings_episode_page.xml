@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="episode_mark_played">Mark played</string>
+    <string name="episode_mark_unplayed">Mark unplayed</string>
+    <string name="episode_queue_remove">Remove</string>
+    <string name="episode_process">Process</string>
+    <string name="episode_process_waiting">Waiting to process</string>
+    <string name="episode_words_only">Words only</string>
+    <string name="episode_download_failed">Download failed</string>
+    <string name="episode_view_transcript">View transcript</string>
+    <string name="episode_save_to_playlist">Save to playlist</string>
+    <string name="episode_process_again">Process episode</string>
+    <string name="episode_more_actions">More actions</string>
+</resources>

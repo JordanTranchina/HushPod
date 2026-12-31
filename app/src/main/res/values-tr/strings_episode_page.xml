@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="episode_mark_played">Dinlendi işaretle</string>
+    <string name="episode_mark_unplayed">Dinlenmedi işaretle</string>
+    <string name="episode_queue_remove">Kaldır</string>
+    <string name="episode_process">Tara</string>
+    <string name="episode_process_waiting">Tarama bekliyor</string>
+    <string name="episode_words_only">Yalnızca kelimeler</string>
+    <string name="episode_download_failed">İndirme başarısız</string>
+    <string name="episode_view_transcript">Dökümü görüntüle</string>
+    <string name="episode_save_to_playlist">Listeye kaydet</string>
+    <string name="episode_process_again">Bölümü tara</string>
+    <string name="episode_more_actions">Diğer işlemler</string>
+</resources>
