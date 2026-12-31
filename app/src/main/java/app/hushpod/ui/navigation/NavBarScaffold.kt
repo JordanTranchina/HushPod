@@ -1,15 +1,24 @@
 package app.hushpod.ui.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
@@ -30,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
+import androidx.window.core.layout.WindowSizeClass
 import app.hushpod.ui.component.ui.UiColors
 import app.hushpod.ui.helper.LocalSettingsRepository
 
@@ -111,6 +121,18 @@ fun NavBarScaffold(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
+                        // In landscape the camera cutout and the three-button bar are at the sides.
+                        // The screens and the mini player stay clear of them, as the bottom bar does.
+                        if (layoutType.isBottomBar()) {
+                            Modifier
+                                .background(MaterialTheme.colorScheme.background)
+                                .windowInsetsPadding(
+                                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                                        .only(WindowInsetsSides.Horizontal)
+                                )
+                        } else Modifier
+                    )
+                    .then(
                         if (consumeNavBarInset) Modifier.consumeWindowInsets(WindowInsets.navigationBars)
                         else Modifier
                     ),
@@ -123,13 +145,35 @@ fun NavBarScaffold(
 }
 
 /**
- * R15: M3 Expressive's layout choice: the short navigation bar on phones (wide, icon beside label,
- * in landscape) and the wide navigation rail on tablets and foldables.  One place, used by both
- * [NavBarScaffold] and Main.
+ * R15: the short navigation bar on phones and the wide navigation rail on tablets and foldables.
+ * One place, used by both [NavBarScaffold] and Main.
+ *
+ * A phone in landscape keeps the portrait bar (icon above label, tabs across the full width), as in
+ * Pocket Casts, instead of M3's medium bar.
  */
 @Composable
-fun appNavigationSuiteType(): NavigationSuiteType =
-    NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+fun appNavigationSuiteType(): NavigationSuiteType {
+    val type = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+    return if (type == NavigationSuiteType.ShortNavigationBarMedium) {
+        NavigationSuiteType.ShortNavigationBarCompact
+    } else type
+}
+
+/**
+ * How many panes (list, detail) are side by side. A phone in landscape is wide enough for two, but
+ * too low: the empty detail pane then counted as an open page, which hid the bottom bar.
+ */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+fun appPaneScaffoldDirective(): PaneScaffoldDirective {
+    val info = currentWindowAdaptiveInfo()
+    return calculatePaneScaffoldDirective(info).forWindowHeight(info.windowSizeClass)
+}
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun PaneScaffoldDirective.forWindowHeight(sizeClass: WindowSizeClass): PaneScaffoldDirective =
+    if (sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)) this
+    else copy(maxHorizontalPartitions = 1, horizontalPartitionSpacerSize = 0.dp)
 
 fun NavigationSuiteType.isBottomBar(): Boolean =
     this == NavigationSuiteType.ShortNavigationBarCompact ||

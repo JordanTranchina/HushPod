@@ -261,7 +261,9 @@ fun Main(
 
     val backStack = rememberNavBackStack(initialRoute)
 
-    val listDetailNavigator = rememberListDetailPaneScaffoldNavigator<DetailPaneKey>()
+    val listDetailNavigator = rememberListDetailPaneScaffoldNavigator<DetailPaneKey>(
+        scaffoldDirective = app.hushpod.ui.navigation.appPaneScaffoldDirective()
+    )
 
     val navigationScaffoldState = rememberNavigationSuiteScaffoldState()
     val navigationScaffoldLayoutType = app.hushpod.ui.navigation.appNavigationSuiteType()
@@ -553,6 +555,7 @@ fun Main(
             ) {
                 val miniHeightSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
                 FloatingMediaPlayer(
+                    fullWidth = navigationScaffoldLayoutType.isBottomBar(),
                     hide = vm.hideFloatingMediaPlayer.value,
                     showMediaPlayerBottomSheet = vm.showMediaPlayerBottomSheet.value,
                     onMediaPlayerShownChange = {

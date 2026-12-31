@@ -125,6 +125,8 @@ val FloatingMediaPlayerBreakpoint = 600.dp
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FloatingMediaPlayer(
+    /** Phones, also in landscape: the full width above the bottom bar. False: a small card on tablets. */
+    fullWidth: Boolean = true,
     hide: Boolean = false,
     showMediaPlayerBottomSheet: Boolean = false,
     onMediaPlayerShownChange: (shown: Boolean) -> Unit,
@@ -242,7 +244,7 @@ fun FloatingMediaPlayer(
     val progressState = vm.getProgressState()
 
     BoxWithConstraints {
-        val isWide = maxWidth > FloatingMediaPlayerBreakpoint
+        val isWide = !fullWidth && maxWidth > FloatingMediaPlayerBreakpoint
         Box(
             Modifier.fillMaxSize(),
             contentAlignment = if (isWide) Alignment.BottomStart else Alignment.BottomEnd
@@ -278,7 +280,6 @@ fun FloatingMediaPlayer(
                         Modifier
                             .padding(start = 6.dp)
                             .fillMaxWidth()
-                            .widthIn(max = 500.dp)
                     }
                     ElevatedCard(
                         modifier = widthModifier
