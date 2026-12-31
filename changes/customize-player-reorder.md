@@ -1,0 +1,1 @@
+- **Customize player**: Hold any row to drag it, not only the handle at its left. Rows move as you drag, and the list scrolls when you reach the top or bottom, so an icon from the end of the list can go into the toolbar in one drag.

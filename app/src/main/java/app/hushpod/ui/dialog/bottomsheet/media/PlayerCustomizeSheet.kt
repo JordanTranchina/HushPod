@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,10 +13,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Speed
@@ -47,7 +50,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -67,7 +70,8 @@ import app.hushpod.PlayerTabConfig
 import app.hushpod.PlayerToolbarAction
 import app.hushpod.ui.component.common.SheetOverscroll
 import kotlinx.coroutines.launch
-import sh.calvin.reorderable.ReorderableColumn
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /** Toolbar order rules shared by the player and Customize player (pure, unit-tested). */
 object PlayerToolbarOrder {
@@ -146,9 +150,10 @@ internal fun playerTabLabel(id: String): String = when (id) {
 }
 
 /**
- * Customize player (I9): drag the tabs and toolbar actions into order (the same reorderable
- * library as Up Next), see the toolbar as it will look, pick how many icons show, and reset
- * everything to the defaults.
+ * Customize player (I9): drag the tabs and toolbar actions into order (by the handle, or with a
+ * long press anywhere on the row, as in Up Next; the list scrolls when a drag reaches its
+ * edge), see the toolbar as it will look, pick how many icons show, and reset everything to the
+ * defaults.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -168,10 +173,14 @@ fun PlayerCustomizeSheet(
 
     // Local copies, so a drag shows its result at once; the settings follow.
     var localTabs by remember { mutableStateOf(tabsConfig.filter { it.id != "PLAYER" }) }
-    LaunchedEffect(tabsConfig) { localTabs = tabsConfig.filter { it.id != "PLAYER" } }
+    // A save that arrives from the settings must not undo a drag that is still going on.
+    var isDragging by remember { mutableStateOf(false) }
+    LaunchedEffect(tabsConfig) {
+        if (!isDragging) localTabs = tabsConfig.filter { it.id != "PLAYER" }
+    }
     var localActions by remember { mutableStateOf(PlayerToolbarOrder.ordered(actionsOrder, availableActions)) }
     LaunchedEffect(actionsOrder, availableActions) {
-        localActions = PlayerToolbarOrder.ordered(actionsOrder, availableActions)
+        if (!isDragging) localActions = PlayerToolbarOrder.ordered(actionsOrder, availableActions)
     }
 
     fun saveTabs(updated: List<PlayerTabConfig>) {
@@ -184,6 +193,32 @@ fun PlayerCustomizeSheet(
         onUpdateActions(updated)
     }
 
+    val listState = rememberLazyListState()
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        // Keys, not indices: each section moves only within itself.
+        val tabFrom = localTabs.indexOfFirst { tabKey(it) == from.key }
+        val tabTo = localTabs.indexOfFirst { tabKey(it) == to.key }
+        val actionFrom = localActions.indexOfFirst { actionKey(it) == from.key }
+        val actionTo = localActions.indexOfFirst { actionKey(it) == to.key }
+        when {
+            tabFrom >= 0 && tabTo >= 0 -> localTabs = PlayerToolbarOrder.move(localTabs, tabFrom, tabTo)
+            actionFrom >= 0 && actionTo >= 0 ->
+                localActions = PlayerToolbarOrder.move(localActions, actionFrom, actionTo)
+            else -> return@rememberReorderableLazyListState
+        }
+        haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+    }
+    // The same for the drag handle and for a long press on the row.
+    val onDragStarted: (Offset) -> Unit = {
+        haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+        isDragging = true
+    }
+    fun onDragStopped(save: () -> Unit) {
+        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+        isDragging = false
+        save()
+    }
+
     val isDefault = localActions == PlayerToolbarOrder.ordered(PlayerToolbarOrder.DEFAULT_ACTIONS, availableActions) &&
         visibleCount == PlayerToolbarOrder.DEFAULT_VISIBLE_COUNT &&
         (listOf(PlayerTabConfig("PLAYER", true)) + localTabs) == PlayerToolbarOrder.DEFAULT_TABS
@@ -194,84 +229,83 @@ fun PlayerCustomizeSheet(
     ) {
         SheetOverscroll {
         PlayerSheetBlur()
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp)
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "Customize player",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(
-                    enabled = !isDefault,
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        saveTabs(PlayerToolbarOrder.DEFAULT_TABS.filter { it.id != "PLAYER" })
-                        saveActions(PlayerToolbarOrder.ordered(PlayerToolbarOrder.DEFAULT_ACTIONS, availableActions))
-                        scope.launch {
-                            settingsRepository.behavior.setPlayerToolbarVisibleCount(PlayerToolbarOrder.DEFAULT_VISIBLE_COUNT)
+            item(key = "header") {
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Customize player",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(
+                            enabled = !isDefault,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                saveTabs(PlayerToolbarOrder.DEFAULT_TABS.filter { it.id != "PLAYER" })
+                                saveActions(PlayerToolbarOrder.ordered(PlayerToolbarOrder.DEFAULT_ACTIONS, availableActions))
+                                scope.launch {
+                                    settingsRepository.behavior.setPlayerToolbarVisibleCount(PlayerToolbarOrder.DEFAULT_VISIBLE_COUNT)
+                                }
+                            }
+                        ) {
+                            Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Reset to default")
                         }
                     }
-                ) {
-                    Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Reset to default")
+
+                    Spacer(Modifier.height(12.dp))
+
+                    // Live preview of the toolbar.
+                    ToolbarPreview(
+                        visible = localActions.take(visibleCount),
+                        hasOverflow = true
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    SectionLabel("Tabs")
+                    Text(
+                        text = "Drag to reorder. Playing always comes first.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(6.dp))
+
+                    // Playing: pinned first, can't be hidden.
+                    CustomizeRow(
+                        label = playerTabLabel("PLAYER"),
+                        supporting = "Always shown",
+                        leading = {
+                            Icon(
+                                Icons.Rounded.PushPin,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    )
                 }
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            // Live preview of the toolbar.
-            ToolbarPreview(
-                visible = localActions.take(visibleCount),
-                hasOverflow = true
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            SectionLabel("Tabs")
-            Text(
-                text = "Drag to reorder. Playing always comes first.",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(6.dp))
-
-            // Playing: pinned first, can't be hidden.
-            CustomizeRow(
-                label = playerTabLabel("PLAYER"),
-                supporting = "Always shown",
-                leading = {
-                    Icon(
-                        Icons.Rounded.PushPin,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-            )
-
-            ReorderableColumn(
-                list = localTabs,
-                onSettle = { from, to ->
-                    saveTabs(PlayerToolbarOrder.move(localTabs, from, to))
-                },
-                onMove = { haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) },
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) { _, tab, isDragging ->
-                key(tab.id) {
-                    ReorderableItem {
-                        val label = playerTabLabel(tab.id)
-                        CustomizeRow(
-                            label = label,
-                            supporting = if (tab.visible) "Shown" else "Hidden",
-                            dragging = isDragging,
-                            modifier = Modifier.toggleable(
+            items(localTabs, key = ::tabKey) { tab ->
+                ReorderableItem(reorderState, key = tabKey(tab)) { dragging ->
+                    val label = playerTabLabel(tab.id)
+                    val saveOrder = { onDragStopped { saveTabs(localTabs) } }
+                    CustomizeRow(
+                        label = label,
+                        supporting = if (tab.visible) "Shown" else "Hidden",
+                        dragging = dragging,
+                        modifier = Modifier
+                            .longPressDraggableHandle(onDragStarted = onDragStarted, onDragStopped = saveOrder)
+                            .toggleable(
                                 value = tab.visible,
                                 role = Role.Switch,
                                 onValueChange = { checked ->
@@ -279,105 +313,98 @@ fun PlayerCustomizeSheet(
                                     saveTabs(localTabs.map { if (it.id == tab.id) it.copy(visible = checked) else it })
                                 }
                             ),
-                            leading = {
-                                DragHandleIcon(
-                                    description = "Reorder $label",
-                                    modifier = Modifier.draggableHandle(
-                                        onDragStarted = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                                        },
-                                        onDragStopped = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                        }
-                                    )
+                        leading = {
+                            DragHandleIcon(
+                                description = "Reorder $label",
+                                modifier = Modifier.draggableHandle(
+                                    onDragStarted = onDragStarted,
+                                    onDragStopped = saveOrder
                                 )
-                            },
-                            trailing = { Switch(checked = tab.visible, onCheckedChange = null) }
+                            )
+                        },
+                        trailing = { Switch(checked = tab.visible, onCheckedChange = null) }
+                    )
+                }
+            }
+
+            item(key = "toolbar-header") {
+                Column {
+                    Spacer(Modifier.height(12.dp))
+                    HorizontalDivider()
+                    Spacer(Modifier.height(12.dp))
+
+                    // R17: choose how many actions show in the toolbar before the ⋯ menu.
+                    SectionLabel("Toolbar")
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Visible icons",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.weight(1f)
                         )
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(12.dp))
-            HorizontalDivider()
-            Spacer(Modifier.height(12.dp))
-
-            // R17: choose how many actions show in the toolbar before the ⋯ menu.
-            SectionLabel("Toolbar")
-            Spacer(Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Visible icons",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                app.hushpod.ui.component.common.ConnectedSingleChoiceGroup(
-                    options = listOf(3, 4, 5),
-                    selected = visibleCount,
-                    onSelect = { n ->
-                        scope.launch { settingsRepository.behavior.setPlayerToolbarVisibleCount(n) }
-                    },
-                    modifier = Modifier.width(156.dp)
-                ) { n ->
-                    Text("$n")
-                }
-            }
-            Text(
-                text = "Drag to reorder. The rest are in the ⋯ menu.",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.height(8.dp))
-
-            ReorderableColumn(
-                list = localActions,
-                onSettle = { from, to ->
-                    saveActions(PlayerToolbarOrder.move(localActions, from, to))
-                },
-                onMove = { haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) },
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) { idx, action, isDragging ->
-                key(action) {
-                    ReorderableItem {
-                        val inToolbar = idx < visibleCount
-                        CustomizeRow(
-                            label = action.uiLabel(),
-                            supporting = if (inToolbar) "In the toolbar" else "In the ⋯ menu",
-                            supportingHighlighted = inToolbar,
-                            dragging = isDragging,
-                            leading = {
-                                DragHandleIcon(
-                                    description = "Reorder ${action.uiLabel()}",
-                                    modifier = Modifier.draggableHandle(
-                                        onDragStarted = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                                        },
-                                        onDragStopped = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                        }
-                                    )
-                                )
+                        app.hushpod.ui.component.common.ConnectedSingleChoiceGroup(
+                            options = listOf(3, 4, 5),
+                            selected = visibleCount,
+                            onSelect = { n ->
+                                scope.launch { settingsRepository.behavior.setPlayerToolbarVisibleCount(n) }
                             },
-                            trailing = {
-                                Icon(
-                                    imageVector = action.previewIcon(),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        )
+                            modifier = Modifier.width(156.dp)
+                        ) { n ->
+                            Text("$n")
+                        }
                     }
+                    Text(
+                        text = "Drag to reorder. The rest are in the ⋯ menu.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            itemsIndexed(localActions, key = { _, action -> actionKey(action) }) { idx, action ->
+                ReorderableItem(reorderState, key = actionKey(action)) { dragging ->
+                    val inToolbar = idx < visibleCount
+                    val saveOrder = { onDragStopped { saveActions(localActions) } }
+                    CustomizeRow(
+                        label = action.uiLabel(),
+                        supporting = if (inToolbar) "In the toolbar" else "In the ⋯ menu",
+                        supportingHighlighted = inToolbar,
+                        dragging = dragging,
+                        modifier = Modifier.longPressDraggableHandle(
+                            onDragStarted = onDragStarted,
+                            onDragStopped = saveOrder
+                        ),
+                        leading = {
+                            DragHandleIcon(
+                                description = "Reorder ${action.uiLabel()}",
+                                modifier = Modifier.draggableHandle(
+                                    onDragStarted = onDragStarted,
+                                    onDragStopped = saveOrder
+                                )
+                            )
+                        },
+                        trailing = {
+                            Icon(
+                                imageVector = action.previewIcon(),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    )
+                }
+            }
         }
         }
     }
 }
+
+private fun tabKey(tab: PlayerTabConfig): String = "tab:${tab.id}"
+
+private fun actionKey(action: PlayerToolbarAction): String = "action:${action.name}"
 
 @Composable
 private fun SectionLabel(text: String) {
