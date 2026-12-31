@@ -1,0 +1,1 @@
+- **Processing tab**: The tab is now in the middle of the bottom bar. A bar that you changed keeps its tabs, and you can still move them in Settings > Appearance > Navigation.

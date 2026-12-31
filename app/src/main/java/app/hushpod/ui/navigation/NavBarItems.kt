@@ -49,8 +49,8 @@ enum class NavBarItems(
     companion object {
         const val MAX_ITEMS = 6
 
-        /** The Pocket Casts tabs, in the Pocket Casts order, with Processing before Profile. */
-        val DEFAULT_ITEMS = listOf(HOME, LIBRARY, DISCOVER, UP_NEXT, PROCESSING, PROFILE)
+        /** The Pocket Casts tabs, in the Pocket Casts order, with Processing in the middle. */
+        val DEFAULT_ITEMS = listOf(HOME, LIBRARY, PROCESSING, DISCOVER, UP_NEXT, PROFILE)
         val DEFAULT_RAW = serializeList(DEFAULT_ITEMS)
 
         fun parseList(raw: String): kotlin.collections.List<NavBarItems> {
@@ -61,15 +61,25 @@ enum class NavBarItems(
         }
 
         /**
-         * Adds Processing to a bar that was saved before that tab existed: before Profile, or last.
+         * Adds Processing, in the middle, to a bar that was saved before that tab existed.
          * A full bar stays as it is.
          */
         fun withProcessingTab(raw: String): String {
-            val names = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            val names = names(raw)
             if (PROCESSING.name in names || names.size >= MAX_ITEMS) return raw
-            val index = names.indexOf(PROFILE.name).takeIf { it >= 0 } ?: names.size
-            return (names.take(index) + PROCESSING.name + names.drop(index)).joinToString(",")
+            return processingInMiddle((names + PROCESSING.name).joinToString(","))
         }
+
+        /** Moves Processing to the middle: the third of five or six tabs. Adds and removes no tab. */
+        fun processingInMiddle(raw: String): String {
+            val names = names(raw)
+            if (PROCESSING.name !in names) return raw
+            val others = names - PROCESSING.name
+            val middle = others.size / 2
+            return (others.take(middle) + PROCESSING.name + others.drop(middle)).joinToString(",")
+        }
+
+        private fun names(raw: String) = raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }
 
         fun serializeList(items: kotlin.collections.List<NavBarItems>): String {
             return items.distinct().take(MAX_ITEMS).joinToString(",") { it.name }
