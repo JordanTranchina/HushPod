@@ -89,12 +89,16 @@ class ProcessingSectionsTest {
         assertEquals(ProcessingState.Failed("x"), state(status(ReadinessBadge.NOT_PROCESSED, error = "x")))
         assertEquals(ProcessingState.Failed("x"), state(status(ReadinessBadge.WORD_MUTE_READY, 100, "x")))
         assertEquals(ProcessingState.Done(adsChecked = false), state(status(ReadinessBadge.WORD_MUTE_READY, 100)))
+        assertEquals(
+            ProcessingState.Failed("AI models missing."),
+            state(status(ReadinessBadge.NOT_PROCESSED, error = "[Starting] IllegalStateException: AI models missing."))
+        )
         assertNull(state(status(ReadinessBadge.NOT_PROCESSED)))
         assertNull(state(null))
     }
 
     @Test
-    fun `processed episodes are grouped by podcast, the newest result first`() {
+    fun `processed episodes are one list, the newest result first`() {
         fun episode(id: String, origin: String) = ProcessingEpisode(id, "Episode $id", origin, "Podcast $origin", null, 0L)
         val sections = buildProcessingSections(
             episodes = listOf(episode("a", "p"), episode("b", "q"), episode("c", "p")),
@@ -108,9 +112,16 @@ class ProcessingSectionsTest {
             ads = mapOf("a" to EpisodeAdTotal("a", 2, 60_000L), "c" to EpisodeAdTotal("c", 3, 90_000L)),
             nowMs = now
         )
-        assertEquals(listOf("p", "q"), sections.processed.map { it.origin })
-        assertEquals(listOf("c", "a"), sections.processed.first().episodes.map { it.episode.id })
-        assertEquals(listOf(5, 0), sections.processed.map { it.adCount })
+        assertEquals(listOf("c", "b", "a"), sections.processed.map { it.episode.id })
+        assertEquals(listOf(3, 0, 2), sections.processed.map { it.adCount })
         assertTrue(sections.running.isEmpty() && sections.waiting.isEmpty() && sections.failed.isEmpty())
+    }
+
+    @Test
+    fun `the length of the ads has seconds`() {
+        assertEquals("45s", formatAdTime(45_000L))
+        assertEquals("3m", formatAdTime(180_000L))
+        assertEquals("3m 42s", formatAdTime(222_000L))
+        assertEquals("1h 5m", formatAdTime(3_900_000L))
     }
 }

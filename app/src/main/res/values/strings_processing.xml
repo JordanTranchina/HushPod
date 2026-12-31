@@ -17,8 +17,10 @@
     <string name="processing_retry">Try %1$s again</string>
     <string name="processing_empty_title">Nothing is processed yet</string>
     <string name="processing_empty_text">HushPod looks for ads in an episode after the download. The episodes then show here.</string>
-    <string name="processing_show_episodes">Show the episodes</string>
-    <string name="processing_hide_episodes">Hide the episodes</string>
+    <string name="processing_scan_label">Ad scan</string>
+    <string name="processing_ads_label">Ads</string>
+    <string name="processing_scan_done">Processed</string>
+    <string name="processing_scan_not_done">Not processed</string>
     <plurals name="processing_ads">
         <item quantity="one">%1$d ad</item>
         <item quantity="other">%1$d ads</item>

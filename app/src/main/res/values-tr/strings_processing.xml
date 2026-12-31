@@ -17,8 +17,10 @@
     <string name="processing_retry">%1$s için yeniden dene</string>
     <string name="processing_empty_title">Henüz taranan bir şey yok</string>
     <string name="processing_empty_text">HushPod, indirmeden sonra bölümdeki reklamları arar. Bölümler daha sonra burada görünür.</string>
-    <string name="processing_show_episodes">Bölümleri göster</string>
-    <string name="processing_hide_episodes">Bölümleri gizle</string>
+    <string name="processing_scan_label">Reklam taraması</string>
+    <string name="processing_ads_label">Reklamlar</string>
+    <string name="processing_scan_done">Tarandı</string>
+    <string name="processing_scan_not_done">Taranmadı</string>
     <plurals name="processing_ads">
         <item quantity="one">%1$d reklam</item>
         <item quantity="other">%1$d reklam</item>

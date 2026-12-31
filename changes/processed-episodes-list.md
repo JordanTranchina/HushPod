@@ -1,0 +1,3 @@
+- **Processing tab**: Processed episodes now show as one list, with the newest result first. They are no longer grouped by podcast.
+- **Bottom bar**: A long tab name now stays on one line.
+- **Download details**: The sheet that opens from the download button now shows if the episode is processed, and how many ads the scan found and their length.

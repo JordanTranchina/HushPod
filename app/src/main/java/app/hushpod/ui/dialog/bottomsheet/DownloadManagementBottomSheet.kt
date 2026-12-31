@@ -11,6 +11,8 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.DataUsage
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -30,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.hushpod.R
 import app.hushpod.api.db.model.PodcastEpisodeBundle
 import app.hushpod.api.db.model.PodcastEpisodeDownloadState
@@ -40,6 +44,11 @@ import app.hushpod.ui.component.common.SheetOverscroll
 import app.hushpod.ui.formatFileSize
 import app.hushpod.ui.formatPubDate
 import app.hushpod.ui.helper.LocalDatabase
+import app.hushpod.ui.route.processing.EpisodeScan
+import app.hushpod.ui.route.processing.ProcessingState
+import app.hushpod.ui.route.processing.adsText
+import app.hushpod.ui.route.processing.observeEpisodeScan
+import app.hushpod.ui.route.processing.stateText
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -53,7 +62,8 @@ fun DownloadManagementBottomSheet(
     val context = LocalContext.current
     val db = LocalDatabase.current
 
-    val sheetState = rememberModalBottomSheetState()
+    // With a half open state, Back only makes the sheet smaller and does not close it.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val cachedBundle = remember { mutableStateOf(bundle) }
     LaunchedEffect(bundle) {
@@ -76,6 +86,10 @@ fun DownloadManagementBottomSheet(
         val hasDesktopUrl = remember(context) {
             app.hushpod.automute.engine.HushCastPrefs.isWorkerActive(context)
         }
+
+        val episodeId = cachedBundle.episode.id
+        val scan by remember(context, episodeId) { observeEpisodeScan(context, episodeId) }
+            .collectAsStateWithLifecycle(null)
 
         LazyColumn(
             Modifier.fillMaxWidth(),
@@ -117,6 +131,8 @@ fun DownloadManagementBottomSheet(
                                 )
                             )
                         }
+
+                        scan?.let { addScan(it) }
                     }
                 )
             }
@@ -192,5 +208,34 @@ fun DownloadManagementBottomSheet(
             }
         }
         }
+    }
+}
+
+/** If the episode is processed, and the ads that the scan found. */
+@Composable
+private fun MutableList<DetailsListItemModel>.addScan(scan: EpisodeScan) {
+    val notDone = stringResource(R.string.processing_scan_not_done)
+    add(
+        DetailsListItemModel(
+            icon = Icons.Rounded.GraphicEq,
+            label = R.string.processing_scan_label,
+            value = when (val state = scan.state) {
+                null -> notDone
+                is ProcessingState.Running -> stateText(state)
+                is ProcessingState.Waiting, is ProcessingState.Failed -> "$notDone · ${stateText(state)}"
+                is ProcessingState.Done -> stringResource(
+                    if (state.adsChecked) R.string.processing_scan_done else R.string.processing_words_only
+                )
+            }
+        )
+    )
+    if ((scan.state as? ProcessingState.Done)?.adsChecked == true) {
+        add(
+            DetailsListItemModel(
+                icon = Icons.Rounded.Campaign,
+                label = R.string.processing_ads_label,
+                value = adsText(scan.ads?.adCount ?: 0, scan.ads?.totalMs ?: 0L)
+            )
+        )
     }
 }

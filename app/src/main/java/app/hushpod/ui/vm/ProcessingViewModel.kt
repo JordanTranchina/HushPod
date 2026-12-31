@@ -1,24 +1,19 @@
 package app.hushpod.ui.vm
 
 import android.content.Context
-import android.os.BatteryManager
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.WorkInfo
-import androidx.work.WorkManager
 import app.hushpod.api.db.AppDatabase
 import app.hushpod.automute.storage.AutoMuteDatabase
 import app.hushpod.automute.worker.EpisodeAnalysisWorker
 import app.hushpod.background.HushCastEngineBridge
-import app.hushpod.background.worker.PodcastEpisodeDownloadWorker
 import app.hushpod.ui.hushcast.HushCastAnalyze
-import app.hushpod.ui.route.processing.ProcessingJobs
 import app.hushpod.ui.route.processing.ProcessingSections
 import app.hushpod.ui.route.processing.buildProcessingSections
+import app.hushpod.ui.route.processing.observeProcessingJobs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -48,24 +43,7 @@ class ProcessingViewModel(
         .map { list -> list.associateBy { it.episodeId } }
         .shareIn(viewModelScope, whileShown, replay = 1)
 
-    private val jobs: Flow<ProcessingJobs> = WorkManager.getInstance(appContext).let { workManager ->
-        combine(
-            workManager.getWorkInfosByTagFlow(EpisodeAnalysisWorker.ANALYSIS_QUEUE_NAME),
-            workManager.getWorkInfosByTagFlow(PodcastEpisodeDownloadWorker::class.java.name)
-        ) { analysis, downloads ->
-            val charging = appContext.getSystemService(BatteryManager::class.java)?.isCharging == true
-            ProcessingJobs(
-                analysis = analysis
-                    .filter { EpisodeAnalysisWorker.REALIGN_TAG !in it.tags }
-                    .unfinishedByEpisode("episode:") {
-                        it.state != WorkInfo.State.RUNNING && it.constraints.requiresCharging() && !charging
-                    },
-                downloads = downloads.unfinishedByEpisode(PodcastEpisodeDownloadWorker.EPISODE_TAG_PREFIX) {
-                    it.state == WorkInfo.State.RUNNING
-                }
-            )
-        }.distinctUntilChanged().shareIn(viewModelScope, whileShown, replay = 1)
-    }
+    private val jobs = observeProcessingJobs(appContext).shareIn(viewModelScope, whileShown, replay = 1)
 
     private val episodes = combine(statuses, jobs) { statuses, jobs -> statuses.keys + jobs.analysis.keys }
         .distinctUntilChanged()
@@ -97,14 +75,4 @@ class ProcessingViewModel(
             HushCastAnalyze.retryHeldCheck(appContext, db, episodeId, HushCastEngineBridge.defaultActionMode)
         }
     }
-
-    private fun List<WorkInfo>.unfinishedByEpisode(
-        tagPrefix: String,
-        value: (WorkInfo) -> Boolean
-    ): Map<String, Boolean> = filter { !it.state.isFinished }
-        .mapNotNull { info ->
-            val tag = info.tags.firstOrNull { it.startsWith(tagPrefix) } ?: return@mapNotNull null
-            tag.removePrefix(tagPrefix) to value(info)
-        }
-        .toMap()
 }
