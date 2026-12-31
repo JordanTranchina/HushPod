@@ -1,0 +1,2 @@
+- **Landscape**: The mini player now has the full width of the screen, and the tab bar stays visible.
+- **Landscape**: The lists no longer go behind the camera cutout.
