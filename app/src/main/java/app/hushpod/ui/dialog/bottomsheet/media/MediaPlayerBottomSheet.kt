@@ -254,7 +254,10 @@ fun MediaPlayerBottomSheet(
 
     val enableArtworkColors by settingsRepository.appearance.enableArtworkColors.collectAsStateWithLifecycle(initialValue = true)
     val remainingTimeDisplay by settingsRepository.behavior.remainingTimeDisplay.collectAsStateWithLifecycle(
-        initialValue = app.hushpod.RemainingTimeDisplayMode.BOTH
+        initialValue = app.hushpod.RemainingTimeDisplayMode.ADJUSTED
+    )
+    val showChapterName by settingsRepository.behavior.playerShowsChapterName.collectAsStateWithLifecycle(
+        initialValue = true
     )
     val adjustRemainingForSpeed = remainingTimeDisplay != app.hushpod.RemainingTimeDisplayMode.RAW
     val setupCompleted by settingsRepository.hushCast.setupCompleted.collectAsStateWithLifecycle(initialValue = false)
@@ -713,6 +716,8 @@ fun MediaPlayerBottomSheet(
                     // Read here, so that a frame of the fade recomposes the sheet but not what is in it.
                     containerColor = sheetBackground.value,
                     contentColor = MaterialTheme.colorScheme.onSurface,
+                    // No handle: its 48 dp go to the artwork. A swipe down on the page still closes it.
+                    dragHandle = null,
                     onDismissRequest = onDismiss
                 ) {
                     inner()
@@ -2009,22 +2014,14 @@ fun MediaPlayerBottomSheet(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.SpaceBetween
                                         ) {
-                                            androidx.compose.foundation.layout.BoxWithConstraints(
+                                            Box(
                                                 modifier = Modifier
                                                     .weight(1f)
                                                     .fillMaxWidth()
                                             ) {
-                                            // R7: the artwork takes the room the text below leaves, instead of a fixed 300 dp.
-                                            val reservedForText = if (compactLayout) 110.dp else 200.dp
-                                            val fittedArt = minOf(maxWidth, maxHeight - reservedForText)
-                                                .coerceIn(if (compactLayout) 96.dp else 160.dp, 420.dp)
                                             Column(
                                                 modifier = Modifier.fillMaxSize(),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                // Nearer to the tabs than to the seek bar.
-                                                verticalArrangement = Arrangement.spacedBy(
-                                                    0.dp, androidx.compose.ui.BiasAlignment.Vertical(-0.6f)
-                                                )
+                                                horizontalAlignment = Alignment.CenterHorizontally
                                             ) {
                                                 AnimatedVisibility(
                                                     visible = isCastingExternal,
@@ -2035,10 +2032,18 @@ fun MediaPlayerBottomSheet(
                                                 }
 
                                                 // Artwork with chapter image cross-fade & link button (C3) + swipe-up for Up Next (M4)
+                                                // The artwork takes exactly the room that the text below leaves. Spare height goes
+                                                // above it, so the title stays close to the artwork.
+                                                BoxWithConstraints(
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .fillMaxWidth(),
+                                                    contentAlignment = androidx.compose.ui.BiasAlignment(0f, 0.6f)
+                                                ) {
+                                                val artSize = minOf(maxWidth, maxHeight, 420.dp)
                                                 Box(
                                                     contentAlignment = Alignment.Center
                                                 ) {
-                                                    val artSize = fittedArt
                                                     val artUri = currentChapter?.imageUrl?.takeIf { it.isNotBlank() }
                                                         ?: vm.mediaMetadata?.artworkUri?.toString()
                                                     val isWaitingForFiltering = HushCastEngineBridge.waitingForFilteringEpisodeId
@@ -2066,7 +2071,18 @@ fun MediaPlayerBottomSheet(
                                                         }
                                                     } else Modifier
                                                     Box(
-                                                        modifier = Modifier.size(artSize).then(artSharedMod),
+                                                        modifier = Modifier
+                                                            .size(artSize)
+                                                            .then(artSharedMod)
+                                                            .tapToSwitchSubtitle(
+                                                                enabled = currentChapter != null,
+                                                                label = if (showChapterName) "Show podcast name" else "Show chapter name"
+                                                            ) {
+                                                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                                                scope.launch {
+                                                                    settingsRepository.behavior.setPlayerShowsChapterName(!showChapterName)
+                                                                }
+                                                            },
                                                         contentAlignment = Alignment.Center
                                                     ) {
                                                         AnimatedContent(
@@ -2112,6 +2128,7 @@ fun MediaPlayerBottomSheet(
                                                         }
                                                     }
                                                 }
+                                                }
 
                                                 vm.playerError?.let { errMsg ->
                                                     Spacer(Modifier.height(8.dp))
@@ -2154,7 +2171,11 @@ fun MediaPlayerBottomSheet(
                                                 } else Modifier
                                                 Text(
                                                     text = vm.mediaMetadata?.title?.toString() ?: "",
-                                                    style = UiText.pageTitle.copy(fontSize = 20.sp, lineHeight = 26.sp),
+                                                    style = UiText.pageTitle.copy(
+                                                        fontSize = 20.sp,
+                                                        lineHeight = 24.sp,
+                                                        fontWeight = FontWeight.Medium
+                                                    ),
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
                                                     // R7: centered like the podcast name and chapter row below it.
@@ -2162,28 +2183,6 @@ fun MediaPlayerBottomSheet(
                                                     modifier = Modifier.fillMaxWidth().then(titleSharedMod)
                                                 )
 
-                                                Spacer(Modifier.height(6.dp))
-
-                                                // Podcast name + single-line streaming notice (I11)
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.Center,
-                                                    modifier = Modifier
-                                                        .clickable(enabled = onOpenPodcast != null && vm.metadataOrigin != null) {
-                                                            val origin = vm.metadataOrigin
-                                                            if (onOpenPodcast != null && origin != null) {
-                                                                dismissGracefully { onOpenPodcast(origin) }
-                                                            }
-                                                        }
-                                                ) {
-                                                    Text(
-                                                        text = vm.mediaMetadata?.artist?.toString() ?: "",
-                                                        style = UiText.label,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                        maxLines = 1,
-                                                        overflow = TextOverflow.Ellipsis
-                                                    )
-                                                }
                                                 // Item 14: hidden once the file is on the phone (the stream
                                                 // item is swapped for the file a moment later).
                                                 if (vm.mediaSourceType is SourceTypeState.Streaming && !downloadBannerDismissedForEp && !isDownloaded) {
@@ -2240,18 +2239,22 @@ fun MediaPlayerBottomSheet(
                                                     }
                                                 }
 
-                                                // C2 / Segment row: chapters + inline sponsor skip / undo
-                                                SegmentNavigationLine(
-                                                    chapters = resolvedChapters,
-                                                    currentChapter = currentChapter,
-                                                    currentIndex = currentChapterIndex,
-                                                    skippedStarts = skippedChapterStarts,
+                                                // Chapter or podcast name (a tap on the artwork switches it); ad messages take its place.
+                                                PlayerSubtitleSlot(
+                                                    podcastName = vm.mediaMetadata?.artist?.toString() ?: "",
+                                                    onOpenPodcast = vm.metadataOrigin?.let { origin ->
+                                                        onOpenPodcast?.let { open -> { dismissGracefully { open(origin) } } }
+                                                    },
+                                                    chapterName = currentChapter?.title?.takeIf { showChapterName && it.isNotBlank() },
+                                                    onOpenChapters = {
+                                                        if (MediaPlayerTab.CHAPTERS in visibleTabs) {
+                                                            chaptersScrollTargetIndex = currentChapterIndex.takeIf { it >= 0 }
+                                                            selectedTab = MediaPlayerTab.CHAPTERS
+                                                        }
+                                                    },
                                                     adWindows = sponsorRowAdWindows,
                                                     activeUndo = activeUndoEvent,
                                                     positionMsState = livePosState,
-                                                    speed = vm.speed,
-                                                    adjustForSpeed = adjustRemainingForSpeed,
-                                                    onSeekToMs = { vm.seek(it) },
                                                     onSkipAd = { ad ->
                                                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                                                         vm.seek(ad.endMs)
@@ -2262,12 +2265,6 @@ fun MediaPlayerBottomSheet(
                                                         HushCastEngineBridge.revertSavingsForAdStart(context, undo.adWindow.startMs)
                                                         vm.seek(undo.adWindow.startMs)
                                                         HushCastEngineBridge.clearPendingUndo()
-                                                    },
-                                                    onOpenChaptersTab = {
-                                                        if (MediaPlayerTab.CHAPTERS in visibleTabs) {
-                                                            chaptersScrollTargetIndex = currentChapterIndex.takeIf { it >= 0 }
-                                                            selectedTab = MediaPlayerTab.CHAPTERS
-                                                        }
                                                     }
                                                 )
                                             }
@@ -2879,7 +2876,7 @@ fun MediaPlayerBottomSheet(
     }
 }
 
-private fun formatSegmentMmSs(ms: Long): String {
+internal fun formatSegmentMmSs(ms: Long): String {
     val totalSec = (ms / 1000L).coerceAtLeast(0L)
     return "${totalSec / 60L}:${(totalSec % 60L).toString().padStart(2, '0')}"
 }
@@ -2903,7 +2900,7 @@ private fun SegmentNavigationLine(
     onOpenChaptersTab: () -> Unit
 ) {
     val activeAd by remember(adWindows) {
-        derivedStateOf { activeAdAt(adWindows, positionMsState.value) }
+        derivedStateOf { manualSkipAdAt(adWindows, positionMsState.value, HushCastEngineBridge.adSkipObserver) }
     }
 
     val hasChapters = chapters.isNotEmpty() && currentChapter != null
@@ -3690,7 +3687,7 @@ private fun PlayerActionToolbar(
                 start = horizontalPadding,
                 end = horizontalPadding,
                 top = if (compact) 0.dp else 8.dp,
-                bottom = if (compact) 4.dp else 14.dp
+                bottom = if (compact) 4.dp else 6.dp
             )
             .background(UiColors.foreground.copy(alpha = 0.1f), UiRadius.card)
             .heightIn(min = if (compact) 48.dp else 56.dp)

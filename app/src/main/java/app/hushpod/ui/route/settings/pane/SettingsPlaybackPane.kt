@@ -312,7 +312,7 @@ fun SettingsPlaybackPane(
                 }
                 row { pos ->
                     val remainingMode = vm.repository.behavior.remainingTimeDisplay.collectAsState(
-                        app.hushpod.RemainingTimeDisplayMode.BOTH
+                        app.hushpod.RemainingTimeDisplayMode.ADJUSTED
                     )
                     val showPicker = remember { mutableStateOf(false) }
 
