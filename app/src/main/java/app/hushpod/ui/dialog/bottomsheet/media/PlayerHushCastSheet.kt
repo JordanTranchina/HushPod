@@ -1,5 +1,7 @@
 package app.hushpod.ui.dialog.bottomsheet.media
 
+import app.hushpod.automute.storage.observeOfferedPodcastAdPolicy
+import app.hushpod.Features
 import app.hushpod.ui.theme.expressiveMenuShape
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
@@ -131,7 +133,7 @@ fun PlayerHushCastSheet(
 
     val globalAdPolicy by settingsRepository.hushCast.adPolicyMode.collectAsStateWithLifecycle(initialValue = AdPolicyMode.AUTO_SKIP)
     val podcastAdPolicyEntity by remember(origin) {
-        autoMuteDb.dao().observePodcastAdPolicy(origin)
+        autoMuteDb.dao().observeOfferedPodcastAdPolicy(origin)
     }.collectAsStateWithLifecycle(initialValue = null)
     val adPolicy = remember(podcastAdPolicyEntity?.policyMode, globalAdPolicy) {
         podcastAdPolicyEntity?.policyMode?.let { runCatching { AdPolicyMode.valueOf(it) }.getOrNull() }
@@ -160,6 +162,8 @@ fun PlayerHushCastSheet(
     val skipCustomUri by settingsRepository.hushCast.sponsorSkipSoundUri.collectAsStateWithLifecycle(initialValue = null)
 
     var showMoreOptions by remember { mutableStateOf(false) }
+    val adsDetected = "${adSegments.size} ${if (adSegments.size == 1) "ad" else "ads"} detected"
+    val isProcessed = badge == ReadinessBadge.READY
 
     val hasWordMutingOverride = podcastWordMuting != null || podcastLevel != null
     val hasAdPolicyOverride = podcastAdPolicyEntity != null
@@ -334,7 +338,8 @@ fun PlayerHushCastSheet(
                     val workerActive = remember(context) {
                         app.hushpod.automute.engine.HushCastPrefs.isWorkerActive(context)
                     }
-                    TextButton(
+                    val stagesOffered = Features.OWN_WORKER || Features.CLOUD
+                    if (stagesOffered) TextButton(
                         onClick = { showAdvancedReprocess = !showAdvancedReprocess },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -346,7 +351,7 @@ fun PlayerHushCastSheet(
                         )
                     }
                     AnimatedVisibility(
-                        visible = showAdvancedReprocess,
+                        visible = stagesOffered && showAdvancedReprocess,
                         enter = app.hushpod.ui.theme.AppMotion.expandVerticallyIn(),
                         exit = app.hushpod.ui.theme.AppMotion.shrinkVerticallyOut()
                     ) {
@@ -491,9 +496,9 @@ fun PlayerHushCastSheet(
                 val epFilterLabel = when {
                     episodeOverride?.wordMutingEnabled == false -> "Off (this episode)"
                     episodeOverride?.filterLevel != null -> activeLevels.level(episodeOverride.filterLevel)
-                    else -> "Use station / podcast default"
+                    else -> "Use default"
                 }
-                Row(
+                if (Features.WORD_MUTING) Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 4.dp),
@@ -516,7 +521,7 @@ fun PlayerHushCastSheet(
                             onDismissRequest = { epMenuOpen = false }
                         ) {
                             androidx.compose.material3.DropdownMenuItem(
-                                text = { Text("Use station / podcast default") },
+                                text = { Text("Use default") },
                                 onClick = {
                                     epMenuOpen = false
                                     HushCastEngineBridge.updateEpisodeAudioOverride(episodeId) {
@@ -594,11 +599,17 @@ fun PlayerHushCastSheet(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(
-                        text = "Sponsor skipping (this episode)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Sponsor skipping (this episode)",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        if (isProcessed) Text(
+                            text = adsDetected,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     androidx.compose.foundation.layout.Box {
                         OutlinedButton(onClick = { epAdMenuOpen = true }) {
                             Text(epAdLabel, maxLines = 1)
@@ -610,7 +621,7 @@ fun PlayerHushCastSheet(
                             onDismissRequest = { epAdMenuOpen = false }
                         ) {
                             listOf(
-                                null to "Use station / podcast default",
+                                null to "Use default",
                                 AdPolicyMode.AUTO_SKIP to "Auto-skip",
                                 AdPolicyMode.MARK_ONLY to "Mark only",
                                 AdPolicyMode.OFF to "Off"
@@ -658,7 +669,7 @@ fun PlayerHushCastSheet(
                             onDismissRequest = { epSpeedMenuOpen = false }
                         ) {
                             listOf<Pair<Float?, String>>(
-                                null to "Use station / podcast default",
+                                null to "Use default",
                                 1.0f to "1.0×",
                                 1.25f to "1.25×",
                                 1.5f to "1.5×",
@@ -691,7 +702,7 @@ fun PlayerHushCastSheet(
 
             // I10: these two switches save an override for this podcast only; say so, and offer a
             // way back to the global setting.
-            Row(
+            if (Features.WORD_MUTING || Features.PODCAST_AD_SETTINGS) Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -721,7 +732,7 @@ fun PlayerHushCastSheet(
             }
 
             // Word muting for this podcast: default, off, or its own profanity level (1.0.45).
-            run {
+            if (Features.WORD_MUTING) run {
                 val levels = app.hushpod.ui.route.settings.pane.FilterLabels
                 val offHere = podcastWordMuting == false
                 val currentLabel = when {
@@ -817,7 +828,7 @@ fun PlayerHushCastSheet(
             }
 
             // Sponsor skipping switch naming sponsor count
-            Row(
+            if (Features.PODCAST_AD_SETTINGS) Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .toggleable(
@@ -850,7 +861,7 @@ fun PlayerHushCastSheet(
                     Text("Sponsor skipping", style = MaterialTheme.typography.titleMedium)
                     Text(
                         text = (if (hasAdPolicyOverride) "Set for this podcast" else "Default (${if (globalAdPolicy == AdPolicyMode.AUTO_SKIP) "on" else "off"})") +
-                            " · ${adSegments.size} ${if (adSegments.size == 1) "ad" else "ads"} detected",
+                            " · $adsDetected",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -858,7 +869,7 @@ fun PlayerHushCastSheet(
                 Switch(checked = sponsorSkippingActive, onCheckedChange = null)
             }
 
-            Spacer(Modifier.height(12.dp))
+            if (Features.WORD_MUTING || Features.PODCAST_AD_SETTINGS) Spacer(Modifier.height(12.dp))
 
             // I10: this choice is the auto-skip confidence (all podcasts), not a scope.  Say so.
             Text(
@@ -913,6 +924,7 @@ fun PlayerHushCastSheet(
                 exit = app.hushpod.ui.theme.AppMotion.shrinkVerticallyOut()
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
+                    if (Features.WORD_MUTING) {
                     Text(
                         text = "Mute style",
                         style = MaterialTheme.typography.labelLarge,
@@ -983,6 +995,8 @@ fun PlayerHushCastSheet(
                         }
                     }
 
+                    }
+
                     if (skipSoundEnabled) {
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -1035,7 +1049,11 @@ fun PlayerHushCastSheet(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (hasSkipClassesOverride) "Skip categories (this show)" else "Skip categories",
+                            text = when {
+                                hasSkipClassesOverride -> "Skip categories (this show)"
+                                Features.PODCAST_AD_SETTINGS -> "Skip categories"
+                                else -> "Skip categories (all podcasts)"
+                            },
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1067,7 +1085,11 @@ fun PlayerHushCastSheet(
                                     val updated = if (selected) effectiveSkipClasses - cls else effectiveSkipClasses + cls
                                     HushCastEngineBridge.autoSkipClasses = updated
                                     scope.launch {
-                                        settingsRepository.hushCast.setPodcastAutoSkipClasses(origin, updated)
+                                        if (Features.PODCAST_AD_SETTINGS) {
+                                            settingsRepository.hushCast.setPodcastAutoSkipClasses(origin, updated)
+                                        } else {
+                                            settingsRepository.hushCast.setAdAutoSkipClasses(updated)
+                                        }
                                     }
                                 },
                                 label = { Text(label) }

@@ -1,5 +1,6 @@
 package app.hushpod.automute.engine
 
+import app.hushpod.Features
 import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
@@ -125,7 +126,21 @@ object HushCastPrefs {
         prefs(context).edit().putBoolean(KEY_WAIT_FOR_FILTERING_BEFORE_PLAY, enabled).apply()
     }
 
-    fun getWorkerMode(context: Context): WorkerMode {
+    fun getWorkerMode(context: Context): WorkerMode =
+        offeredWorkerMode(savedWorkerMode(context))
+
+    /** Lets the tests of the worker modes run while the app does not offer them. */
+    @androidx.annotation.VisibleForTesting
+    internal var testOfferWorkers: Boolean = false
+
+    /** The phone does the work when the saved choice is a place that this app does not offer. */
+    internal fun offeredWorkerMode(saved: WorkerMode): WorkerMode = when (saved) {
+        WorkerMode.SELF_HOSTED -> if (Features.OWN_WORKER || testOfferWorkers) saved else WorkerMode.OFF
+        WorkerMode.HUSHCAST_CLOUD -> if (Features.CLOUD || testOfferWorkers) saved else WorkerMode.OFF
+        WorkerMode.OFF -> saved
+    }
+
+    private fun savedWorkerMode(context: Context): WorkerMode {
         val p = prefs(context)
         val raw = p.getString(KEY_WORKER_MODE, null)
         if (raw != null) {
@@ -191,7 +206,11 @@ object HushCastPrefs {
 
     // ---- Built-in word filters (1.0.45).  All off on a new install. ----
 
-    fun getFilterSettings(context: Context): FilterSettings {
+    fun getFilterSettings(context: Context): FilterSettings =
+        if (Features.WORD_MUTING) getSavedFilterSettings(context) else FilterSettings()
+
+    /** The stored choice, also when word muting is not offered. */
+    fun getSavedFilterSettings(context: Context): FilterSettings {
         val p = prefs(context)
         return FilterSettings(
             profanity = p.getString(KEY_FILTER_PROFANITY, null)
@@ -212,6 +231,7 @@ object HushCastPrefs {
     /** A podcast's own profanity level, or null to follow the global one. */
     fun getPodcastProfanityLevel(context: Context, origin: String): ProfanityLevel? =
         prefs(context).getString(PREFIX_PODCAST_LEVEL + origin, null)
+            ?.takeIf { Features.WORD_MUTING }
             ?.let { runCatching { ProfanityLevel.valueOf(it) }.getOrNull() }
 
     fun setPodcastProfanityLevel(context: Context, origin: String, level: ProfanityLevel?) {
@@ -222,7 +242,7 @@ object HushCastPrefs {
 
     private fun podcastProfanityLevels(context: Context): Map<String, ProfanityLevel> =
         prefs(context).all.mapNotNull { (key, value) ->
-            if (!key.startsWith(PREFIX_PODCAST_LEVEL) || value !is String) return@mapNotNull null
+            if (!Features.WORD_MUTING || !key.startsWith(PREFIX_PODCAST_LEVEL) || value !is String) return@mapNotNull null
             val level = runCatching { ProfanityLevel.valueOf(value) }.getOrNull() ?: return@mapNotNull null
             key.removePrefix(PREFIX_PODCAST_LEVEL) to level
         }.toMap()

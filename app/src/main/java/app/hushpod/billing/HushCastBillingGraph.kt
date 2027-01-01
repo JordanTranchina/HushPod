@@ -1,5 +1,6 @@
 package app.hushpod.billing
 
+import app.hushpod.Features
 import android.content.Context
 import app.hushpod.automute.desktop.CloudEntitlementRepository
 import app.hushpod.automute.desktop.DesktopWorkerClient
@@ -63,5 +64,5 @@ object HushCastBillingGraph {
  * `-PhushcastCloudEnabled=true`.
  */
 object HushCastCloudFeature {
-    val enabled: Boolean get() = BuildConfig.HUSHCAST_CLOUD_ENABLED
+    val enabled: Boolean get() = Features.CLOUD && BuildConfig.HUSHCAST_CLOUD_ENABLED
 }

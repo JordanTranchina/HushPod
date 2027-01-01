@@ -1,5 +1,6 @@
 package app.hushpod.ui.component.media
 
+import app.hushpod.automute.storage.observeOfferedMuteSegments
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -144,7 +145,7 @@ fun FloatingMediaPlayer(
     val episodeId = vm.metadataEpisodeId ?: ""
     val resolvedPolicy by HushCastEngineBridge.resolvedAudioPolicyFlow.collectAsState()
     val rawMuteEntities = remember(episodeId) {
-        autoMuteDb.dao().observeMuteSegmentsByEpisode(episodeId)
+        autoMuteDb.dao().observeOfferedMuteSegments(episodeId)
     }.collectAsState(initial = emptyList())
     // F7: read off the main thread as a flow (this was a SharedPreferences read in composition on
     // every episode change).

@@ -1,6 +1,8 @@
 package app.hushpod.ui.navigation
 
+import app.hushpod.Features
 import androidx.navigation3.runtime.NavKey
+import app.hushpod.api.db.model.SystemLists
 
 /**
  * Turns the saved startup destination ("HOME", "SCANNER", "DISCOVER", "LIST:12", …) into a nav key.
@@ -10,7 +12,7 @@ fun parseStartupDestination(raw: String?, scannerEnabled: Boolean = true): NavKe
     val dest = raw?.trim().orEmpty()
     if (dest.startsWith("LIST:")) {
         val id = dest.removePrefix("LIST:").toIntOrNull()
-        return if (id != null) List(id) else Home
+        return if (id != null && (Features.FAVORITES || id != SystemLists.FAVORITES.id)) List(id) else Home
     }
     val item = runCatching { NavBarItems.valueOf(dest) }.getOrNull() ?: return Home
     if (item == NavBarItems.SCANNER && !scannerEnabled) return Home

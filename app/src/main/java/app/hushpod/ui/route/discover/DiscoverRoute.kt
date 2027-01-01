@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.discover
 
+import app.hushpod.Features
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -247,7 +248,7 @@ fun DiscoverRoute(
             item(key = "ACTIONS") {
                 Spacer(Modifier.height(24.dp))
                 UiSeparator()
-                UiListRow(
+                if (Features.DISCOVER_COUNTRY) UiListRow(
                     title = stringResource(
                         R.string.discover_region,
                         java.util.Locale("", discoverCountryCode.value).displayCountry
@@ -258,7 +259,7 @@ fun DiscoverRoute(
                     leading = { Icon(Icons.Rounded.Language, null, tint = UiColors.accent) },
                     onClick = { showCountryCodeSelector.value = true }
                 )
-                UiSeparator()
+                if (Features.DISCOVER_COUNTRY) UiSeparator()
                 UiListRow(
                     title = stringResource(R.string.discover_add_feed),
                     minHeight = 60.dp,

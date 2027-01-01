@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.profile
 
+import app.hushpod.Features
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,7 +67,7 @@ fun ProfileRoute(
     val processingTabShown = isNavBarItemShown(NavBarItems.PROCESSING)
     val rows = listOfNotNull(
         Triple(R.string.route_downloads, Icons.Rounded.Download, onClickDownloads),
-        Triple(R.string.system_lists_favorites_label, Icons.Rounded.StarBorder, onClickFavorites),
+        Triple(R.string.system_lists_favorites_label, Icons.Rounded.StarBorder, onClickFavorites).takeIf { Features.FAVORITES },
         Triple(R.string.route_history, Icons.Rounded.History, onClickHistory),
         Triple(R.string.route_processing, Icons.Rounded.GraphicEq, onClickProcessing).takeUnless { processingTabShown }
     )

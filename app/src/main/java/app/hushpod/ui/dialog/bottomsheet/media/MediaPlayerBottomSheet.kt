@@ -1,5 +1,7 @@
 package app.hushpod.ui.dialog.bottomsheet.media
 
+import app.hushpod.automute.storage.observeOfferedPodcastAdPolicy
+import app.hushpod.Features
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -203,6 +205,11 @@ internal fun resolvePlayerLayoutMode(
     else -> PlayerLayoutMode.PORTRAIT
 }
 
+/** The layouts of a phone: a wide, low screen gets the landscape layout, and all others one column. */
+internal fun resolveOnePanePlayerLayoutMode(widthDp: Float, heightDp: Float): PlayerLayoutMode =
+    if (heightDp < 500f && widthDp > heightDp) PlayerLayoutMode.COMPACT_LANDSCAPE
+    else PlayerLayoutMode.PORTRAIT
+
 internal fun resolveTwoPaneLeftWeight(widthDp: Float, hasVerticalHinge: Boolean): Float = when {
     hasVerticalHinge -> 0.50f
     widthDp >= 900f -> 0.44f
@@ -290,7 +297,7 @@ fun MediaPlayerBottomSheet(
     val podcastAdPolicyEntity by remember(vm.metadataOrigin) {
         val origin = vm.metadataOrigin
         if (origin.isNullOrBlank()) kotlinx.coroutines.flow.flowOf(null)
-        else AutoMuteDatabase.getInstance(context).dao().observePodcastAdPolicy(origin)
+        else AutoMuteDatabase.getInstance(context).dao().observeOfferedPodcastAdPolicy(origin)
     }.collectAsStateWithLifecycle(initialValue = null)
     val effectiveAdPolicy = remember(podcastAdPolicyEntity?.policyMode, adPolicyGlobal) {
         podcastAdPolicyEntity?.policyMode?.let { runCatching { AdPolicyMode.valueOf(it) }.getOrNull() }
@@ -483,7 +490,7 @@ fun MediaPlayerBottomSheet(
             PlayerToolbarAction.DOWNLOAD,
             PlayerToolbarAction.GO_TO_PODCAST,
             PlayerToolbarAction.MARK_PLAYED
-        )
+        ).filter { it.isOffered }
     }
 
     val configuredToolbarActions by settingsRepository.behavior.playerToolbarActions.collectAsStateWithLifecycle(
@@ -492,7 +499,7 @@ fun MediaPlayerBottomSheet(
             PlayerToolbarAction.SPEED,
             PlayerToolbarAction.SLEEP,
             PlayerToolbarAction.TRANSCRIPT
-        )
+        ).filter { it.isOffered }
     )
 
     val orderedAllActions = remember(configuredToolbarActions) {
@@ -611,7 +618,7 @@ fun MediaPlayerBottomSheet(
         }
     }
 
-    val likelyTwoPane = windowSizeClass.isWidthAtLeastBreakpoint(600) &&
+    val likelyTwoPane = Features.TWO_PANE && windowSizeClass.isWidthAtLeastBreakpoint(600) &&
         windowSizeClass.isHeightAtLeastBreakpoint(480) &&
         !isTabletop
     val livePosState = vm.rememberLivePositionMsState(
@@ -754,12 +761,12 @@ fun MediaPlayerBottomSheet(
                     .fillMaxHeight()
             ) {
                 val sheetWidthDp = maxWidth.value
-                val layoutMode = resolvePlayerLayoutMode(
+                val layoutMode = if (Features.TWO_PANE) resolvePlayerLayoutMode(
                     widthDp = sheetWidthDp,
                     heightDp = maxHeight.value,
                     isTabletop = isTabletop,
                     hasVerticalHinge = verticalHinge != null
-                )
+                ) else resolveOnePanePlayerLayoutMode(sheetWidthDp, maxHeight.value)
                 val isTwoPanePlayer = layoutMode == PlayerLayoutMode.TWO_PANE
                 val isCompactHeightLandscape = layoutMode == PlayerLayoutMode.COMPACT_LANDSCAPE
                 val isTabletopPlayer = layoutMode == PlayerLayoutMode.TABLETOP

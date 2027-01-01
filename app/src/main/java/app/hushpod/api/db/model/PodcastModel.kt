@@ -1,5 +1,6 @@
 package app.hushpod.api.db.model
 
+import app.hushpod.Features
 import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -76,7 +77,7 @@ data class PodcastModel(
     }
 
     fun fetchTitle(): String {
-        return overrideTitle.ifBlank { title }
+        return if (Features.RENAME_PODCAST) overrideTitle.ifBlank { title } else title
     }
 
     fun fetchFeedUrl(): String {

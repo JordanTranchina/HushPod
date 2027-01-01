@@ -58,8 +58,8 @@ class App : Application(), SingletonImageLoader.Factory {
                 val dao = app.hushpod.automute.storage.AutoMuteDatabase.getInstance(this@App).dao()
                 val movedPresets = dao.migratePresetsToBuiltInFiltersOnce(this@App)
                 val matcherVersion = app.hushpod.automute.matcher.WordMatcher.MATCHER_VERSION
-                if (movedPresets ||
-                    app.hushpod.automute.engine.HushCastPrefs.getMatcherVersion(this@App) < matcherVersion
+                if (Features.WORD_MUTING && (movedPresets ||
+                    app.hushpod.automute.engine.HushCastPrefs.getMatcherVersion(this@App) < matcherVersion)
                 ) {
                     app.hushpod.automute.worker.RuleReevaluationWorker.enqueue(
                         context = this@App,

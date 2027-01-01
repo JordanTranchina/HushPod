@@ -1,5 +1,6 @@
 package app.hushpod.background.work
 
+import app.hushpod.Features
 import android.content.Context
 import android.util.Log
 import app.hushpod.SettingsRepository
@@ -143,7 +144,7 @@ class PodcastUpdateWork(
                                     }.onSuccess { chapterCandidates.addAll(it) }
                                         .onFailure { if (it is CancellationException) throw it else it.printStackTrace() }
 
-                                    if (subscription.subscription.enableNotifications && inserted.isNotEmpty()) {
+                                    if (Features.NEW_EPISODE_NOTIFICATIONS && subscription.subscription.enableNotifications && inserted.isNotEmpty()) {
                                         val bmp = loadBitmap(response.rssChannel)
                                         for (episode in inserted) {
                                             NewPodcastEpisodeNotification(

@@ -12,7 +12,7 @@
     <string name="oobe_next">Next</string>
     <string name="oobe_finish">Finish setup</string>
     <string name="oobe_welcome_title">Podcasts, minus the noise</string>
-    <string name="oobe_welcome_body">HushPod listens ahead, so you hear clean speech and skip the ads.</string>
+    <string name="oobe_welcome_body">HushPod listens ahead and skips the ads for you.</string>
     <string name="oobe_feature_mute_title">Mute the words you choose</string>
     <string name="oobe_feature_mute_body">Silence, lower or beep over profanity and words you add.</string>
     <string name="oobe_feature_skip_title">Skip sponsors and ads</string>
@@ -78,6 +78,7 @@
     <string name="oobe_models_later">Download later in Settings</string>
     <string name="oobe_filters_title">Choose what to filter</string>
     <string name="oobe_filters_body">Pick a starting point, then adjust anything below. You can change it all later in Settings.</string>
+    <string name="oobe_filters_body_ads">You can change this later in Settings.</string>
     <string name="oobe_preset_family">Family-friendly</string>
     <string name="oobe_preset_balanced">Balanced</string>
     <string name="oobe_preset_ads_only">Ads only</string>
@@ -119,8 +120,8 @@
     <string name="oobe_category_economics">Economics</string>
     <string name="oobe_shows_add_failed">Some shows couldn\'t be added. You can add them later from Search.</string>
     <string name="oobe_permissions_title">Notifications and battery</string>
-    <string name="oobe_notifications_title">New episodes and filtering</string>
-    <string name="oobe_notifications_body">Get a notification when new episodes arrive or finish filtering.</string>
+    <string name="oobe_notifications_title">Downloads and filtering</string>
+    <string name="oobe_notifications_body">Get a notification when episodes finish downloading or filtering.</string>
     <string name="oobe_notifications_on">Notifications are on</string>
     <string name="oobe_notifications_allow">Allow notifications</string>
     <string name="oobe_battery_title">Filtering in the background</string>
@@ -132,7 +133,7 @@
     <string name="settings_setup_wizard_description">Run the welcome setup again</string>
     <string name="privacy_section_data">Data and AI processing</string>
     <string name="privacy_data_title">How HushPod uses your data</string>
-    <string name="privacy_data_body_device">The AI runs on your phone and uploads no audio. If you pair your own computer, it receives the episodes it filters.</string>
+    <string name="privacy_data_body_device">The AI runs on your phone and uploads no audio.</string>
     <string name="privacy_data_body_cloud">On-device AI uploads no audio. With HushPod Cloud, the episode\'s audio address, episode and podcast titles, the feed address, your searches and an anonymous device ID are sent over HTTPS for processing.</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="privacy_policy_body">How HushPod handles your data</string>
@@ -170,7 +171,7 @@
     <string name="oobe_quality_warn_best_on_flagship_title">Slower filtering and higher battery use</string>
     <string name="oobe_quality_warn_best_on_flagship_body">Best accuracy takes about 30–35 minutes per hour of audio and uses more battery. Turning on “Filter only while charging” works great with this option.</string>
     <string name="oobe_models_skip_button">Skip for now</string>
-    <string name="oobe_models_skip_hint">You can download on-device AI or connect a cloud or computer server anytime in Settings.</string>
+    <string name="oobe_models_skip_hint">You can download the on-device AI anytime in Settings.</string>
     <string name="oobe_step_scanner">Scanner stations</string>
     <string name="oobe_scanner_title">Personal radio stations</string>
     <string name="oobe_scanner_body">Scanner turns your podcasts into one-tap channels—like Morning Commute or Family Carpool—each with its own Clean Audio profile.</string>

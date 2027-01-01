@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.settings
 
+import app.hushpod.Features
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.FastForward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.Code
@@ -155,7 +157,8 @@ fun SettingsRoute(
                         else -> null
                     }
                     val statusDesc = if (whereLabel == null) {
-                        "Set up muting, sponsor skipping & processing"
+                        if (Features.WORD_MUTING) "Set up muting, sponsor skipping & processing"
+                        else "Set up ad skipping & processing"
                     } else {
                         val mStr = if (wordMuting) "Muting on" else "Muting off"
                         val sStr = when (adPolicy) {
@@ -163,12 +166,12 @@ fun SettingsRoute(
                             app.hushpod.automute.dsp.AdPolicyMode.MARK_ONLY -> "Marking only"
                             app.hushpod.automute.dsp.AdPolicyMode.OFF -> "Skipping off"
                         }
-                        "$mStr · $sStr · $whereLabel"
+                        listOfNotNull(mStr.takeIf { Features.WORD_MUTING }, sStr, whereLabel).joinToString(" · ")
                     }
                     SettingsListItem(
                         icon = {
                             Icon(
-                                Icons.AutoMirrored.Rounded.VolumeOff,
+                                if (Features.WORD_MUTING) Icons.AutoMirrored.Rounded.VolumeOff else Icons.Rounded.FastForward,
                                 contentDescription = ""
                             )
                         },
@@ -181,7 +184,7 @@ fun SettingsRoute(
                         }
                     )
                 }
-                row { pos ->
+                if (Features.SCANNER) row { pos ->
                     val scannerEnabled by settingsRepository.scanner.scannerEnabled.collectAsState(initial = app.hushpod.SCANNER_ENABLED_DEFAULT)
                     val scannerLayout by settingsRepository.scanner.scannerLayout.collectAsState(initial = app.hushpod.ScannerLayout.THUMB_ARC)
                     val stations by remember(db) { db.stations().observeActiveStations() }.collectAsState(initial = emptyList())

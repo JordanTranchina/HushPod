@@ -2,6 +2,7 @@
 
 package app.hushpod.ui.route.oobe
 
+import app.hushpod.Features
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -147,8 +148,9 @@ internal fun OobeWelcomeStep(cloudOffered: Boolean) {
             )
         }
 
-        val features = listOf(
-            Triple(Icons.AutoMirrored.Rounded.VolumeOff, R.string.oobe_feature_mute_title, R.string.oobe_feature_mute_body),
+        val features = listOfNotNull(
+            Triple(Icons.AutoMirrored.Rounded.VolumeOff, R.string.oobe_feature_mute_title, R.string.oobe_feature_mute_body)
+                .takeIf { Features.WORD_MUTING },
             Triple(Icons.Rounded.FastForward, R.string.oobe_feature_skip_title, R.string.oobe_feature_skip_body),
             Triple(
                 Icons.Rounded.Lock,
@@ -224,13 +226,17 @@ internal fun OobeAiModeStep(
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        val downloadSize = OobeDownloadGate.formatMb(OobeDownloadGate.ESTIMATED_MODEL_DOWNLOAD_BYTES)
+        // With the phone as the only place, this step has no choice: it is the download.
+        val onlyOnDevice = !cloudOffered && !Features.OWN_WORKER
         Text(
-            text = stringResource(R.string.oobe_mode_title),
+            text = stringResource(if (onlyOnDevice) R.string.oobe_models_title else R.string.oobe_mode_title),
             style = MaterialTheme.typography.headlineMediumEmphasized,
             modifier = Modifier.oobeHeading()
         )
         Text(
-            text = stringResource(R.string.oobe_mode_body),
+            text = if (onlyOnDevice) stringResource(R.string.oobe_models_body, downloadSize)
+            else stringResource(R.string.oobe_mode_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -240,10 +246,7 @@ internal fun OobeAiModeStep(
             icon = Icons.Rounded.PhoneAndroid,
             title = stringResource(R.string.oobe_mode_device_title),
             badge = stringResource(R.string.oobe_mode_device_badge),
-            description = stringResource(
-                R.string.oobe_mode_device_body,
-                OobeDownloadGate.formatMb(OobeDownloadGate.ESTIMATED_MODEL_DOWNLOAD_BYTES)
-            ),
+            description = stringResource(R.string.oobe_mode_device_body, downloadSize),
             onClick = { onSelectMode(OobeAiMode.ON_DEVICE) },
             expandedContent = if (selectedMode == OobeAiMode.ON_DEVICE) onDeviceExpandedContent else null
         )
@@ -272,7 +275,7 @@ internal fun OobeAiModeStep(
             )
         }
 
-        AiModeCard(
+        if (Features.OWN_WORKER) AiModeCard(
             selected = selectedMode == OobeAiMode.OWN_COMPUTER,
             icon = Icons.Rounded.Computer,
             title = stringResource(R.string.oobe_mode_computer_title),
@@ -707,13 +710,15 @@ internal fun OobeContentFilterStep(
             modifier = Modifier.oobeHeading()
         )
         Text(
-            text = stringResource(R.string.oobe_filters_body),
+            text = stringResource(
+                if (Features.WORD_MUTING) R.string.oobe_filters_body else R.string.oobe_filters_body_ads
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         // Quick presets: wrap to a second line on narrow screens or long translations.
-        FlowRow(
+        if (Features.WORD_MUTING) FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -727,7 +732,7 @@ internal fun OobeContentFilterStep(
         }
 
         // Profanity level: on its own, full width, so four choices always fit.
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (Features.WORD_MUTING) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -774,14 +779,14 @@ internal fun OobeContentFilterStep(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            FilterSwitchRow(
+            if (Features.WORD_MUTING) FilterSwitchRow(
                 index = 0,
                 title = stringResource(R.string.oobe_filter_explicit),
                 body = stringResource(R.string.oobe_filter_explicit_body),
                 checked = config.explicit,
                 onCheckedChange = { onConfigChange(config.copy(explicit = it)) }
             )
-            FilterSwitchRow(
+            if (Features.WORD_MUTING) FilterSwitchRow(
                 index = 1,
                 title = stringResource(R.string.oobe_filter_religious),
                 body = stringResource(R.string.oobe_filter_religious_body),
@@ -789,7 +794,7 @@ internal fun OobeContentFilterStep(
                 onCheckedChange = { onConfigChange(config.copy(religious = it)) }
             )
             FilterSwitchRow(
-                index = 2,
+                index = if (Features.WORD_MUTING) 2 else 0,
                 title = stringResource(R.string.oobe_filter_ads),
                 body = stringResource(R.string.oobe_filter_ads_body),
                 checked = config.sponsorSkipEnabled,
@@ -797,7 +802,7 @@ internal fun OobeContentFilterStep(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (Features.WORD_MUTING) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.oobe_mute_style_title),
                 style = MaterialTheme.typography.titleMedium
@@ -848,7 +853,7 @@ private fun FilterSwitchRow(
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
         modifier = Modifier.semantics(mergeDescendants = true) { role = Role.Switch },
-        shapes = ListItemDefaults.segmentedShapes(index = index, count = 3),
+        shapes = ListItemDefaults.segmentedShapes(index = index, count = if (Features.WORD_MUTING) 3 else 1),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         content = { Text(title) },
         supportingContent = { Text(body) },
