@@ -281,7 +281,7 @@ fun HomeRoute(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Mark all as played", modifier = Modifier.fillMaxWidth())
+                        Text("Archive all", modifier = Modifier.fillMaxWidth())
                     }
                     androidx.compose.material3.TextButton(
                         onClick = {
@@ -320,17 +320,17 @@ fun HomeRoute(
         val title = target.podcast.fetchTitle()
         val count = unplayedCounts[target.podcast.origin] ?: target.subscription.newEpisodes
         HomeConfirmDialog(
-            title = "Mark all as played?",
+            title = "Archive all episodes?",
             text = markAllPlayedConfirmText(title, count),
-            confirmLabel = "Mark as played",
+            confirmLabel = "Archive",
             onDismiss = { markAllPlayedTarget = null },
             onConfirm = {
                 markAllPlayedTarget = null
                 scope.launch {
                     db.podcastEpisodePlayStates().markAllPlayedForOrigin(target.podcast.origin)
                     snackbarHostState.showSnackbar(
-                        if (count > 0) "Marked $count ${pluralEpisodes(count)} as played"
-                        else "Marked all episodes as played"
+                        if (count > 0) "Archived $count ${pluralEpisodes(count)}"
+                        else "Archived all episodes"
                     )
                 }
             }
@@ -803,19 +803,19 @@ private fun HomeConfirmDialog(
 
 internal fun pluralEpisodes(count: Int): String = if (count == 1) "episode" else "episodes"
 
-/** I12: the "Mark all as played?" body, with the number of episodes it changes. */
+/** I12: the "Archive all episodes?" body, with the number of episodes it changes. */
 internal fun markAllPlayedConfirmText(podcastTitle: String, unplayedCount: Int): String =
     if (unplayedCount > 0) {
-        "This marks $unplayedCount unplayed ${pluralEpisodes(unplayedCount)} of $podcastTitle as played."
+        "This archives $unplayedCount ${pluralEpisodes(unplayedCount)} of $podcastTitle."
     } else {
-        "This marks every episode of $podcastTitle as played."
+        "This archives every episode of $podcastTitle."
     }
 
 /** I15: the "Unsubscribe from …?" body, with the number of unplayed episodes. */
 internal fun unsubscribeConfirmText(unplayedCount: Int): String {
     val unplayed = when (unplayedCount) {
-        0 -> "You have no unplayed episodes of this podcast."
-        else -> "You have $unplayedCount unplayed ${pluralEpisodes(unplayedCount)} of this podcast."
+        0 -> "You have no unarchived episodes of this podcast."
+        else -> "You have $unplayedCount unarchived ${pluralEpisodes(unplayedCount)} of this podcast."
     }
     return "$unplayed New episodes will stop arriving. Downloads and history are kept."
 }

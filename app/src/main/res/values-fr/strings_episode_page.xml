@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="episode_mark_played">Marquer écouté</string>
-    <string name="episode_mark_unplayed">Marquer non écouté</string>
+    <string name="episode_mark_played">Archiver</string>
+    <string name="episode_mark_unplayed">Désarchiver</string>
     <string name="episode_queue_remove">Retirer</string>
     <string name="episode_process">Analyser</string>
     <string name="episode_process_waiting">Analyse en attente</string>

@@ -614,7 +614,7 @@ object StationSelectionEngine {
                                 break@outer
                             }
                             usedEpisodeIds += b.episode.id
-                            val reason = if (entry.classified.type == ResolvedShowType.SERIAL) "Next in series" else "Older unplayed"
+                            val reason = if (entry.classified.type == ResolvedShowType.SERIAL) "Next in series" else "Older unarchived"
                             continuationItems += makeItem(b, entry.podcast, LineupEntryKind.CONTINUATION, entry.classified.type, reason)
                         }
                     }
@@ -644,7 +644,7 @@ object StationSelectionEngine {
                             break
                         }
                         usedEpisodeIds += b.episode.id
-                        val reason = if (type == ResolvedShowType.SERIAL) "Next in series" else "Older unplayed"
+                        val reason = if (type == ResolvedShowType.SERIAL) "Next in series" else "Older unarchived"
                         continuationItems += makeItem(b, pod, LineupEntryKind.CONTINUATION, type, reason)
                     }
                 }

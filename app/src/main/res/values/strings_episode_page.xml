@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="episode_mark_played">Mark played</string>
-    <string name="episode_mark_unplayed">Mark unplayed</string>
+    <string name="episode_mark_played">Archive</string>
+    <string name="episode_mark_unplayed">Unarchive</string>
     <string name="episode_queue_remove">Remove</string>
     <string name="episode_process">Process</string>
     <string name="episode_process_waiting">Waiting to process</string>

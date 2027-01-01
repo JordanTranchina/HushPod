@@ -18,7 +18,7 @@
     <string name="common_action_edit">Modifica</string>
     <string name="common_action_enable_auto_download">Abilita il download automatico</string>
     <string name="common_action_expand">Espandi</string>
-    <string name="common_action_mark_as_played">Segna come riprodotto</string>
+    <string name="common_action_mark_as_played">Archivia</string>
     <string name="common_action_pause">Pausa</string>
     <string name="common_action_play">Riproduci</string>
     <string name="common_action_remove_from_favorites">Rimuovi dai preferiti</string>
@@ -66,7 +66,7 @@
     <string name="common_sleep_timer_off">Disattivato</string>
     <string name="common_source">Fonte</string>
     <string name="common_state">Stato</string>
-    <string name="common_state_played">Riprodotto</string>
+    <string name="common_state_played">Archiviato</string>
     <string name="common_streaming">Streaming</string>
     <string name="common_url">URL</string>
     <string name="common_waiting">In attesa</string>
@@ -87,8 +87,8 @@
     <string name="filter_new_inverted">Non nuovi</string>
     <string name="filter_paused">In pausa</string>
     <string name="filter_paused_inverted">Non in pausa</string>
-    <string name="filter_played">Riprodotti</string>
-    <string name="filter_played_inverted">Non riprodotti</string>
+    <string name="filter_played">Archiviati</string>
+    <string name="filter_played_inverted">Non archiviati</string>
 
     <string name="form_description">Descrizione</string>
     <string name="form_name">Nome</string>
@@ -207,8 +207,8 @@
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_never">Mai</string>
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_three_days">Tre giorni</string>
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_week">Una settimana</string>
-    <string name="route_settings_downloads_and_storage_delete_played_downloads">Elimina i download segnati come » riprodotti «</string>
-    <string name="route_settings_downloads_and_storage_delete_played_downloads_description">Elimina automaticamente i download dopo la riproduzione per risparmiare spazio</string>
+    <string name="route_settings_downloads_and_storage_delete_played_downloads">Elimina i download degli episodi archiviati</string>
+    <string name="route_settings_downloads_and_storage_delete_played_downloads_description">Elimina automaticamente i download 24 ore dopo l\'archiviazione per risparmiare spazio</string>
     <string name="route_settings_downloads_and_storage_include_automatic_downloads">Includi i download automatici</string>
     <string name="route_settings_downloads_and_storage_include_automatic_downloads_description">Per impostazione predefinita, le impostazioni sopra si applicano solo ai download manuali. I download automatici verranno comunque processati su Wi-Fi se disabilitati</string>
     <string name="route_settings_import_export">Importa &amp; Esporta</string>
@@ -229,7 +229,7 @@
 
     <string name="snackbar_added_to_hear_later">Aggiunto a » Ascolta più tardi «</string>
     <string name="snackbar_element_deleted">Elemento eliminato</string>
-    <string name="snackbar_marked_as_played">Segnato come riprodotto</string>
+    <string name="snackbar_marked_as_played">Archiviato</string>
     <string name="snackbar_marked_as_seen">Segnato come visto</string>
     <string name="snackbar_removed_from_hear_later">Rimosso da » Ascolta più tardi «</string>
     <string name="snackbar_reset_progress">Progresso azzerato</string>
@@ -293,7 +293,7 @@
     <string name="route_settings_synchronization_last_synced">Ultima sincronizzazione: %1$s</string>
     <string name="route_settings_synchronization_synchronize_now">Sincronizza ora</string>
     <string name="route_up_next">In coda</string>
-    <string name="snackbar_marked_as_unplayed">Segnato come non riprodotto</string>
+    <string name="snackbar_marked_as_unplayed">Tolto dall\'archivio</string>
     <string name="common_error">Errore</string>
     <string name="common_support">Sostieni</string>
     <string name="common_comments">Commenti</string>
@@ -323,7 +323,7 @@
     <string name="car_section_episodes">Episodi</string>
     <string name="car_episode_number">EP. %1$d</string>
     <string name="car_time_left">%1$s rimanenti</string>
-    <string name="car_played">Ascoltato</string>
+    <string name="car_played">Archiviato</string>
     <string name="car_ad_until">%1$s · fino a %2$s</string>
     <string name="car_ad_skipped">%1$s saltato (%2$s)</string>
     <string name="car_action_skip_sponsor">Salta sponsor</string>
@@ -331,10 +331,10 @@
     <string name="car_action_next_chapter">Capitolo successivo</string>
     <string name="car_action_add_up_next">Aggiungi a In coda</string>
     <string name="car_action_download">Scarica</string>
-    <string name="car_action_mark_played">Segna come ascoltato</string>
+    <string name="car_action_mark_played">Archivia</string>
     <string name="car_result_added_up_next">Aggiunto a In coda</string>
     <string name="car_result_downloading">Download in corso</string>
-    <string name="car_result_marked_played">Segnato come ascoltato</string>
+    <string name="car_result_marked_played">Archiviato</string>
     <string name="car_error_not_found">«%1$s» non trovato nei tuoi podcast HushPod</string>
     <string name="car_error_offline">Impossibile riprodurre in streaming ora. Scarica gli episodi sul telefono per ascoltarli offline.</string>
     <string name="car_error_file_missing">Il download di questo episodio non c\'è più. Scaricalo di nuovo sul telefono quando è sicuro.</string>
@@ -366,15 +366,15 @@
     <string name="podcast_menu_group_season">Stagione</string>
     <string name="podcast_menu_filter">Filtra episodi</string>
     <string name="podcast_menu_download_all">Scarica tutto</string>
-    <string name="podcast_menu_mark_all_played">Segna tutto come riprodotto</string>
+    <string name="podcast_menu_mark_all_played">Archivia tutto</string>
     <string name="podcast_menu_add_to_playlist">Aggiungi a una playlist</string>
     <string name="podcast_menu_delete">Elimina podcast</string>
     <string name="podcast_sort_newest">Dal più recente</string>
     <string name="podcast_sort_oldest">Dal meno recente</string>
-    <string name="podcast_hide_played">Nascondi riprodotti</string>
-    <string name="podcast_show_played">Mostra riprodotti</string>
-    <string name="podcast_download_all_none">Tutti gli episodi non riprodotti sono già scaricati</string>
-    <string name="podcast_download_all_text">Verranno scaricati tutti gli episodi non riprodotti (%1$d).</string>
+    <string name="podcast_hide_played">Nascondi archiviati</string>
+    <string name="podcast_show_played">Mostra archiviati</string>
+    <string name="podcast_download_all_none">Tutti gli episodi non archiviati sono già scaricati</string>
+    <string name="podcast_download_all_text">Verranno scaricati tutti gli episodi non archiviati (%1$d).</string>
     <string name="podcast_notifications_on">Attiva le notifiche</string>
     <string name="podcast_notifications_off">Disattiva le notifiche</string>
     <string name="podcast_show_description">Mostra descrizione</string>
@@ -390,7 +390,7 @@
     <string name="discover_add_feed">Aggiungi da URL RSS o OPML</string>
     <string name="discover_region">Regione: %1$s</string>
     <string name="discover_subscribed">Iscritto</string>
-    <string name="profile_stat_played">Riprodotti</string>
+    <string name="profile_stat_played">Archiviati</string>
     <string name="profile_stat_in_progress">In corso</string>
     <plurals name="episode_count">
         <item quantity="one">%1$d episodio</item>

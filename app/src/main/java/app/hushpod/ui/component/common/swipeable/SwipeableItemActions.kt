@@ -316,8 +316,8 @@ interface SwipeableItemActions {
         onActionHandler = {
             onAction
         },
-        label = { label ?: if (isChecked) "Mark as unplayed" else "Mark as played" },
-        shortLabel = { if (isChecked) "Unplayed" else "Played" }
+        label = { label ?: if (isChecked) "Unarchive" else "Archive" },
+        shortLabel = { if (isChecked) "Unarchive" else "Archive" }
     )
 
     class ResetAction(

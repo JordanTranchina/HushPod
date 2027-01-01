@@ -157,7 +157,7 @@ fun PodcastEpisodeListItem(
 
     val shape = episodeRowShape(index = index, count = count)
 
-    // D1: one spoken summary of the row's state, e.g. "Played, downloaded, HushPod ready".
+    // D1: one spoken summary of the row's state, e.g. "Archived, downloaded, HushPod ready".
     val stateSummary = episodeRowStateDescription(
         isPlayed = isPlayed,
         hasProgress = hasProgress,
@@ -251,7 +251,7 @@ fun PodcastEpisodeListItem(
                 )
             }
             androidx.compose.material3.DropdownMenuItem(
-                text = { Text(if (isPlayed) "Mark as unplayed" else "Mark as played") },
+                text = { Text(if (isPlayed) "Unarchive" else "Archive") },
                 onClick = {
                     showContextMenu = false
                     scope.launch {
@@ -468,7 +468,7 @@ fun PodcastEpisodeListItem(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "Played",
+                            text = "Archived",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -569,9 +569,9 @@ fun episodeRowStateDescription(
     val parts = ArrayList<String>(5)
     when {
         isPlayingNow -> parts += "Playing"
-        isPlayed -> parts += "Played"
+        isPlayed -> parts += "Archived"
         hasProgress -> parts += "In progress"
-        else -> parts += "Unplayed"
+        else -> parts += "Unarchived"
     }
     if (isInQueue) parts += "in Up Next"
     when {

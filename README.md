@@ -106,7 +106,7 @@ Android Auto only shows media apps installed from the Play Store, unless you all
 3. Open the **⋮** menu → **Developer settings** and turn on **Unknown sources**.
 4. Reconnect to your car. HushPod appears in the car's app launcher.
 
-To reorder the car's tabs or hide played episodes in a podcast's episode list, open **HushPod → Settings → Android Auto** on your phone.
+To reorder the car's tabs or hide archived episodes in a podcast's episode list, open **HushPod → Settings → Android Auto** on your phone.
 
 ### Desktop / Cloud Companion Worker (Optional)
 See [`desktop-worker/README.md`](desktop-worker/README.md) for macOS Apple Silicon Metal setup, cache CLI flags, and Modal serverless GPU deployment.

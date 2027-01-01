@@ -7,7 +7,7 @@
     <string name="auto_download_title">Download automatico</string>
     <string name="auto_download_podcast_on">I nuovi episodi vengono scaricati e analizzati da soli</string>
     <string name="auto_download_podcast_off">I nuovi episodi non vengono scaricati finché non tocchi scarica</string>
-    <string name="auto_download_playlist_on">I prossimi episodi non ascoltati vengono scaricati e analizzati da soli</string>
+    <string name="auto_download_playlist_on">I prossimi episodi non archiviati vengono scaricati e analizzati da soli</string>
     <string name="auto_download_playlist_off">Scegli quanti dei prossimi episodi scaricare e analizzare</string>
     <string name="auto_download_playlist_has_podcasts">I podcast in questa playlist usano l\'interruttore nella loro pagina</string>
     <string name="auto_download_choose">Scegli podcast e playlist</string>
@@ -15,7 +15,7 @@
     <string name="auto_download_section_podcasts">Podcast</string>
     <string name="auto_download_section_podcasts_description">Attiva i podcast di cui vuoi scaricare e analizzare i nuovi episodi</string>
     <string name="auto_download_no_podcasts">Non segui ancora nessun podcast</string>
-    <string name="auto_download_section_playlists_description">Scegli quanti dei prossimi episodi non ascoltati restano scaricati</string>
+    <string name="auto_download_section_playlists_description">Scegli quanti dei prossimi episodi non archiviati restano scaricati</string>
     <string name="auto_download_section_stations">Stazioni</string>
     <string name="auto_download_section_stations_description">Scegli quanti dei prossimi episodi restano scaricati</string>
     <string name="auto_download_off">Disattivato</string>

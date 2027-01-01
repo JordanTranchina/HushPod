@@ -8,7 +8,7 @@
     <string name="station_editor_wizard_episodes_title">¿Qué episodios y cómo deben sonar?</string>
     <string name="station_editor_wizard_episodes_subtitle">Todo es opcional. Puedes cambiarlo cuando quieras.</string>
     <string name="station_editor_section_episodes">Episodios</string>
-    <string name="station_editor_fallback_keep_playing_description">Después reproduce episodios anteriores sin escuchar de estos podcasts.</string>
+    <string name="station_editor_fallback_keep_playing_description">Después reproduce episodios anteriores sin archivar de estos podcasts.</string>
     <string name="station_editor_fallback_another_station_description">Después cambia a la emisora que elijas.</string>
     <string name="station_editor_fallback_up_next_description">Después reproduce tu A continuación.</string>
     <string name="station_editor_fallback_stop_description">Después se detiene la reproducción.</string>

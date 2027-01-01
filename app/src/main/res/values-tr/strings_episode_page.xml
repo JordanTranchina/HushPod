@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="episode_mark_played">Dinlendi işaretle</string>
-    <string name="episode_mark_unplayed">Dinlenmedi işaretle</string>
+    <string name="episode_mark_played">Arşivle</string>
+    <string name="episode_mark_unplayed">Arşivden çıkar</string>
     <string name="episode_queue_remove">Kaldır</string>
     <string name="episode_process">Tara</string>
     <string name="episode_process_waiting">Tarama bekliyor</string>

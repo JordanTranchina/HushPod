@@ -8,7 +8,7 @@
     <string name="station_editor_wizard_episodes_title">Which episodes, and how should they sound?</string>
     <string name="station_editor_wizard_episodes_subtitle">Everything here is optional. You can change it anytime.</string>
     <string name="station_editor_section_episodes">Episodes</string>
-    <string name="station_editor_fallback_keep_playing_description">Then plays older unplayed episodes from these shows.</string>
+    <string name="station_editor_fallback_keep_playing_description">Then plays older unarchived episodes from these shows.</string>
     <string name="station_editor_fallback_another_station_description">Then switches to the station you pick.</string>
     <string name="station_editor_fallback_up_next_description">Then plays your Up Next.</string>
     <string name="station_editor_fallback_stop_description">Then playback stops.</string>

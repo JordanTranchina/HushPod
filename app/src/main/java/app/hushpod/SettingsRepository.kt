@@ -102,7 +102,7 @@ enum class AutoAddUpNextMode {
 enum class EpisodeSwipeAction(val label: String) {
     PLAY_NEXT("Add to Up Next (Play next)"),
     PLAY_LAST("Add to Up Next (Play last)"),
-    MARK_PLAYED("Mark played / unplayed"),
+    MARK_PLAYED("Archive / unarchive"),
     DOWNLOAD("Download / delete download"),
     NONE("None")
 }
@@ -156,7 +156,7 @@ enum class PlayerToolbarAction(val label: String) {
     DOWNLOAD("Download"),
     GO_TO_PODCAST("Go to podcast"),
     EPISODE_DETAILS("Episode details & notes"),
-    MARK_PLAYED("Mark played"),
+    MARK_PLAYED("Archive"),
     ANALYZE("Analyze with HushPod AI")
 }
 

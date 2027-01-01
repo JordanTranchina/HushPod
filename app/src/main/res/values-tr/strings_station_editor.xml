@@ -79,7 +79,7 @@
     <string name="station_editor_mode_my_order">Benim sıram</string>
     <string name="station_editor_mode_my_order_description">Podcast sıranızı yukarıdan aşağıya izler</string>
     <string name="station_editor_mode_newest_first">Önce en yeni</string>
-    <string name="station_editor_mode_newest_first_description">Podcast’lerinizdeki en yeni dinlenmemiş bölümü çalar</string>
+    <string name="station_editor_mode_newest_first_description">Podcast’lerinizdeki en yeni arşivlenmemiş bölümü çalar</string>
     <string name="station_editor_mode_shortest_first">Önce en kısa</string>
     <string name="station_editor_mode_shortest_first_description">En kısa bölümlerle başlar</string>
     <string name="station_editor_more_icons">Daha fazla simge</string>

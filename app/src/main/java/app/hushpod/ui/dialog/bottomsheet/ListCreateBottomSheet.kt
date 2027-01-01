@@ -341,9 +341,9 @@ internal fun PlaylistAppearanceAndScannerControls(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Remove played episodes", style = MaterialTheme.typography.titleSmall)
+                    Text("Remove archived episodes", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = "Automatically remove episodes from this playlist once finished",
+                        text = "Automatically remove episodes from this playlist once archived",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

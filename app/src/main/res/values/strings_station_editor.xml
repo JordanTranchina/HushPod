@@ -79,7 +79,7 @@
     <string name="station_editor_mode_my_order">My order</string>
     <string name="station_editor_mode_my_order_description">Follows your show order from top to bottom</string>
     <string name="station_editor_mode_newest_first">Newest first</string>
-    <string name="station_editor_mode_newest_first_description">Plays the latest unplayed episode across your shows</string>
+    <string name="station_editor_mode_newest_first_description">Plays the latest unarchived episode across your shows</string>
     <string name="station_editor_mode_shortest_first">Shortest first</string>
     <string name="station_editor_mode_shortest_first_description">Starts with the quickest listens</string>
     <string name="station_editor_more_icons">More icons</string>
