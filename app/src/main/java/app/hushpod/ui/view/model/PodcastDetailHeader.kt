@@ -1,5 +1,6 @@
 package app.hushpod.ui.view.model
 
+import app.hushpod.Features
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -114,13 +115,14 @@ internal fun PodcastTitleBlock(podcast: PodcastModel) {
             )
         }
 
-        if (podcast.explicit || podcast.trailerUrl.isNotBlank()) {
+        val showTrailer = Features.PREVIEWS && podcast.trailerUrl.isNotBlank()
+        if (podcast.explicit || showTrailer) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 if (podcast.explicit) ExplicitBadge()
-                PodcastTrailerButton(podcast = podcast)
+                if (showTrailer) PodcastTrailerButton(podcast = podcast)
             }
         }
 
@@ -185,14 +187,14 @@ internal fun PodcastActionRow(
             )
         }
         if (subscription != null) {
-            UiIconButton(
+            if (Features.FOLDERS) UiIconButton(
                 icon = Icons.Outlined.CreateNewFolder,
                 contentDescription = "Move to folder",
                 onClick = onMoveToFolder,
                 variant = UiIconButtonVariant.Muted
             )
             val notify = subscription.enableNotifications
-            IconButton(
+            if (Features.NEW_EPISODE_NOTIFICATIONS) IconButton(
                 modifier = Modifier.size(48.dp),
                 onClick = { onToggleNotifications(!notify) }
             ) {
@@ -212,7 +214,7 @@ internal fun PodcastActionRow(
             onClick = onOpenSettings,
             variant = UiIconButtonVariant.Muted
         )
-        ContentFavoriteButton(contentId = podcast.origin, isPodcast = true, plain = true)
+        if (Features.FAVORITES) ContentFavoriteButton(contentId = podcast.origin, isPodcast = true, plain = true)
     }
 }
 

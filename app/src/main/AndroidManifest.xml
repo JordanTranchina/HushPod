@@ -42,6 +42,54 @@
             android:windowSoftInputMode="adjustPan"
             android:enableOnBackInvokedCallback="true">
             <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- Share sheet (e.g. Pocket Casts OPML export) -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/x-opml" />
+                <data android:mimeType="text/x-opml+xml" />
+                <data android:mimeType="application/opml+xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/xml" />
+            </intent-filter>
+            <!-- Open OPML files from file managers or other apps -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="text/x-opml" />
+                <data android:mimeType="text/x-opml+xml" />
+                <data android:mimeType="application/opml+xml" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/xml" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/plain" />
+                <data android:pathSuffix=".opml" />
+                <data android:pathSuffix=".OPML" />
+            </intent-filter>
+        </activity>
+
+        <!-- Links and files for a desktop worker and Scanner stations. Off, as Features.OWN_WORKER
+             and Features.SCANNER are. Set enabled to true together with them. -->
+        <activity-alias
+            android:name=".WorkerAndStationLinks"
+            android:targetActivity=".AppActivity"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
@@ -89,46 +137,7 @@
                 <data android:pathSuffix=".hushstation.json" />
                 <data android:pathSuffix=".hushstation" />
             </intent-filter>
-            <intent-filter>
-                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <!-- Share sheet (e.g. Pocket Casts OPML export) -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/x-opml" />
-                <data android:mimeType="text/x-opml+xml" />
-                <data android:mimeType="application/opml+xml" />
-                <data android:mimeType="text/xml" />
-                <data android:mimeType="application/xml" />
-            </intent-filter>
-            <!-- Open OPML files from file managers or other apps -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:mimeType="text/x-opml" />
-                <data android:mimeType="text/x-opml+xml" />
-                <data android:mimeType="application/opml+xml" />
-                <data android:mimeType="text/xml" />
-                <data android:mimeType="application/xml" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="content" />
-                <data android:scheme="file" />
-                <data android:host="*" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:mimeType="text/plain" />
-                <data android:pathSuffix=".opml" />
-                <data android:pathSuffix=".OPML" />
-            </intent-filter>
-        </activity>
+        </activity-alias>
 
         <activity-alias
             android:name=".Default"

@@ -364,6 +364,8 @@ class M2ChallengerProbeTest {
 
     @Test
     fun `HushCastPrefs Cloud mode isolates fingerprint and switches cleanly between OFF, CLOUD, and SELF_HOSTED`() {
+        HushCastPrefs.testOfferWorkers = true
+        try {
         val ctx = testContext()
         HushCastPrefs.setSelfHostedWorkerUrl(ctx, "http://192.168.1.10:8765/")
         HushCastPrefs.setSelfHostedWorkerToken(ctx, "byo-tok")
@@ -393,5 +395,8 @@ class M2ChallengerProbeTest {
         HushCastPrefs.setDesktopWorkerEnabled(freshCtx, true)
         assertEquals(WorkerMode.SELF_HOSTED, HushCastPrefs.getWorkerMode(freshCtx))
         assertFalse(HushCastPrefs.isWorkerActive(freshCtx))
+        } finally {
+            HushCastPrefs.testOfferWorkers = false
+        }
     }
 }

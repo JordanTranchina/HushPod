@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.settings.pane
 
+import app.hushpod.Features
 import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -184,7 +185,7 @@ fun SettingsBackgroundActivityPane(
                         count = pos.count
                     )
                 }
-                row { pos ->
+                if (Features.NEW_EPISODE_NOTIFICATIONS) row { pos ->
                     val notifyEnabled = vm.repository.behavior.enableNewEpisodeNotifications.collectAsState(false)
                     val permissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
                         androidx.activity.result.contract.ActivityResultContracts.RequestPermission()

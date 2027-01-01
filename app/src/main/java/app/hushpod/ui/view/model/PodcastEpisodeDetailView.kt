@@ -1,5 +1,6 @@
 package app.hushpod.ui.view.model
 
+import app.hushpod.Features
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -273,7 +274,7 @@ fun PodcastEpisodeDetailView(
                 }
 
                 Spacer(Modifier.height(16.dp))
-                if (soundbites.isNotEmpty()) {
+                if (Features.PREVIEWS && soundbites.isNotEmpty()) {
                     app.hushpod.ui.component.model.podcast.EpisodeSoundbitesRow(
                         episode = episode,
                         soundbites = soundbites

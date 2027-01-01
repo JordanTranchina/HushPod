@@ -157,7 +157,15 @@ enum class PlayerToolbarAction(val label: String) {
     GO_TO_PODCAST("Go to podcast"),
     EPISODE_DETAILS("Episode details & notes"),
     MARK_PLAYED("Mark played"),
-    ANALYZE("Analyze with HushPod AI")
+    ANALYZE("Analyze with HushPod AI");
+
+    /** False for an action of a feature that this app does not offer. */
+    val isOffered: Boolean
+        get() = when (this) {
+            SLEEP -> Features.SLEEP_TIMER
+            FAVORITE -> Features.FAVORITES
+            else -> true
+        }
 }
 
 @kotlinx.serialization.Serializable
@@ -436,6 +444,7 @@ class SettingsRepository(val context: Context) {
             .map { preferences ->
                 val raw = preferences[SettingsKeys.APPEARANCE_DARK_THEME_STYLE]
                 runCatching { raw?.let { AppDarkThemeStyle.valueOf(it) } }.getOrNull()
+                    ?.takeIf { Features.DARK_STYLES }
                     ?: AppDarkThemeStyle.DEFAULT
             }
 
@@ -590,7 +599,7 @@ class SettingsRepository(val context: Context) {
 
         val bottomBarItemsRaw: Flow<String> = dataStore.data
             .map { preferences ->
-                val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
+                val scannerOn = isScannerOn(preferences)
                 val saved = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS]
                     ?: return@map NavBarItems.DEFAULT_RAW
                 val raw = if (preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_KNOWS_PROCESSING] == true) saved
@@ -796,6 +805,7 @@ class SettingsRepository(val context: Context) {
         fun getDiscoverCountryCode(default: String): Flow<String> {
             return dataStore.data.map { preferences ->
                 preferences[SettingsKeys.BEHAVIOR_DISCOVER_COUNTRY_CODE]
+                    ?.takeIf { Features.DISCOVER_COUNTRY }
                     ?: default
             }
         }
@@ -959,7 +969,8 @@ class SettingsRepository(val context: Context) {
 
         val enableNewEpisodeNotifications: Flow<Boolean> = dataStore.data
             .map { preferences ->
-                preferences[SettingsKeys.BEHAVIOR_ENABLE_NEW_EPISODE_NOTIFICATIONS] ?: false
+                Features.NEW_EPISODE_NOTIFICATIONS &&
+                    preferences[SettingsKeys.BEHAVIOR_ENABLE_NEW_EPISODE_NOTIFICATIONS] ?: false
             }
 
         suspend fun setEnableNewEpisodeNotifications(enable: Boolean) = dataStore.edit { preferences ->
@@ -1007,13 +1018,13 @@ class SettingsRepository(val context: Context) {
                     ?: "HUSHCAST,SPEED,SLEEP,TRANSCRIPT"
                 raw.split(",").mapNotNull { token ->
                     runCatching { PlayerToolbarAction.valueOf(token.trim()) }.getOrNull()
-                }.ifEmpty {
+                }.filter { it.isOffered }.ifEmpty {
                     listOf(
                         PlayerToolbarAction.HUSHCAST,
                         PlayerToolbarAction.SPEED,
                         PlayerToolbarAction.SLEEP,
                         PlayerToolbarAction.TRANSCRIPT
-                    )
+                    ).filter { it.isOffered }
                 }
             }
 
@@ -1128,7 +1139,7 @@ class SettingsRepository(val context: Context) {
 
     inner class HushPod {
         val wordMutingEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.HUSHCAST_WORD_MUTING_ENABLED] ?: true
+            Features.WORD_MUTING && preferences[SettingsKeys.HUSHCAST_WORD_MUTING_ENABLED] ?: true
         }
 
         suspend fun setWordMutingEnabled(enabled: Boolean) = dataStore.edit { preferences ->
@@ -1140,7 +1151,7 @@ class SettingsRepository(val context: Context) {
          * Off by default: previews play as published, and never download or process anything.
          */
         val previewMuting: Flow<Boolean> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.HUSHCAST_PREVIEW_MUTING] ?: false
+            Features.WORD_MUTING && preferences[SettingsKeys.HUSHCAST_PREVIEW_MUTING] ?: false
         }
 
         suspend fun setPreviewMuting(enabled: Boolean) = dataStore.edit { preferences ->
@@ -1273,7 +1284,7 @@ class SettingsRepository(val context: Context) {
         fun podcastWordMuting(origin: String): Flow<Boolean?> {
             val key = booleanPreferencesKey("podcast_word_muting_${origin.hashCode()}")
             return dataStore.data.map { preferences ->
-                preferences[key]
+                preferences[key]?.takeIf { Features.WORD_MUTING }
             }
         }
 
@@ -1288,7 +1299,7 @@ class SettingsRepository(val context: Context) {
         fun podcastAutoSkipClasses(origin: String): Flow<Set<String>?> {
             val key = androidx.datastore.preferences.core.stringSetPreferencesKey("podcast_auto_skip_classes_${origin.hashCode()}")
             return dataStore.data.map { preferences ->
-                preferences[key]
+                preferences[key]?.takeIf { Features.PODCAST_AD_SETTINGS }
             }
         }
 
@@ -1580,7 +1591,7 @@ class SettingsRepository(val context: Context) {
         private val seenJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
 
         val scannerEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
-            preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
+            isScannerOn(preferences)
         }
 
         suspend fun setScannerEnabled(enabled: Boolean) = dataStore.edit { preferences ->
@@ -1710,7 +1721,7 @@ class SettingsRepository(val context: Context) {
         suspend fun migrateCustomBottomBarOnce() = dataStore.edit { preferences ->
             if (preferences[SettingsKeys.SCANNER_BOTTOM_BAR_MIGRATED] == true) return@edit
             preferences[SettingsKeys.SCANNER_BOTTOM_BAR_MIGRATED] = true
-            val scannerOn = preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
+            val scannerOn = isScannerOn(preferences)
             if (!scannerOn) return@edit
             val customRaw = preferences[SettingsKeys.APPEARANCE_BOTTOM_BAR_ITEMS] ?: return@edit
             val tokens = customRaw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
@@ -1748,6 +1759,9 @@ class SettingsRepository(val context: Context) {
 }
 
 /** True when an existing user's install has never recorded the wizard either way: skip it. */
+private fun isScannerOn(preferences: Preferences): Boolean =
+    Features.SCANNER && preferences[SettingsKeys.SCANNER_ENABLED] ?: SCANNER_ENABLED_DEFAULT
+
 internal fun shouldSkipOobeForUpdatedInstall(
     oobeCompleted: Boolean?,
     isExistingUser: Boolean

@@ -1,5 +1,6 @@
 package app.hushpod.ui.dialog.bottomsheet.media
 
+import app.hushpod.Features
 import app.hushpod.ui.theme.expressiveMenuShape
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -640,7 +641,7 @@ fun TranscriptOverlay(
                                             true
                                         }
                                     )
-                                    if (firstMutableWord != null) {
+                                    if (Features.WORD_MUTING && firstMutableWord != null) {
                                         add(
                                             CustomAccessibilityAction(
                                                 if (firstWordMuted) "Unmute word" else "Mute word"
@@ -825,7 +826,7 @@ fun TranscriptOverlay(
                                             }
                                         )
                                         val word = menuWord
-                                        if (word != null && cleanMuteWord(word.text).isNotEmpty()) {
+                                        if (Features.WORD_MUTING && word != null && cleanMuteWord(word.text).isNotEmpty()) {
                                             val muted = isWordMuted(word)
                                             DropdownMenuItem(
                                                 leadingIcon = {

@@ -1,5 +1,6 @@
 package app.hushpod.automute.worker
 
+import app.hushpod.Features
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
@@ -74,6 +75,7 @@ class RuleReevaluationWorker(
             postPadMs: Long? = null,
             defaultActionMode: MuteActionMode = MuteActionMode.HARD_SILENCE
         ) {
+            if (!Features.WORD_MUTING) return
             val precision = app.hushpod.automute.engine.HushCastPrefs.getMuteTimingPrecision(context)
             val request = OneTimeWorkRequestBuilder<RuleReevaluationWorker>()
                 .setInputData(

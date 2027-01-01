@@ -1,5 +1,7 @@
 package app.hushpod.ui.dialog.bottomsheet.media
 
+import app.hushpod.Features
+import app.hushpod.automute.storage.observeOfferedMuteSegments
 import android.app.Application
 import android.content.Context
 import android.content.Intent
@@ -151,7 +153,7 @@ class PlayerScreenViewModel(application: Application) : AndroidViewModel(applica
             } else {
                 val activeFilters = policy?.filterSettings
                     ?: app.hushpod.automute.engine.HushCastPrefs.effectiveFilterSettings(getApplication(), id)
-                autoMuteDb.dao().observeMuteSegmentsByEpisode(id).map { segs ->
+                autoMuteDb.dao().observeOfferedMuteSegments(id).map { segs ->
                     EpisodeScoped(
                         id,
                         segs.filter { seg ->
@@ -204,7 +206,8 @@ class PlayerScreenViewModel(application: Application) : AndroidViewModel(applica
 
     val episodeSummary: StateFlow<String?> = _episodeId
         .flatMapLatest { id ->
-            if (id.isBlank()) flowOf(null) else autoMuteDb.dao().observeInsights(id).map { it?.summary }
+            if (id.isBlank() || !Features.EPISODE_SUMMARY) flowOf(null)
+            else autoMuteDb.dao().observeInsights(id).map { it?.summary }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

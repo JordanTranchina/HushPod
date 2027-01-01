@@ -1,5 +1,6 @@
 package app.hushpod.ui.navigation
 
+import app.hushpod.Features
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -153,6 +154,7 @@ fun NavBarScaffold(
  */
 @Composable
 fun appNavigationSuiteType(): NavigationSuiteType {
+    if (!Features.TWO_PANE) return NavigationSuiteType.ShortNavigationBarCompact
     val type = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
     return if (type == NavigationSuiteType.ShortNavigationBarMedium) {
         NavigationSuiteType.ShortNavigationBarCompact
@@ -167,13 +169,18 @@ fun appNavigationSuiteType(): NavigationSuiteType {
 @Composable
 fun appPaneScaffoldDirective(): PaneScaffoldDirective {
     val info = currentWindowAdaptiveInfo()
-    return calculatePaneScaffoldDirective(info).forWindowHeight(info.windowSizeClass)
+    val directive = calculatePaneScaffoldDirective(info)
+    return if (Features.TWO_PANE) directive.forWindowHeight(info.windowSizeClass) else directive.withOnePane()
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun PaneScaffoldDirective.forWindowHeight(sizeClass: WindowSizeClass): PaneScaffoldDirective =
     if (sizeClass.isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)) this
-    else copy(maxHorizontalPartitions = 1, horizontalPartitionSpacerSize = 0.dp)
+    else withOnePane()
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun PaneScaffoldDirective.withOnePane(): PaneScaffoldDirective =
+    copy(maxHorizontalPartitions = 1, horizontalPartitionSpacerSize = 0.dp)
 
 fun NavigationSuiteType.isBottomBar(): Boolean =
     this == NavigationSuiteType.ShortNavigationBarCompact ||

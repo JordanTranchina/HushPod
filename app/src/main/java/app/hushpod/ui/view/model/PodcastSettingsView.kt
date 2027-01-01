@@ -1,5 +1,6 @@
 package app.hushpod.ui.view.model
 
+import app.hushpod.Features
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandIn
 import androidx.compose.animation.fadeIn
@@ -149,7 +150,7 @@ fun PodcastSettingsView(
         ) {
             val subscribed = subscription.value
             if (subscribed != null) {
-                settingsGroup(header = detailsHeader, key = "details", spaceAbove = 0.dp) {
+                if (Features.RENAME_PODCAST) settingsGroup(header = detailsHeader, key = "details", spaceAbove = 0.dp) {
                     row { pos ->
                         val overrideTitle = remember { mutableStateOf("") }
                         LaunchedEffect(podcast.title, podcast.overrideTitle) {
@@ -220,7 +221,11 @@ fun PodcastSettingsView(
                     }
                 }
 
-                settingsGroup(header = subscriptionHeader, key = "subscription") {
+                settingsGroup(
+                    header = subscriptionHeader,
+                    key = "subscription",
+                    spaceAbove = if (Features.RENAME_PODCAST) 16.dp else 0.dp
+                ) {
                     row { pos ->
                         val downloadAll by settingsRepository.behavior.autoDownloadAllPodcasts
                             .collectAsState(initial = false)
@@ -253,7 +258,7 @@ fun PodcastSettingsView(
                         )
                     }
 
-                    row { pos ->
+                    if (Features.NEW_EPISODE_NOTIFICATIONS) row { pos ->
                         SettingsSwitchListItem(
                             checked = subscribed.enableNotifications,
                             onCheckedChange = {
@@ -381,7 +386,7 @@ fun PodcastSettingsView(
             }
 
             settingsGroup(header = "HushPod", key = "hushcast") {
-                row { pos ->
+                if (Features.WORD_MUTING) row { pos ->
                     val podcastWordMuting by remember(podcast.origin) {
                         settingsRepository.hushCast.podcastWordMuting(podcast.origin)
                     }.collectAsState(initial = null)
@@ -409,7 +414,7 @@ fun PodcastSettingsView(
                     }
                 }
 
-                row { pos ->
+                if (Features.PODCAST_AD_SETTINGS) row { pos ->
                     val context = androidx.compose.ui.platform.LocalContext.current
                     val autoMuteDb = remember { app.hushpod.automute.storage.AutoMuteDatabase.getInstance(context) }
                     val policyEntity by remember(podcast.origin) {
@@ -477,7 +482,7 @@ fun PodcastSettingsView(
                 }
             }
 
-            settingsGroup(header = "Scanner stations", key = "scanner") {
+            if (Features.SCANNER) settingsGroup(header = "Scanner stations", key = "scanner") {
                 row { pos ->
                     val currentOverride = podcast.showTypeOverrideEnum()
                     SettingsControlRow(

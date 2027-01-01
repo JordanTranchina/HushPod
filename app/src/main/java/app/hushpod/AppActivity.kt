@@ -128,7 +128,7 @@ class AppActivity : ComponentActivity() {
         setContent {
             // Create Favorites system list if it doesn't exist
             LaunchedEffect(Unit) {
-                db.lists().createFavorites()
+                if (Features.FAVORITES) db.lists().createFavorites()
             }
 
             val startKey = startupDestination ?: return@setContent
@@ -251,7 +251,7 @@ class AppActivity : ComponentActivity() {
 
         // 1. Direct station deep link: https://hushpod.app/s#<payload> or hushpod://station#<payload>
         val dataStr = intent.dataString?.trim().orEmpty()
-        if (intent.action == Intent.ACTION_VIEW && StationPortabilityManager.isStationShareUri(dataStr) &&
+        if (Features.SCANNER && intent.action == Intent.ACTION_VIEW && StationPortabilityManager.isStationShareUri(dataStr) &&
             (dataStr.startsWith("http://", ignoreCase = true) ||
                 dataStr.startsWith("https://", ignoreCase = true) ||
                 dataStr.startsWith("hushpod://", ignoreCase = true))
@@ -275,7 +275,7 @@ class AppActivity : ComponentActivity() {
         }
 
         // 2. Shared text containing a station link
-        if (intent.action == Intent.ACTION_SEND) {
+        if (Features.SCANNER && intent.action == Intent.ACTION_SEND) {
             val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim().orEmpty()
             if (sharedText.contains("hushpod.app/s#", ignoreCase = true) ||
                 sharedText.contains("hushpod://station#", ignoreCase = true)
@@ -311,7 +311,7 @@ class AppActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             val fileResult = withContext(Dispatchers.IO) {
-                tryParseStationFileUri(uri)
+                if (Features.SCANNER) tryParseStationFileUri(uri) else StationFileParseResult.NotStationFile
             }
             when (fileResult) {
                 is StationFileParseResult.Success -> pendingStationImport = fileResult.payload
@@ -377,6 +377,7 @@ class AppActivity : ComponentActivity() {
     }
 
     private fun handleWorkerPairingIntent(intent: Intent?) {
+        if (!Features.OWN_WORKER) return
         val data = intent?.data ?: return
         if (data.scheme != "hushcast" || data.host != "pair") return
         val rawUrl = data.getQueryParameter("url")?.trim()?.trimEnd('/') ?: return
@@ -425,7 +426,7 @@ class AppActivity : ComponentActivity() {
     private suspend fun hasExistingUse(): Boolean = withContext(Dispatchers.IO) {
         runCatching { db.podcasts().get(limit = 1, offset = 0).isNotEmpty() }.getOrDefault(false) ||
             app.hushpod.automute.engine.HushCastPrefs.getSelfHostedWorkerUrl(this@AppActivity).isNotBlank() ||
-            app.hushpod.automute.engine.HushCastPrefs.getFilterSettings(this@AppActivity) !=
+            app.hushpod.automute.engine.HushCastPrefs.getSavedFilterSettings(this@AppActivity) !=
             app.hushpod.automute.matcher.FilterSettings()
     }
 

@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.home
 
+import app.hushpod.Features
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -283,7 +284,7 @@ fun HomeRoute(
                     ) {
                         Text("Mark all as played", modifier = Modifier.fillMaxWidth())
                     }
-                    androidx.compose.material3.TextButton(
+                    if (Features.FOLDERS) androidx.compose.material3.TextButton(
                         onClick = {
                             contextMenuTarget = null
                             moveToFolderTarget = target.podcast.origin to target.podcast.fetchTitle()
@@ -409,6 +410,7 @@ fun HomeRoute(
             },
             onNewFolder = { showCreateFolderDialog = true },
             onOrganizeFolders = { showOrganizeFoldersDialog = true },
+            showFolderActions = Features.FOLDERS,
             onDismiss = { showOptionsSheet = false }
         )
     }
@@ -420,7 +422,7 @@ fun HomeRoute(
             UiTopBar(
                 title = stringResource(R.string.route_podcasts),
                 actions = {
-                    UiIconButton(
+                    if (Features.FOLDERS) UiIconButton(
                         icon = Icons.Outlined.CreateNewFolder,
                         contentDescription = "New folder",
                         onClick = { showCreateFolderDialog = true }

@@ -1,5 +1,6 @@
 package app.hushpod.manager
 
+import app.hushpod.Features
 import android.content.Context
 import android.text.format.DateFormat
 import app.hushpod.api.db.AppDatabase
@@ -20,7 +21,7 @@ class ExportManager(
         context: Context
     ): File {
         val podcasts = db.podcasts().allSync()
-        val stations = db.stations().getActiveStationsSync()
+        val stations = if (Features.SCANNER) db.stations().getActiveStationsSync() else emptyList()
 
         val outlines = StationPortabilityManager.buildOpmlOutlinesWithStations(
             podcasts = podcasts,
@@ -35,7 +36,7 @@ class ExportManager(
         val opmlFile = OpmlFile(
             version = "2.0",
             head = OpmlHead(
-                title = "HushPod Subscriptions & Stations",
+                title = if (Features.SCANNER) "HushPod Subscriptions & Stations" else "HushPod Subscriptions",
                 dateCreated = dateCreated
             ),
             body = OpmlBody(

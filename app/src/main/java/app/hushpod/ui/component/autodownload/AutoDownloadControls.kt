@@ -1,5 +1,7 @@
 package app.hushpod.ui.component.autodownload
 
+import app.hushpod.Features
+import app.hushpod.api.db.model.SystemLists
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -212,7 +214,9 @@ fun AutoDownloadSheet(onDismiss: () -> Unit) {
         podcasts.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.podcast.fetchTitle() })
     }
     // The other system lists are filters with their own screens. They hold no playlist items.
-    val playlists = remember(lists) { lists.filter { it.systemList()?.isSmartFilter != true } }
+    val playlists = remember(lists) { lists.filter {
+            it.systemList()?.isSmartFilter != true && (Features.FAVORITES || it.systemList() != SystemLists.FAVORITES)
+        } }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

@@ -1,5 +1,6 @@
 package app.hushpod.ui.dialog.bottomsheet.podcast
 
+import app.hushpod.Features
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -74,6 +75,9 @@ private enum class FilterItems(
     )
 }
 
+private val offeredFilterItems: List<FilterItems> =
+    FilterItems.entries.filter { it != FilterItems.FAVORITE || Features.FAVORITES }
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PodcastFilterBottomSheet(
@@ -97,8 +101,8 @@ fun PodcastFilterBottomSheet(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
-            items(FilterItems.entries.size) {
-                val item = FilterItems.entries[it]
+            items(offeredFilterItems.size) {
+                val item = offeredFilterItems[it]
 
                 val isNegative = state.negativeFilter.contains(item.filter)
                 val isChecked = isNegative || state.filter.contains(item.filter)
@@ -118,7 +122,7 @@ fun PodcastFilterBottomSheet(
 
                     shapes = ListItemDefaults.segmentedShapes(
                         index = it,
-                        count = FilterItems.entries.size
+                        count = offeredFilterItems.size
                     ),
 
                     colors = when(isNegative) {

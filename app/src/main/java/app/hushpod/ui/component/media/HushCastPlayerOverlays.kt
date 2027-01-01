@@ -1,5 +1,6 @@
 package app.hushpod.ui.component.media
 
+import app.hushpod.Features
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -59,7 +60,7 @@ fun EpisodeReadinessBadge(
             Icons.Rounded.CheckCircle
         )
         badge == ReadinessBadge.WORD_MUTE_READY -> Quad(
-            "Word mute ready",
+            if (Features.WORD_MUTING) "Word mute ready" else "Transcript ready",
             MaterialTheme.colorScheme.secondaryContainer,
             MaterialTheme.colorScheme.onSecondaryContainer,
             Icons.AutoMirrored.Rounded.VolumeOff
@@ -217,7 +218,8 @@ fun HushCastAnalyzeDialog(
         localModelsReady -> {
             title = if (isDownloaded) "Process on this phone?" else "Download and process?"
             body = if (isDownloaded) {
-                "Run on-device HushPod AI on \"$episodeTitle\" to transcribe, auto-mute words, and detect sponsor reads."
+                "Run on-device HushPod AI on \"$episodeTitle\" to transcribe it" +
+                    (if (Features.WORD_MUTING) ", auto-mute words," else "") + " and detect sponsor reads."
             } else {
                 "\"$episodeTitle\" isn't downloaded yet. Download it now to run on-device HushPod AI."
             }
@@ -233,7 +235,8 @@ fun HushCastAnalyzeDialog(
         }
         else -> {
             title = "Set up HushPod?"
-            body = "HushPod needs its on-phone models (about 520 MB) or a connected worker. Download the models over Wi-Fi now, or pair a worker in Settings → HushPod."
+            body = if (Features.OWN_WORKER) "HushPod needs its on-phone models (about 520 MB) or a connected worker. Download the models over Wi-Fi now, or pair a worker in Settings → HushPod."
+                else "HushPod needs its on-phone models (about 520 MB). Download them over Wi-Fi now."
             primaryLabel = "Set up (Wi-Fi)"
             primaryAction = {
                 ModelDownloadWorker.enqueue(

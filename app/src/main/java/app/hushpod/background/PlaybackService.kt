@@ -1,5 +1,8 @@
 package app.hushpod.background
 
+import app.hushpod.Features
+import app.hushpod.automute.storage.observeOfferedPodcastAdPolicy
+import app.hushpod.automute.storage.observeOfferedMuteSegments
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.os.Handler
@@ -342,7 +345,7 @@ class PlaybackService : MediaLibraryService() {
                 val podcastSpeedFlow = if (origin.isNullOrBlank()) flowOf(0f) else settingsRepository.behavior.podcastPlaybackSpeed(origin)
                 val podcastWordFlow = if (origin.isNullOrBlank()) flowOf<Boolean?>(null) else settingsRepository.hushCast.podcastWordMuting(origin)
                 val podcastLevelFlow = if (origin.isNullOrBlank()) flowOf<app.hushpod.automute.matcher.ProfanityLevel?>(null) else app.hushpod.automute.engine.HushCastPrefs.podcastProfanityLevelFlow(this@PlaybackService, origin)
-                val podcastAdFlow = if (origin.isNullOrBlank()) flowOf(null) else autoMuteDb.dao().observePodcastAdPolicy(origin)
+                val podcastAdFlow = if (origin.isNullOrBlank()) flowOf(null) else autoMuteDb.dao().observeOfferedPodcastAdPolicy(origin)
                 val stationFlow = if (parsedSource is ActivePlaybackSource.Station) {
                     db.stations().observeStation(parsedSource.stationId)
                 } else {
@@ -501,7 +504,7 @@ class PlaybackService : MediaLibraryService() {
                     if (activeId.isNullOrBlank()) {
                         flowOf(emptyList())
                     } else {
-                        autoMuteDb.dao().observeMuteSegmentsByEpisode(activeId).distinctUntilChanged().let { segFlow ->
+                        autoMuteDb.dao().observeOfferedMuteSegments(activeId).distinctUntilChanged().let { segFlow ->
                             kotlinx.coroutines.flow.flow {
                                 segFlow.collect {
                                     val activeFilters = HushCastEngineBridge.resolvedAudioPolicyFlow.value?.filterSettings
@@ -739,7 +742,7 @@ class PlaybackService : MediaLibraryService() {
         } else null
         val podWord = settingsRepository.hushCast.podcastWordMuting(origin).firstOrNull()
         val podLevel = app.hushpod.automute.engine.HushCastPrefs.getPodcastProfanityLevel(this, origin)
-        val podAd = autoMuteDb.dao().getPodcastAdPolicy(origin)?.policyMode?.let {
+        val podAd = autoMuteDb.dao().observeOfferedPodcastAdPolicy(origin).firstOrNull()?.policyMode?.let {
             runCatching { AdPolicyMode.valueOf(it) }.getOrNull()
         }
         val podSpeed = settingsRepository.behavior.podcastPlaybackSpeed(origin).firstOrNull()
@@ -2430,6 +2433,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     fun startSleepTimer(trigger: Long) {
+        if (!Features.SLEEP_TIMER) return
         stopSleepTimer()
         sleepTimerTrigger = trigger
         sleepTimerMode = SleepTimerModes.TIME
@@ -2441,6 +2445,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     fun startSleepTimerEndOfEpisode(approxTrigger: Long = 0L) {
+        if (!Features.SLEEP_TIMER) return
         stopSleepTimer()
         sleepTimerEndOfEpisode = true
         // The UI counts down from the position; the trigger only says a timer is on.
@@ -2466,6 +2471,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     fun startSleepTimerAtPosition(positionMs: Long, approxTrigger: Long = 0L) {
+        if (!Features.SLEEP_TIMER) return
         stopSleepTimer()
         sleepTimerTrigger = approxTrigger.takeIf { it > 0L } ?: System.currentTimeMillis()
         sleepTimerMode = SleepTimerModes.END_OF_CHAPTER

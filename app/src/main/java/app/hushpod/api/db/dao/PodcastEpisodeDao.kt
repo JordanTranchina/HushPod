@@ -436,7 +436,7 @@ interface PodcastEpisodeDao {
     @Query(
         """
         SELECT e.id, e.title, e.origin, e.pubDate,
-            COALESCE(NULLIF(p.overrideTitle, ''), p.title) AS podcastTitle,
+            p.title AS podcastTitle,
             COALESCE(NULLIF(p.imageUrl, ''), e.imageUrl) AS imageUrl
         FROM podcastEpisode e
         INNER JOIN podcast p ON p.origin = e.origin

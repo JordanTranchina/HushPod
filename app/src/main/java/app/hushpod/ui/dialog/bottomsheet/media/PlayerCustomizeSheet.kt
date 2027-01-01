@@ -81,7 +81,7 @@ object PlayerToolbarOrder {
         PlayerToolbarAction.SPEED,
         PlayerToolbarAction.SLEEP,
         PlayerToolbarAction.TRANSCRIPT
-    )
+    ).filter { it.isOffered }
     const val DEFAULT_VISIBLE_COUNT = 4
     val DEFAULT_TABS: List<PlayerTabConfig> = listOf(
         PlayerTabConfig("PLAYER", true),

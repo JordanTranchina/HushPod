@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.library
 
+import app.hushpod.Features
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -189,7 +190,7 @@ private fun SearchContent(
     }
     val desktopUrl = androidx.compose.runtime.remember(context) {
         // Transcript search needs the worker switched on, not just an address saved.
-        if (app.hushpod.automute.engine.HushCastPrefs.isWorkerActive(context)) app.hushpod.automute.engine.HushCastPrefs.getDesktopWorkerUrl(context) else ""
+        if (Features.TRANSCRIPT_TOPIC_SEARCH && app.hushpod.automute.engine.HushCastPrefs.isWorkerActive(context)) app.hushpod.automute.engine.HushCastPrefs.getDesktopWorkerUrl(context) else ""
     }
     val desktopToken = androidx.compose.runtime.remember(context) {
         app.hushpod.automute.engine.HushCastPrefs.getDesktopWorkerToken(context)

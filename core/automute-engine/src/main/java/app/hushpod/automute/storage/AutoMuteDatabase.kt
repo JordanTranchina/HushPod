@@ -1,5 +1,6 @@
 package app.hushpod.automute.storage
 
+import app.hushpod.Features
 import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
@@ -918,12 +919,20 @@ fun resolveMuteWindows(
     }
 }
 
+/** The ad settings of one podcast, or null when settings for one podcast are not offered. */
+fun AutoMuteDao.observeOfferedPodcastAdPolicy(origin: String): Flow<PodcastAdPolicyEntity?> =
+    if (Features.PODCAST_AD_SETTINGS) observePodcastAdPolicy(origin) else kotlinx.coroutines.flow.flowOf(null)
+
+/** The muted words of an episode, or an empty list when word muting is not offered. */
+fun AutoMuteDao.observeOfferedMuteSegments(episodeId: String): Flow<List<MuteSegmentEntity>> =
+    if (Features.WORD_MUTING) observeMuteSegmentsByEpisode(episodeId) else kotlinx.coroutines.flow.flowOf(emptyList())
+
 suspend fun AutoMuteDao.loadResolvedMuteWindows(
     fileSha256: String,
     defaultActionMode: MuteActionMode,
     activeFilterSettings: FilterSettings? = null
 ): List<MuteWindow> =
-    resolveMuteWindows(
+    if (!Features.WORD_MUTING) emptyList() else resolveMuteWindows(
         getMuteSegments(fileSha256),
         getAllRules().associateBy { it.id },
         defaultActionMode,
@@ -935,6 +944,7 @@ suspend fun AutoMuteDao.loadResolvedMuteWindowsByEpisode(
     defaultActionMode: MuteActionMode,
     activeFilterSettings: FilterSettings? = null
 ): List<MuteWindow> {
+    if (!Features.WORD_MUTING) return emptyList()
     val sha = getStatus(episodeId)?.fileSha256?.takeIf { it.isNotBlank() }
     if (sha != null) {
         return loadResolvedMuteWindows(sha, defaultActionMode, activeFilterSettings)
@@ -967,7 +977,7 @@ suspend fun AutoMuteDao.effectiveRules(
     episodeId: String,
     overrideSettings: FilterSettings? = null
 ): List<MuteRule> =
-    getEnabledRules().map { it.toDomain() } +
+    if (!Features.WORD_MUTING) emptyList() else getEnabledRules().map { it.toDomain() } +
         BuiltInFilters.rulesFor(
             overrideSettings ?: app.hushpod.automute.engine.HushCastPrefs.effectiveFilterSettings(context, episodeId)
         )
@@ -976,7 +986,8 @@ suspend fun AutoMuteDao.effectiveRules(
  * Full match-once rule union (enabled user custom words + all built-in categories at Strict).
  */
 suspend fun AutoMuteDao.allMatchableRules(): List<MuteRule> =
-    getEnabledRules().map { it.toDomain() } + BuiltInFilters.ALL_BUILT_IN_RULES
+    if (!Features.WORD_MUTING) emptyList()
+    else getEnabledRules().map { it.toDomain() } + BuiltInFilters.ALL_BUILT_IN_RULES
 
 /**
  * One-time move (1.0.45) from presets copied into the word list to the built-in filters.  Nothing
@@ -988,7 +999,7 @@ suspend fun AutoMuteDao.allMatchableRules(): List<MuteRule> =
  */
 suspend fun AutoMuteDao.migratePresetsToBuiltInFiltersOnce(context: Context): Boolean {
     val prefs = app.hushpod.automute.engine.HushCastPrefs
-    if (prefs.isFilterMigrationDone(context)) return false
+    if (!Features.WORD_MUTING || prefs.isFilterMigrationDone(context)) return false
     val rows = getAllRules().filter { !it.isRegex }
     val enabled = rows.filter { it.enabled }.map { it.pattern.trim().lowercase() }.toSet()
     val plan = BuiltInFilters.presetMigrationFor(enabled)

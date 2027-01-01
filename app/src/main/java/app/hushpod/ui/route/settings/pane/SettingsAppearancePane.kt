@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.settings.pane
 
+import app.hushpod.Features
 import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -270,7 +271,7 @@ fun SettingsAppearancePane(
                 }
             }
 
-            if (themeMode != AppThemeMode.LIGHT) {
+            if (Features.DARK_STYLES && themeMode != AppThemeMode.LIGHT) {
                 settingsGroup(header = "Dark background", key = "dark") {
                     row { pos ->
                         SettingsGroupSurface(position = pos) {
@@ -318,7 +319,7 @@ fun SettingsAppearancePane(
                         icon = { Icon(Icons.Rounded.Layers, contentDescription = null) },
                         label = "Blur behind sheets",
                         description = if (blurAvailable) {
-                            "Blur the player behind the speed, sleep timer, HushPod and Up Next sheets"
+                            "Blur the player behind the speed, HushPod and Up Next sheets"
                         } else {
                             "Not available right now"
                         },

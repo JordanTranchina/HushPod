@@ -77,12 +77,14 @@ class HushCastPrefsWorkerModeTest {
             override fun getApplicationContext(): Context = this
             override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences = prefs
         }
+        HushCastPrefs.testOfferWorkers = true
         HushCastPrefs.testEncryptOverride = { "enc:$it" }
         HushCastPrefs.testDecryptOverride = { it.removePrefix("enc:") }
     }
 
     @After
     fun tearDown() {
+        HushCastPrefs.testOfferWorkers = false
         HushCastPrefs.testEncryptOverride = null
         HushCastPrefs.testDecryptOverride = null
     }
@@ -140,6 +142,19 @@ class HushCastPrefsWorkerModeTest {
 
         assertEquals("", HushCastPrefs.getCloudJwt(context))
         assertEquals(null, HushCastPrefs.getCachedEntitlementJson(context))
+        assertFalse(HushCastPrefs.isWorkerActive(context))
+    }
+
+    @Test
+    fun `a saved worker is not used while the app does not offer it`() {
+        HushCastPrefs.testOfferWorkers = false
+        HushCastPrefs.setSelfHostedWorkerUrl(context, "http://10.0.0.5:8765")
+        HushCastPrefs.setWorkerMode(context, WorkerMode.SELF_HOSTED)
+        assertEquals(WorkerMode.OFF, HushCastPrefs.getWorkerMode(context))
+        assertFalse(HushCastPrefs.isWorkerActive(context))
+
+        HushCastPrefs.setWorkerMode(context, WorkerMode.HUSHCAST_CLOUD)
+        assertEquals(WorkerMode.OFF, HushCastPrefs.getWorkerMode(context))
         assertFalse(HushCastPrefs.isWorkerActive(context))
     }
 }

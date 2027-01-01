@@ -1,5 +1,6 @@
 package app.hushpod.scanner
 
+import app.hushpod.Features
 import android.content.Context
 import android.os.Bundle
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -683,7 +684,8 @@ object PlaybackOrchestrator {
                 val historyByOrigin = loadRecentHistoryByOrigin(db, neededOrigins)
 
                 val prefs = settingsRepository.dataStore.data.first()
-                val globalWordMuting = prefs[SettingsKeys.HUSHCAST_WORD_MUTING_ENABLED] ?: true
+                val globalWordMuting =
+                    Features.WORD_MUTING && prefs[SettingsKeys.HUSHCAST_WORD_MUTING_ENABLED] ?: true
                 val globalAdPolicy = runCatching {
                     prefs[SettingsKeys.HUSHCAST_AD_POLICY_MODE]?.let { AdPolicyMode.valueOf(it) }
                 }.getOrNull() ?: HushCastEngineBridge.defaultAdPolicy

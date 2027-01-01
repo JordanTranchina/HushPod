@@ -47,6 +47,21 @@ object PodcastGridOrganization {
 
     suspend fun init(context: Context) {
         if (initialized) return
+        loadSavedState(context)
+        if (!Features.FOLDERS) _state.value = withoutFolders(_state.value)
+        initialized = true
+    }
+
+    /** Puts each podcast of a folder in the place of the folder, in the order that it had there. */
+    internal fun withoutFolders(state: PodcastGridState): PodcastGridState {
+        if (state.folders.isEmpty()) return state
+        val podcastsByFolder = state.folders.associate { f -> folderKey(f.id) to f.origins.map(::podcastKey) }
+        return PodcastGridState(
+            customOrder = state.customOrder.flatMap { podcastsByFolder[it] ?: listOf(it) }.distinct()
+        )
+    }
+
+    private suspend fun loadSavedState(context: Context) {
         val appContext = context.applicationContext
         val repo = SettingsRepository(appContext)
         val dsRaw = repo.appearance.podcastGridStateRaw.firstOrNull()?.takeIf { it.isNotBlank() }
@@ -68,7 +83,6 @@ object PodcastGridOrganization {
                 legacyPrefs.edit().clear().apply()
             }
         }
-        initialized = true
     }
 
     private fun ensureInitSync(context: Context) {
@@ -79,7 +93,7 @@ object PodcastGridOrganization {
             if (legacyRaw != null && _state.value == PodcastGridState()) {
                 runCatching { json.decodeFromString<PodcastGridState>(legacyRaw) }
                     .getOrNull()
-                    ?.let { _state.value = it }
+                    ?.let { _state.value = if (Features.FOLDERS) it else withoutFolders(it) }
             }
         }
     }

@@ -2,6 +2,7 @@
 
 package app.hushpod.ui.route.oobe
 
+import app.hushpod.Features
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -126,7 +127,7 @@ fun OobeRoute(
                 selfHostedUrlSet = HushCastPrefs.getSelfHostedWorkerUrl(context).isNotBlank(),
                 modelsReady = modelsReady,
                 cloudOffered = cloudOffered
-            )
+            ) ?: OobeAiMode.ON_DEVICE.takeIf { !cloudOffered && !Features.OWN_WORKER }
         )
     }
     // A computer that is already paired counts as checked.
@@ -720,7 +721,7 @@ fun OobeRoute(
                         notificationsGranted = notificationsGranted,
                         onNotificationsResult = { granted ->
                             notificationsGranted = granted
-                            if (granted) {
+                            if (granted && Features.NEW_EPISODE_NOTIFICATIONS) {
                                 scope.launch {
                                     settingsRepository.behavior.setEnableNewEpisodeNotifications(true)
                                 }

@@ -1,5 +1,6 @@
 package app.hushpod.ui.vm.importing
 
+import app.hushpod.Features
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.mutableStateListOf
@@ -61,7 +62,7 @@ class OpmlImportingViewModel : ViewModel() {
 
                 val file = OpmlFile.parse(xml)
                 val outlines = file.body.flattenedOutlines()
-                val groups = StationPortabilityManager.extractOpmlStationGroups(file.body.outlines)
+                val groups = if (Features.SCANNER) StationPortabilityManager.extractOpmlStationGroups(file.body.outlines) else emptyList()
 
                 val foundExisting = HashSet<String>()
                 val initialSelected = ArrayList<String>()

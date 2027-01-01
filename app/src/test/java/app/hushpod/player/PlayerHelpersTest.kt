@@ -114,9 +114,10 @@ class PlayerHelpersTest {
         val available = listOf(
             PlayerToolbarAction.HUSHCAST, PlayerToolbarAction.SPEED, PlayerToolbarAction.SLEEP,
             PlayerToolbarAction.TRANSCRIPT, PlayerToolbarAction.MARK_PLAYED
-        )
-        val ordered = PlayerToolbarOrder.ordered(PlayerToolbarOrder.DEFAULT_ACTIONS, available)
-        assertEquals(PlayerToolbarOrder.DEFAULT_ACTIONS, ordered.take(4))
+        ).filter { it.isOffered }
+        val defaults = PlayerToolbarOrder.DEFAULT_ACTIONS
+        val ordered = PlayerToolbarOrder.ordered(defaults, available)
+        assertEquals(defaults, ordered.take(defaults.size))
         assertEquals(PlayerToolbarAction.MARK_PLAYED, ordered.last())
     }
 

@@ -67,7 +67,10 @@ android {
         // address (publish build type below). All other builds report nothing.
         buildConfigField("String", "SENTRY_DSN", "\"\"")
         androidResources {
-            localeFilters += listOf("en", "de", "es", "fr", "it", "tr")
+            // English only. The files in values-de, -es, -fr, -it and -tr stay in the source, for
+            // merges from the original app. To bring the languages back, add them here and make
+            // MissingTranslation an error again.
+            localeFilters += listOf("en")
             noCompress += listOf("ttf")
         }
     }
@@ -146,7 +149,8 @@ android {
         buildConfig = true
     }
     lint {
-        error += "MissingTranslation"
+        // English only: see localeFilters.
+        disable += listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity")
     }
 
     packaging {

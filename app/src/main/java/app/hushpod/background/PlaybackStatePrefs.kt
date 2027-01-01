@@ -1,5 +1,6 @@
 package app.hushpod.background
 
+import app.hushpod.Features
 import android.content.Context
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,7 +68,9 @@ object PlaybackStatePrefs {
             .getString(KEY_ACTIVE_SOURCE, SOURCE_UP_NEXT)
             ?.takeIf { it.isNotBlank() }
             ?: SOURCE_UP_NEXT
-        val normalized = parseSource(raw).raw
+        val normalized = parseSource(raw)
+            .let { if (!Features.SCANNER && it is ActivePlaybackSource.Station) ActivePlaybackSource.UpNext else it }
+            .raw
         _activeSourceFlow.value = normalized
         initialized = true
         return normalized

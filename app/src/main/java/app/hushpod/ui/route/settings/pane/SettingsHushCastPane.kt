@@ -1,5 +1,6 @@
 package app.hushpod.ui.route.settings.pane
 
+import app.hushpod.Features
 import app.hushpod.ui.theme.expressiveMenuShape
 import android.app.ActivityManager
 import android.content.Context
@@ -466,7 +467,8 @@ fun SettingsHushCastPane(
                     else -> null
                 }
                 val statusText = if (whereLabel == null) {
-                    "Set up processing to start muting words & skipping sponsors"
+                    if (Features.WORD_MUTING) "Set up processing to start muting words & skipping sponsors"
+                    else "Set up processing to start skipping ads"
                 } else {
                     val mutingStr = if (wordMutingEnabled) "Muting on" else "Muting off"
                     val skipStr = when (selectedAdPolicy) {
@@ -474,7 +476,7 @@ fun SettingsHushCastPane(
                         AdPolicyMode.MARK_ONLY -> "Marking only"
                         AdPolicyMode.OFF -> "Skipping off"
                     }
-                    "$mutingStr · $skipStr · $whereLabel"
+                    listOfNotNull(mutingStr.takeIf { Features.WORD_MUTING }, skipStr, whereLabel).joinToString(" · ")
                 }
 
                 SettingsLazyColumn(padding) {
@@ -553,7 +555,7 @@ fun SettingsHushCastPane(
                     }
 
                     settingsGroup(key = "sections") {
-                        row { pos ->
+                        if (Features.WORD_MUTING) row { pos ->
                             SettingsListItem(
                                 icon = { Icon(Icons.AutoMirrored.Rounded.VolumeOff, null) },
                                 label = "Muting",
@@ -581,7 +583,7 @@ fun SettingsHushCastPane(
                                 onClick = { onNavigate(SettingsHushCastKey(HushCastSettingsSection.SPONSORS)) }
                             )
                         }
-                        row { pos ->
+                        if (Features.WORD_MUTING) row { pos ->
                             val hubFilters by remember(context) { HushCastPrefs.filterSettingsFlow(context) }
                                 .collectAsStateWithLifecycle(initialValue = HushCastPrefs.getFilterSettings(context))
                             SettingsListItem(
@@ -1225,7 +1227,8 @@ fun SettingsHushCastPane(
                 var showLocalModels by remember { mutableStateOf(!desktopActive) }
 
                 SettingsLazyColumn(padding, Modifier.focusTarget()) {
-                    settingsGroup(
+                    val placesOffered = Features.OWN_WORKER || Features.CLOUD
+                    if (placesOffered) settingsGroup(
                         header = "Processing mode",
                         description = "Choose where episodes are transcribed and analyzed",
                         key = "worker",
@@ -1494,12 +1497,13 @@ fun SettingsHushCastPane(
 
                     settingsGroup(
                         header = "Downloaded episodes",
-                        key = "auto_download"
+                        key = "auto_download",
+                        spaceAbove = if (placesOffered) 16.dp else 0.dp
                     ) {
                         row { pos ->
                             app.hushpod.ui.component.autodownload.AutoProcessDownloadsSwitch(pos.index, pos.count)
                         }
-                        if (autoDownloadMethod != DownloadAnalysisMethod.SKIP_ANALYSIS) row { pos ->
+                        if (placesOffered && autoDownloadMethod != DownloadAnalysisMethod.SKIP_ANALYSIS) row { pos ->
                             SettingsGroupSurface(position = pos) {
                                 val autoOptions = listOf(
                                     DownloadAnalysisMethod.AUTO to "Auto",
@@ -1636,7 +1640,7 @@ fun SettingsHushCastPane(
                                 },
                                 icon = { Icon(Icons.Rounded.Shield, contentDescription = null) },
                                 label = "Wait for filtering before playing",
-                                description = "Holds playback until the current section is processed (works with on-device and cloud).",
+                                description = "Holds playback until the current section is processed.",
                                 index = pos.index,
                                 count = pos.count
                             )
@@ -1679,7 +1683,8 @@ fun SettingsHushCastPane(
                                 },
                                 icon = { Icon(Icons.Rounded.Code, contentDescription = null) },
                                 label = "Developer mode",
-                                description = "Show timeline export, diagnostic logs, and stage-specific cloud reprocessing",
+                                description = if (Features.OWN_WORKER || Features.CLOUD) "Show timeline export, diagnostic logs, and stage-specific cloud reprocessing"
+                                else "Show timeline export and diagnostic logs",
                                 index = pos.index,
                                 count = pos.count
                             )

@@ -1,5 +1,6 @@
 package app.hushpod.ui.view.model
 
+import app.hushpod.Features
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.clickable
@@ -120,7 +121,7 @@ internal fun EpisodeTopBar(
             )
         },
         actions = {
-            ContentFavoriteButton(contentId = episode.id, isPodcast = false, plain = true, tint = tint)
+            if (Features.FAVORITES) ContentFavoriteButton(contentId = episode.id, isPodcast = false, plain = true, tint = tint)
             UiIconButton(
                 icon = Icons.Outlined.Share,
                 contentDescription = stringResource(R.string.common_action_share),
