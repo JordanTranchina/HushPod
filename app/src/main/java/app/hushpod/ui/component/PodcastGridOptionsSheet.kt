@@ -129,6 +129,11 @@ fun PodcastGridOptionsSheet(
                 }
             }
 
+            if (layout == SubscriptionsLayout.LIST && showFolderActions) {
+                Spacer(Modifier.height(16.dp))
+                Text("To reorder, hold a podcast and drag it.", style = Typography.bodyLarge)
+            }
+
             if (layout == SubscriptionsLayout.LARGE_GRID) {
                 Spacer(Modifier.height(12.dp))
                 Row(

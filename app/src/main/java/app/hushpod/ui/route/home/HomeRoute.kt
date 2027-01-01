@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -533,90 +532,98 @@ fun HomeRoute(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     if(layout == SubscriptionsLayout.LIST) {
-                        val byOrigin = remember(allSubscriptions) { allSubscriptions.associateBy { it.podcast.origin } }
-                        val inFolders = remember(gridOrgState) { gridOrgState.folders.flatMap { it.origins }.toSet() }
-                        val rootListPodcasts = remember(sortedSubscriptions, inFolders) {
-                            sortedSubscriptions.filterNot { it.podcast.origin in inFolders }
-                        }
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            state = listState
-                        ) {
-                            gridOrgState.folders.forEach { folder ->
-                                val folderSubs = folder.origins.mapNotNull { byOrigin[it] }
-                                val isExpanded = folder.id in expandedFolderIds
-                                val totalUnread = folderSubs.sumOf { unplayedCounts[it.podcast.origin] ?: it.subscription.newEpisodes }
-                                item(key = "list_folder:${folder.id}", contentType = "folder_row") {
-                                    UiListRow(
-                                        modifier = Modifier.semantics {
-                                            stateDescription = if (isExpanded) "Expanded" else "Collapsed"
-                                        },
-                                        title = folder.name,
-                                        subtitle = "${folderSubs.size} ${if (folderSubs.size == 1) "podcast" else "podcasts"}",
-                                        horizontalPadding = 12.dp,
-                                        onClick = {
-                                            expandedFolderIds = if (isExpanded) expandedFolderIds - folder.id else expandedFolderIds + folder.id
-                                        },
-                                        leading = {
-                                            UiArtworkMosaic(
-                                                images = folderSubs.map { it.podcast.imageUrl },
-                                                icon = Icons.Rounded.Folder,
-                                                size = 64.dp
-                                            )
-                                        },
-                                        trailing = {
-                                            UnplayedBadge(totalUnread, badgeMode)
-                                            // D7: the standard expand icon instead of "▸" text,
-                                            // turning as the folder opens.
-                                            val chevronRotation by androidx.compose.animation.core.animateFloatAsState(
-                                                targetValue = if (isExpanded) 180f else 0f,
-                                                animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-                                                label = "folderChevron"
-                                            )
-                                            Spacer(Modifier.size(8.dp))
-                                            Icon(
-                                                imageVector = Icons.Rounded.ExpandMore,
-                                                contentDescription = null,
-                                                tint = UiColors.icon,
-                                                modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
-                                            )
-                                        }
-                                    )
-                                    UiSeparator(Modifier.padding(horizontal = 12.dp))
-                                }
-                                if (isExpanded) {
-                                    items(
-                                        items = folderSubs,
-                                        key = { "folder:${folder.id}:${it.podcast.origin}" },
-                                        contentType = { "podcast_row" }
-                                    ) { bundle ->
-                                        SubscriptionRow(
-                                            modifier = Modifier.padding(start = 16.dp),
-                                            bundle = bundle,
-                                            unplayed = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes,
-                                            badgeMode = badgeMode,
-                                            onClick = { onClickPodcast(bundle.podcast.origin) },
-                                            onLongClick = { contextMenuTarget = bundle }
-                                        )
+                        // Pocket Casts: hold a row and drag it. The first drop sets the sort to Custom.
+                        val entriesByKey = remember(gridEntries) { gridEntries.toMap() }
+                        DragSortList(
+                            keys = remember(gridEntries) { gridEntries.map { it.first } },
+                            state = listState,
+                            coveredBottom = app.hushpod.ui.component.media.LocalFloatingMediaPlayerHeight.current,
+                            onReorder = { keys ->
+                                app.hushpod.PodcastGridOrganization.setVisibleOrder(context, keys)
+                                if (sort != SubscriptionsSort.CUSTOM) {
+                                    scope.launch {
+                                        settingsRepository.appearance.setSubscriptionsSort(SubscriptionsSort.CUSTOM)
                                     }
                                 }
-                            }
-                            items(
-                                items = rootListPodcasts,
-                                key = { it.podcast.origin },
-                                contentType = { "podcast_row" }
-                            ) { bundle ->
-                                SubscriptionRow(
-                                    bundle = bundle,
-                                    unplayed = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes,
+                            },
+                            onHold = { key ->
+                                (entriesByKey[key] as? app.hushpod.api.db.model.PodcastSubscriptionBundle)
+                                    ?.let { contextMenuTarget = it }
+                            },
+                            holdLabel = { key ->
+                                if (entriesByKey[key] is app.hushpod.api.db.model.PodcastSubscriptionBundle) {
+                                    "Podcast options"
+                                } else null
+                            },
+                            footer = { FloatingMediaPlayerSpacer() }
+                        ) { key, drag ->
+                            when (val entry = entriesByKey[key]) {
+                                is Pair<*, *> -> {
+                                    @Suppress("UNCHECKED_CAST")
+                                    val (folder, folderSubs) = entry as Pair<app.hushpod.PodcastFolder, List<app.hushpod.api.db.model.PodcastSubscriptionBundle>>
+                                    val isExpanded = folder.id in expandedFolderIds
+                                    val totalUnread = folderSubs.sumOf { unplayedCounts[it.podcast.origin] ?: it.subscription.newEpisodes }
+                                    Column {
+                                        UiListRow(
+                                            modifier = drag.modifier.semantics {
+                                                stateDescription = if (isExpanded) "Expanded" else "Collapsed"
+                                            },
+                                            title = folder.name,
+                                            subtitle = "${folderSubs.size} ${if (folderSubs.size == 1) "podcast" else "podcasts"}",
+                                            horizontalPadding = 12.dp,
+                                            onClick = {
+                                                drag.click {
+                                                    expandedFolderIds = if (isExpanded) expandedFolderIds - folder.id else expandedFolderIds + folder.id
+                                                }
+                                            },
+                                            leading = {
+                                                UiArtworkMosaic(
+                                                    images = folderSubs.map { it.podcast.imageUrl },
+                                                    icon = Icons.Rounded.Folder,
+                                                    size = 64.dp
+                                                )
+                                            },
+                                            trailing = {
+                                                UnplayedBadge(totalUnread, badgeMode)
+                                                // D7: the standard expand icon instead of "▸" text,
+                                                // turning as the folder opens.
+                                                val chevronRotation by androidx.compose.animation.core.animateFloatAsState(
+                                                    targetValue = if (isExpanded) 180f else 0f,
+                                                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                                                    label = "folderChevron"
+                                                )
+                                                Spacer(Modifier.size(8.dp))
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ExpandMore,
+                                                    contentDescription = null,
+                                                    tint = UiColors.icon,
+                                                    modifier = Modifier.graphicsLayer { rotationZ = chevronRotation }
+                                                )
+                                            }
+                                        )
+                                        UiSeparator(Modifier.padding(horizontal = 12.dp))
+                                        if (isExpanded) {
+                                            folderSubs.forEach { bundle ->
+                                                SubscriptionRow(
+                                                    modifier = Modifier.padding(start = 16.dp),
+                                                    bundle = bundle,
+                                                    unplayed = unplayedCounts[bundle.podcast.origin] ?: bundle.subscription.newEpisodes,
+                                                    badgeMode = badgeMode,
+                                                    onClick = { onClickPodcast(bundle.podcast.origin) },
+                                                    onLongClick = { contextMenuTarget = bundle }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                                is app.hushpod.api.db.model.PodcastSubscriptionBundle -> SubscriptionRow(
+                                    rowModifier = drag.modifier,
+                                    bundle = entry,
+                                    unplayed = unplayedCounts[entry.podcast.origin] ?: entry.subscription.newEpisodes,
                                     badgeMode = badgeMode,
-                                    onClick = { onClickPodcast(bundle.podcast.origin) },
-                                    onLongClick = { contextMenuTarget = bundle }
+                                    onClick = { drag.click { onClickPodcast(entry.podcast.origin) } },
+                                    onLongClick = null
                                 )
-                            }
-
-                            item(key = "SPACER") {
-                                FloatingMediaPlayerSpacer()
                             }
                         }
                     } else {
@@ -826,16 +833,18 @@ private fun SubscriptionRow(
     unplayed: Int,
     badgeMode: SubscriptionsBadgeMode,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    modifier: Modifier = Modifier
+    onLongClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    rowModifier: Modifier = Modifier
 ) {
     Column(modifier) {
         UiListRow(
+            modifier = rowModifier,
             title = bundle.podcast.fetchTitle(),
             subtitle = bundle.podcast.author,
             horizontalPadding = 12.dp,
             onClick = onClick,
-            onLongClickLabel = "Podcast options",
+            onLongClickLabel = if (onLongClick != null) "Podcast options" else null,
             onLongClick = onLongClick,
             leading = { UiArtwork(model = bundle.podcast.imageUrl, size = 64.dp) },
             trailing = if (unplayed > 0 && badgeMode != SubscriptionsBadgeMode.OFF) {

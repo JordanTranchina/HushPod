@@ -208,9 +208,15 @@ object PodcastGridOrganization {
         val mutable = visibleKeys.toMutableList()
         val moved = mutable.removeAt(fromIndex)
         mutable.add(toIndex, moved)
+        setVisibleOrder(context, mutable)
+    }
+
+    /** Saves [visibleKeys] as the custom order; keys that are not on screen stay after them. */
+    fun setVisibleOrder(context: Context, visibleKeys: List<String>) {
+        ensureInitSync(context)
         val cur = _state.value
-        val remaining = cur.customOrder.filterNot { it in mutable }
-        save(context, cur.copy(customOrder = mutable + remaining))
+        val remaining = cur.customOrder.filterNot { it in visibleKeys }
+        save(context, cur.copy(customOrder = visibleKeys + remaining))
     }
 
     fun moveFolderPodcast(context: Context, folderId: String, origin: String, delta: Int) {
