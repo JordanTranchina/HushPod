@@ -1,0 +1,1 @@
+- **Archived**: The app now says "archived" and "unarchived" in place of "played" and "unplayed". Your episodes keep their status.

@@ -230,19 +230,19 @@ fun PodcastDetailView(
     if (showMarkAllPlayedDialog) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showMarkAllPlayedDialog = false },
-            title = { Text("Mark all as played?") },
-            text = { Text("All episodes of ${podcast.fetchTitle()} will be marked as played.") },
+            title = { Text("Archive all episodes?") },
+            text = { Text("All episodes of ${podcast.fetchTitle()} will be archived.") },
             confirmButton = {
                 androidx.compose.material3.Button(
                     onClick = {
                         showMarkAllPlayedDialog = false
                         scope.launch {
                             db.podcastEpisodePlayStates().markAllPlayedForOrigin(podcast.origin)
-                            vm.snackbarHostState.showSnackbar("Marked all episodes as played")
+                            vm.snackbarHostState.showSnackbar("Archived all episodes")
                         }
                     }
                 ) {
-                    Text("Mark as played")
+                    Text("Archive")
                 }
             },
             dismissButton = {
@@ -590,7 +590,7 @@ fun PodcastDetailView(
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                         Icon(Icons.Rounded.Done, contentDescription = null)
-                                        Text("Mark as played", style = MaterialTheme.typography.labelSmall)
+                                        Text("Archive", style = MaterialTheme.typography.labelSmall)
                                     }
                                 }
                             }

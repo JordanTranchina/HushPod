@@ -21,7 +21,7 @@
     <string name="common_action_expand">Expand</string>
     <string name="common_action_login">Log in</string>
     <string name="common_action_logout">Log out</string>
-    <string name="common_action_mark_as_played">Mark as played</string>
+    <string name="common_action_mark_as_played">Archive</string>
     <string name="common_action_pause">Pause</string>
     <string name="common_action_play">Play</string>
     <string name="common_action_remove_from_favorites">Remove from favorites</string>
@@ -73,7 +73,7 @@
     <string name="common_sleep_timer_off">off</string>
     <string name="common_source">Source</string>
     <string name="common_state">State</string>
-    <string name="common_state_played">Played</string>
+    <string name="common_state_played">Archived</string>
     <string name="common_streaming">Streaming</string>
     <string name="common_url">URL</string>
     <string name="common_username">Username</string>
@@ -95,8 +95,8 @@
     <string name="filter_new_inverted">Not new</string>
     <string name="filter_paused">Paused</string>
     <string name="filter_paused_inverted">Not paused</string>
-    <string name="filter_played">Played</string>
-    <string name="filter_played_inverted">Not played</string>
+    <string name="filter_played">Archived</string>
+    <string name="filter_played_inverted">Unarchived</string>
 
     <string name="form_description">Description</string>
     <string name="form_name">Name</string>
@@ -216,8 +216,8 @@
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_never">Never</string>
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_three_days">Three days</string>
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_week">A week</string>
-    <string name="route_settings_downloads_and_storage_delete_played_downloads">Delete downloads which are marked as » played «</string>
-    <string name="route_settings_downloads_and_storage_delete_played_downloads_description">Automatically delete downloads 24 hours after marking them as played to save storage</string>
+    <string name="route_settings_downloads_and_storage_delete_played_downloads">Delete downloads of archived episodes</string>
+    <string name="route_settings_downloads_and_storage_delete_played_downloads_description">Automatically delete downloads 24 hours after archiving them to save storage</string>
     <string name="route_settings_downloads_and_storage_include_automatic_downloads">Include automatic downloads</string>
     <string name="route_settings_downloads_and_storage_include_automatic_downloads_description">By default, the settings above only apply for manual downloads. Automatic downloads will be processed on WiFi if disabled</string>
     <string name="route_settings_import_export">Import &amp; Export</string>
@@ -246,8 +246,8 @@
 
     <string name="snackbar_added_to_hear_later">Added to » Hear later «</string>
     <string name="snackbar_element_deleted">Element deleted</string>
-    <string name="snackbar_marked_as_played">Marked as played</string>
-    <string name="snackbar_marked_as_unplayed">Marked as unplayed</string>
+    <string name="snackbar_marked_as_played">Archived</string>
+    <string name="snackbar_marked_as_unplayed">Unarchived</string>
     <string name="snackbar_marked_as_seen">Marked as seen</string>
     <string name="snackbar_removed_from_hear_later">Removed from » Hear later «</string>
     <string name="snackbar_reset_progress">Reset progress</string>
@@ -324,7 +324,7 @@
     <string name="car_section_episodes">Episodes</string>
     <string name="car_episode_number">EP. %1$d</string>
     <string name="car_time_left">%1$s left</string>
-    <string name="car_played">Played</string>
+    <string name="car_played">Archived</string>
     <string name="car_ad_until">%1$s · until %2$s</string>
     <string name="car_ad_skipped">Skipped %1$s (%2$s)</string>
     <string name="car_action_skip_sponsor">Skip sponsor</string>
@@ -332,10 +332,10 @@
     <string name="car_action_next_chapter">Next chapter</string>
     <string name="car_action_add_up_next">Add to Up Next</string>
     <string name="car_action_download">Download</string>
-    <string name="car_action_mark_played">Mark played</string>
+    <string name="car_action_mark_played">Archive</string>
     <string name="car_result_added_up_next">Added to Up Next</string>
     <string name="car_result_downloading">Downloading</string>
-    <string name="car_result_marked_played">Marked played</string>
+    <string name="car_result_marked_played">Archived</string>
     <string name="car_error_not_found">Couldn\'t find “%1$s” in your HushPod podcasts</string>
     <string name="car_error_offline">Can\'t stream right now. Download episodes on your phone to listen offline.</string>
     <string name="car_error_file_missing">This episode\'s download is missing. Download it again on your phone when it\'s safe.</string>
@@ -367,15 +367,15 @@
     <string name="podcast_menu_group_season">Season</string>
     <string name="podcast_menu_filter">Filter episodes</string>
     <string name="podcast_menu_download_all">Download all</string>
-    <string name="podcast_menu_mark_all_played">Mark all as played</string>
+    <string name="podcast_menu_mark_all_played">Archive all</string>
     <string name="podcast_menu_add_to_playlist">Add to playlist</string>
     <string name="podcast_menu_delete">Delete podcast</string>
     <string name="podcast_sort_newest">Newest to oldest</string>
     <string name="podcast_sort_oldest">Oldest to newest</string>
-    <string name="podcast_hide_played">Hide played</string>
-    <string name="podcast_show_played">Show played</string>
-    <string name="podcast_download_all_none">All unplayed episodes are already downloaded</string>
-    <string name="podcast_download_all_text">This downloads all unplayed episodes (%1$d).</string>
+    <string name="podcast_hide_played">Hide archived</string>
+    <string name="podcast_show_played">Show archived</string>
+    <string name="podcast_download_all_none">All unarchived episodes are already downloaded</string>
+    <string name="podcast_download_all_text">This downloads all unarchived episodes (%1$d).</string>
     <string name="podcast_notifications_on">Turn on notifications</string>
     <string name="podcast_notifications_off">Turn off notifications</string>
     <string name="podcast_show_description">Show description</string>
@@ -391,7 +391,7 @@
     <string name="discover_add_feed">Add by RSS URL or OPML</string>
     <string name="discover_region">Region: %1$s</string>
     <string name="discover_subscribed">Subscribed</string>
-    <string name="profile_stat_played">Played</string>
+    <string name="profile_stat_played">Archived</string>
     <string name="profile_stat_in_progress">In progress</string>
     <plurals name="episode_count">
         <item quantity="one">%1$d episode</item>

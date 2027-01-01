@@ -872,7 +872,7 @@ private fun swipeActionShortLabel(
     app.hushpod.EpisodeSwipeAction.PLAY_NEXT -> "Play next"
     app.hushpod.EpisodeSwipeAction.PLAY_LAST -> "Play last"
     app.hushpod.EpisodeSwipeAction.DOWNLOAD -> "Download"
-    app.hushpod.EpisodeSwipeAction.MARK_PLAYED -> "Played"
+    app.hushpod.EpisodeSwipeAction.MARK_PLAYED -> "Archive"
     app.hushpod.EpisodeSwipeAction.NONE -> "None"
 }
 

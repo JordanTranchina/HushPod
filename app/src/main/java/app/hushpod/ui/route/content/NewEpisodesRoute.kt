@@ -99,16 +99,16 @@ fun NewEpisodesRoute(
     if (showMarkAllConfirm) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { showMarkAllConfirm = false },
-            title = { Text("Mark all as played?") },
-            text = { Text("This marks all unplayed episodes from your subscribed podcasts as played.") },
+            title = { Text("Archive all episodes?") },
+            text = { Text("This archives all episodes from your subscribed podcasts.") },
             confirmButton = {
                 androidx.compose.material3.Button(onClick = {
                     showMarkAllConfirm = false
                     vm.markAllPlayed()
                     scope.launch {
-                        snackbarHostState.showSnackbar("Marked all episodes as played")
+                        snackbarHostState.showSnackbar("Archived all episodes")
                     }
-                }) { Text("Mark as played") }
+                }) { Text("Archive") }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { showMarkAllConfirm = false }) { Text("Cancel") }
@@ -177,7 +177,7 @@ fun NewEpisodesRoute(
                                         }
                                     )
                                     androidx.compose.material3.DropdownMenuItem(
-                                        text = { Text("Mark all as played") },
+                                        text = { Text("Archive all") },
                                         leadingIcon = {
                                             androidx.compose.material3.Icon(
                                                 androidx.compose.material.icons.Icons.Rounded.Done,
@@ -250,7 +250,7 @@ fun NewEpisodesRoute(
                 androidx.compose.material3.FilterChip(
                     selected = vm.excludePlayed.value,
                     onClick = { vm.excludePlayed.value = !vm.excludePlayed.value },
-                    label = { Text("Exclude played") }
+                    label = { Text("Exclude archived") }
                 )
                 androidx.compose.material3.FilterChip(
                     selected = vm.onlyInProgress.value,
@@ -341,7 +341,7 @@ fun NewEpisodesRoute(
 
                                     SwipeableItemActionResult(
                                         isDismissed = vm.excludePlayed.value && markPlayed,
-                                        message = if (markPlayed) "Marked as played" else "Marked as unplayed",
+                                        message = if (markPlayed) "Archived" else "Unarchived",
                                         onUndo = {
                                             vm.markPlayed(item, !markPlayed)
                                         }

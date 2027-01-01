@@ -115,7 +115,7 @@ object PlayerToolbarOrder {
     }
 }
 
-/** Sentence-case names for toolbar actions, matching the copy rules ("Mark as played"). */
+/** Sentence-case names for toolbar actions, matching the copy rules ("Go to podcast"). */
 internal fun PlayerToolbarAction.uiLabel(): String = when (this) {
     PlayerToolbarAction.HUSHCAST, PlayerToolbarAction.ANALYZE -> "HushPod"
     PlayerToolbarAction.SPEED -> "Playback effects"
@@ -125,7 +125,7 @@ internal fun PlayerToolbarAction.uiLabel(): String = when (this) {
     PlayerToolbarAction.DOWNLOAD -> "Download"
     PlayerToolbarAction.GO_TO_PODCAST -> "Go to podcast"
     PlayerToolbarAction.EPISODE_DETAILS -> "Episode details"
-    PlayerToolbarAction.MARK_PLAYED -> "Mark as played"
+    PlayerToolbarAction.MARK_PLAYED -> "Archive"
 }
 
 /** The plain (idle-state) icon for an action, used by the Customize preview. */

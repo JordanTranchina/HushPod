@@ -231,8 +231,8 @@ fun SettingsDebugPane(
                         icon = {
                             Icon(Icons.Rounded.DeleteSweep, "")
                         },
-                        label = "Delete all played downloads",
-                        description = "Run delete played downloads work",
+                        label = "Delete all archived downloads",
+                        description = "Run delete archived downloads work",
 
                         index = pos.index,
                         count = pos.count,

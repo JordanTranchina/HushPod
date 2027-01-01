@@ -79,7 +79,7 @@
     <string name="station_editor_mode_my_order">Meine Reihenfolge</string>
     <string name="station_editor_mode_my_order_description">Folgt deiner Podcast-Reihenfolge von oben nach unten</string>
     <string name="station_editor_mode_newest_first">Neueste zuerst</string>
-    <string name="station_editor_mode_newest_first_description">Spielt die neueste ungehörte Episode deiner Podcasts</string>
+    <string name="station_editor_mode_newest_first_description">Spielt die neueste nicht archivierte Episode deiner Podcasts</string>
     <string name="station_editor_mode_shortest_first">Kürzeste zuerst</string>
     <string name="station_editor_mode_shortest_first_description">Beginnt mit den kürzesten Episoden</string>
     <string name="station_editor_more_icons">Weitere Symbole</string>

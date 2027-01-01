@@ -79,7 +79,7 @@
     <string name="station_editor_mode_my_order">Il mio ordine</string>
     <string name="station_editor_mode_my_order_description">Segue l’ordine dei tuoi podcast dall’alto in basso</string>
     <string name="station_editor_mode_newest_first">Più recenti prima</string>
-    <string name="station_editor_mode_newest_first_description">Riproduce l’episodio non ascoltato più recente dei tuoi podcast</string>
+    <string name="station_editor_mode_newest_first_description">Riproduce l’episodio non archiviato più recente dei tuoi podcast</string>
     <string name="station_editor_mode_shortest_first">Più brevi prima</string>
     <string name="station_editor_mode_shortest_first_description">Inizia dagli ascolti più brevi</string>
     <string name="station_editor_more_icons">Altre icone</string>

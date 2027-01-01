@@ -7,7 +7,7 @@
     <string name="auto_download_title">Auto-download</string>
     <string name="auto_download_podcast_on">New episodes download and get scanned by themselves</string>
     <string name="auto_download_podcast_off">New episodes don\'t download until you tap download</string>
-    <string name="auto_download_playlist_on">The next unplayed episodes download and get scanned by themselves</string>
+    <string name="auto_download_playlist_on">The next unarchived episodes download and get scanned by themselves</string>
     <string name="auto_download_playlist_off">Choose how many of the next episodes to download and scan</string>
     <string name="auto_download_playlist_has_podcasts">Podcasts in this playlist use the switch on their own page</string>
     <string name="auto_download_choose">Choose podcasts and playlists</string>
@@ -15,7 +15,7 @@
     <string name="auto_download_section_podcasts">Podcasts</string>
     <string name="auto_download_section_podcasts_description">Turn on the podcasts whose new episodes you want downloaded and scanned</string>
     <string name="auto_download_no_podcasts">You don\'t follow any podcasts yet</string>
-    <string name="auto_download_section_playlists_description">Choose how many of the next unplayed episodes stay downloaded</string>
+    <string name="auto_download_section_playlists_description">Choose how many of the next unarchived episodes stay downloaded</string>
     <string name="auto_download_section_stations">Stations</string>
     <string name="auto_download_section_stations_description">Choose how many of the next episodes stay downloaded</string>
     <string name="auto_download_off">Off</string>

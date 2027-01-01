@@ -90,11 +90,11 @@ fun DownloadsRoute(
             onDismissRequest = { showRemovePlayedConfirm = false },
             title = {
                 Text(
-                    if (playedDownloads.size == 1) "Remove 1 played download?"
-                    else "Remove ${playedDownloads.size} played downloads?"
+                    if (playedDownloads.size == 1) "Remove 1 archived download?"
+                    else "Remove ${playedDownloads.size} archived downloads?"
                 )
             },
-            text = { Text("The audio files of played episodes are deleted from this device. The episode that's playing is kept.") },
+            text = { Text("The audio files of archived episodes are deleted from this device. The episode that's playing is kept.") },
             confirmButton = {
                 androidx.compose.material3.Button(onClick = {
                     showRemovePlayedConfirm = false
@@ -110,7 +110,7 @@ fun DownloadsRoute(
                             )
                         }
                         snackbarHostState.showSnackbar(
-                            if (removedCount == 1) "Removed 1 played download" else "Removed $removedCount played downloads"
+                            if (removedCount == 1) "Removed 1 archived download" else "Removed $removedCount archived downloads"
                         )
                     }
                 }) { Text("Remove") }
@@ -249,7 +249,7 @@ fun DownloadsRoute(
                                 }
                                 if (playedDownloads.isNotEmpty()) {
                                     androidx.compose.material3.DropdownMenuItem(
-                                        text = { Text("Remove played downloads") },
+                                        text = { Text("Remove archived downloads") },
                                         leadingIcon = {
                                             androidx.compose.material3.Icon(
                                                 androidx.compose.material.icons.Icons.Rounded.Delete,

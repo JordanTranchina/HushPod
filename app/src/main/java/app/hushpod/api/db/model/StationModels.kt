@@ -22,7 +22,7 @@ enum class StationScope(val dbValue: String) {
 
 enum class StationMode(val dbValue: String, val label: String, val description: String) {
     MY_ORDER("MY_ORDER", "My order", "Follows your show order from top to bottom"),
-    NEWEST_FIRST("NEWEST_FIRST", "Newest first", "Plays the latest unplayed drop across shows"),
+    NEWEST_FIRST("NEWEST_FIRST", "Newest first", "Plays the latest unarchived drop across shows"),
     SHORTEST_FIRST("SHORTEST_FIRST", "Shortest first", "Starts with the quickest listens first"),
     CATCH_UP("CATCH_UP", "Catch up", "Today's news first, then your backlog from oldest to newest");
 

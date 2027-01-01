@@ -19,7 +19,7 @@
     <string name="common_action_enable_auto_download">Auto-Download aktivieren</string>
     <string name="common_action_expand">Erweitern</string>
     <string name="common_action_logout">Ausloggen</string>
-    <string name="common_action_mark_as_played">Als gehört markieren</string>
+    <string name="common_action_mark_as_played">Archivieren</string>
     <string name="common_action_pause">Pause</string>
     <string name="common_action_play">Abspielen</string>
     <string name="common_action_remove_from_favorites">Aus Favoriten entfernen</string>
@@ -70,7 +70,7 @@
     <string name="common_sleep_timer_off">Aus</string>
     <string name="common_source">Quelle</string>
     <string name="common_state">Status</string>
-    <string name="common_state_played">Gehört</string>
+    <string name="common_state_played">Archiviert</string>
     <string name="common_streaming">Streaming</string>
     <string name="common_url">URL</string>
     <string name="common_username">Nutzername</string>
@@ -92,8 +92,8 @@
     <string name="filter_new_inverted">Nicht neu</string>
     <string name="filter_paused">Pausiert</string>
     <string name="filter_paused_inverted">Nicht pausiert</string>
-    <string name="filter_played">Gehört</string>
-    <string name="filter_played_inverted">Nicht gehört</string>
+    <string name="filter_played">Archiviert</string>
+    <string name="filter_played_inverted">Nicht archiviert</string>
 
     <string name="form_description">Beschreibung</string>
     <string name="form_name">Name</string>
@@ -213,8 +213,8 @@
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_never">Niemals</string>
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_three_days">Drei Tagen</string>
     <string name="route_settings_downloads_and_storage_delete_downloads_after_value_week">Einer Woche</string>
-    <string name="route_settings_downloads_and_storage_delete_played_downloads">Als » abgespielt « markierte Downloads löschen</string>
-    <string name="route_settings_downloads_and_storage_delete_played_downloads_description">Lösche Downloads, nach dem Abspielen um Speicherplatz zu sparen</string>
+    <string name="route_settings_downloads_and_storage_delete_played_downloads">Downloads archivierter Folgen löschen</string>
+    <string name="route_settings_downloads_and_storage_delete_played_downloads_description">Lösche Downloads 24 Stunden nach dem Archivieren, um Speicherplatz zu sparen</string>
     <string name="route_settings_downloads_and_storage_include_automatic_downloads">Automatische Downloads inkludieren</string>
     <string name="route_settings_downloads_and_storage_include_automatic_downloads_description">Standardmäßig werden die obigen Einstellungen nur für manuelle Downloads angewendet. Automatische Downloads werden nur im WLAN verarbeitet, wenn deaktiviert</string>
     <string name="route_settings_import_export">Import &amp; Export</string>
@@ -237,7 +237,7 @@
 
     <string name="snackbar_added_to_hear_later">zu » Später anhören « hinzugefügt</string>
     <string name="snackbar_element_deleted">Element gelöscht</string>
-    <string name="snackbar_marked_as_played">Als gehört markiert</string>
+    <string name="snackbar_marked_as_played">Archiviert</string>
     <string name="snackbar_marked_as_seen">Als gesehen markiert</string>
     <string name="snackbar_removed_from_hear_later">aus » Später anhören « entfernt</string>
     <string name="snackbar_reset_progress">Fortschritt zurückgesetzt</string>
@@ -293,7 +293,7 @@
     <string name="route_settings_synchronization_last_synced">Letzter Sync: %1$s</string>
     <string name="common_action_retry">Erneut versuchen</string>
     <string name="route_up_next">Nächste Titel</string>
-    <string name="snackbar_marked_as_unplayed">Als ungespielt markiert</string>
+    <string name="snackbar_marked_as_unplayed">Dearchiviert</string>
     <string name="common_error">Fehler</string>
     <string name="common_support">Unterstützen</string>
     <string name="common_comments">Kommentare</string>
@@ -323,7 +323,7 @@
     <string name="car_section_episodes">Episoden</string>
     <string name="car_episode_number">EP. %1$d</string>
     <string name="car_time_left">noch %1$s</string>
-    <string name="car_played">Gehört</string>
+    <string name="car_played">Archiviert</string>
     <string name="car_ad_until">%1$s · bis %2$s</string>
     <string name="car_ad_skipped">%1$s übersprungen (%2$s)</string>
     <string name="car_action_skip_sponsor">Sponsor überspringen</string>
@@ -331,10 +331,10 @@
     <string name="car_action_next_chapter">Nächstes Kapitel</string>
     <string name="car_action_add_up_next">Zu „Nächste Titel“ hinzufügen</string>
     <string name="car_action_download">Herunterladen</string>
-    <string name="car_action_mark_played">Als gehört markieren</string>
+    <string name="car_action_mark_played">Archivieren</string>
     <string name="car_result_added_up_next">Zu „Nächste Titel“ hinzugefügt</string>
     <string name="car_result_downloading">Wird heruntergeladen</string>
-    <string name="car_result_marked_played">Als gehört markiert</string>
+    <string name="car_result_marked_played">Archiviert</string>
     <string name="car_error_not_found">„%1$s“ wurde in deinen HushPod-Podcasts nicht gefunden</string>
     <string name="car_error_offline">Streamen ist gerade nicht möglich. Lade Episoden auf dein Handy herunter, um offline zu hören.</string>
     <string name="car_error_file_missing">Der Download dieser Episode fehlt. Lade sie erneut auf dein Handy herunter, wenn es sicher ist.</string>
@@ -365,15 +365,15 @@
     <string name="podcast_menu_group_season">Staffel</string>
     <string name="podcast_menu_filter">Folgen filtern</string>
     <string name="podcast_menu_download_all">Alle herunterladen</string>
-    <string name="podcast_menu_mark_all_played">Alle als gehört markieren</string>
+    <string name="podcast_menu_mark_all_played">Alle archivieren</string>
     <string name="podcast_menu_add_to_playlist">Zur Playlist hinzufügen</string>
     <string name="podcast_menu_delete">Podcast löschen</string>
     <string name="podcast_sort_newest">Neueste zuerst</string>
     <string name="podcast_sort_oldest">Älteste zuerst</string>
-    <string name="podcast_hide_played">Gehörte ausblenden</string>
-    <string name="podcast_show_played">Gehörte anzeigen</string>
-    <string name="podcast_download_all_none">Alle ungehörten Folgen sind schon heruntergeladen</string>
-    <string name="podcast_download_all_text">Dies lädt alle ungehörten Folgen herunter (%1$d).</string>
+    <string name="podcast_hide_played">Archivierte ausblenden</string>
+    <string name="podcast_show_played">Archivierte anzeigen</string>
+    <string name="podcast_download_all_none">Alle nicht archivierten Folgen sind schon heruntergeladen</string>
+    <string name="podcast_download_all_text">Dies lädt alle nicht archivierten Folgen herunter (%1$d).</string>
     <string name="podcast_notifications_on">Benachrichtigungen einschalten</string>
     <string name="podcast_notifications_off">Benachrichtigungen ausschalten</string>
     <string name="podcast_show_description">Beschreibung anzeigen</string>
@@ -389,7 +389,7 @@
     <string name="discover_add_feed">Per RSS-URL oder OPML hinzufügen</string>
     <string name="discover_region">Region: %1$s</string>
     <string name="discover_subscribed">Abonniert</string>
-    <string name="profile_stat_played">Gehört</string>
+    <string name="profile_stat_played">Archiviert</string>
     <string name="profile_stat_in_progress">Begonnen</string>
     <plurals name="episode_count">
         <item quantity="one">%1$d Folge</item>

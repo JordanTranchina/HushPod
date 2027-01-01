@@ -11,15 +11,15 @@ class HomeCopyTest {
     @Test
     fun `mark all as played names the count`() {
         assertEquals(
-            "This marks 3 unplayed episodes of Radiolab as played.",
+            "This archives 3 episodes of Radiolab.",
             markAllPlayedConfirmText("Radiolab", 3)
         )
         assertEquals(
-            "This marks 1 unplayed episode of Radiolab as played.",
+            "This archives 1 episode of Radiolab.",
             markAllPlayedConfirmText("Radiolab", 1)
         )
         assertEquals(
-            "This marks every episode of Radiolab as played.",
+            "This archives every episode of Radiolab.",
             markAllPlayedConfirmText("Radiolab", 0)
         )
     }
@@ -27,11 +27,11 @@ class HomeCopyTest {
     @Test
     fun `unsubscribe names the count`() {
         assertEquals(
-            "You have 2 unplayed episodes of this podcast. New episodes will stop arriving. Downloads and history are kept.",
+            "You have 2 unarchived episodes of this podcast. New episodes will stop arriving. Downloads and history are kept.",
             unsubscribeConfirmText(2)
         )
         assertEquals(
-            "You have no unplayed episodes of this podcast. New episodes will stop arriving. Downloads and history are kept.",
+            "You have no unarchived episodes of this podcast. New episodes will stop arriving. Downloads and history are kept.",
             unsubscribeConfirmText(0)
         )
     }
@@ -47,7 +47,7 @@ class HomeCopyTest {
     @Test
     fun `episode row state description`() {
         assertEquals(
-            "Played, downloaded, HushPod ready",
+            "Archived, downloaded, HushPod ready",
             episodeRowStateDescription(
                 isPlayed = true, hasProgress = false, isInQueue = false,
                 isDownloaded = true, isDownloading = false, downloadFailed = false,
@@ -71,7 +71,7 @@ class HomeCopyTest {
             )
         )
         assertEquals(
-            "Unplayed",
+            "Unarchived",
             episodeRowStateDescription(
                 isPlayed = false, hasProgress = false, isInQueue = false,
                 isDownloaded = false, isDownloading = false, downloadFailed = false,

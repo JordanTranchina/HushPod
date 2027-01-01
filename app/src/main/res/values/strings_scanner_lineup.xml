@@ -33,7 +33,7 @@
     <!-- Sections -->
     <string name="lineup_section_queued_next">QUEUED NEXT</string>
     <string name="lineup_section_coming_up">COMING UP</string>
-    <string name="lineup_section_more_unplayed">Then more unplayed episodes</string>
+    <string name="lineup_section_more_unplayed">Then more unarchived episodes</string>
     <string name="lineup_section_skipped_today">Skipped (%1$d)</string>
     <string name="lineup_section_resets_tomorrow">Resets tomorrow</string>
     <string name="lineup_section_resets_at">Resets at %1$s</string>

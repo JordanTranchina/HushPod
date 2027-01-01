@@ -8,7 +8,7 @@
     <string name="station_editor_wizard_episodes_title">Quels épisodes, et avec quel son ?</string>
     <string name="station_editor_wizard_episodes_subtitle">Tout est facultatif. Vous pouvez le modifier à tout moment.</string>
     <string name="station_editor_section_episodes">Épisodes</string>
-    <string name="station_editor_fallback_keep_playing_description">Ensuite, lit les anciens épisodes non écoutés de ces podcasts.</string>
+    <string name="station_editor_fallback_keep_playing_description">Ensuite, lit les anciens épisodes non archivés de ces podcasts.</string>
     <string name="station_editor_fallback_another_station_description">Ensuite, passe à la station choisie.</string>
     <string name="station_editor_fallback_up_next_description">Ensuite, lit votre À suivre.</string>
     <string name="station_editor_fallback_stop_description">Ensuite, la lecture s’arrête.</string>
