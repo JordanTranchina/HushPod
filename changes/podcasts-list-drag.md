@@ -1,0 +1,1 @@
+- **Podcasts list**: Hold a podcast or a folder and drag it to sort the list. The app saves the order and sets the sort to Custom. Hold without a drag to open the podcast options, as before. The list layout now also follows the Custom sort.
